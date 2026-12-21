@@ -1,0 +1,123 @@
+# Progress
+
+## Now
+
+- **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
+- **Phase:** plan locked in, B1 physics not started; day 1 of 14 (21 December 2026 to 3 January 2027)
+- **Hours used:** 0 of 82
+- **Next step:** lesson 1 (advection–diffusion, then stability) in a new chat, then code the solver together. No lesson has happened yet.
+
+## Hours by build
+
+| Build | Planned | Used |
+|---|---|---|
+| B1 Physics | 12 | 0 |
+| B2 Shared encoder | 4 | 0 |
+| B3 Fusion | 6 | 0 |
+| B4 Field generator | 6 | 0 |
+| B5 Forecaster | 9 | 0 |
+| B6 Sensing policy | 11 | 0 |
+| B7 Shrink and serve | 5 | 0 |
+| B8 LLM layer | 18 | 0 |
+| Write-up | 7 | 0 |
+| Buffer | 4 | 0 |
+
+## Decisions
+
+**Confirmed**
+
+| Date | Decision |
+|---|---|
+| 2026-12-21 | AETHER is the product; first application is simulated gas leak investigation |
+| 2026-12-21 | The LLM is an operator layer, never the physical controller |
+| 2026-12-21 | Start date is today, 21 December 2026 |
+| 2026-12-21 | The 14-day plan: 8 builds, 44 science / 23 applied AI and systems / 12 write-up and buffer |
+| 2026-12-21 | LLM layer raised from 11 h to 18 h and started on day 3. The 7 h come from B1, B2, B3, B4 and B5, which get shallower; all 29 concepts stay |
+| 2026-12-21 | Scenario: steady single leak first, then changing wind, then obstacles |
+| 2026-12-21 | Main question: readings needed to get within 5% of the site width, against random and evenly spread readings |
+| 2026-12-21 | Camera input: a noisy, partly blocked gas camera |
+| 2026-12-21 | We code together. Claude helps a lot and Ayush stays close to the important lines. This replaces the charter's "Ayush writes core algorithms" (section 8) |
+| 2026-12-21 | Storage, for now: one SQLite file for records, links, document text and tool logs. Gas fields, weights, training data and hidden truth stay as separate files. Revisit if several users or processes need to write at once |
+| 2026-12-21 | Two upgrades, 79 h to 82 h: the neural operator is tested inside the leak search (2 h), and policies pay for travel distance (1 h). Totals above are now 47 science / 23 applied AI and systems / 12 write-up and buffer |
+| 2026-12-21 | Headline question: when the wind keeps changing and we only measure it at one point, can a learned model find the leak in fewer readings than the classical method? Replaces the earlier main question; the 5% target stays. The classical method must be allowed to guess the wind too |
+| 2026-12-21 | Positioning: a solid prototype with strong scope for physical AI and drones. Claims stay limited to what we have tested |
+| 2026-12-21 | `Platform` interface: every reading goes through "go to this spot and measure". Simulated now, replaceable by recorded data or a drone later. Built on day 2 |
+| 2026-12-21 | Third contender: a hybrid leak finder on day 11, where the learned model suggests and the classical method checks. Costs 1 h of buffer. Split is now 48 science / 23 applied AI and systems / 11 write-up and buffer; total stays 82 h |
+| 2026-12-21 | Planning is done. The point is to learn, so no more feasibility debates; the experiments will answer those questions as we go |
+
+**Proposed by Claude, not agreed**
+
+| Topic | Proposal | Why |
+|---|---|---|
+| Final product | `docs/PRODUCT.md`: the 8-step demo, what is in the app, and the "done" checklist | Tells us what we are building towards |
+| Web page | Not scheduled yet. First simple page on day 3, chat box on day 8, tidy up on day 13; Claude writes it | The plan lists a dashboard but gives it no slot |
+| LLM layer design | `docs/LLM_LAYER.md`, first draft, including a versioned ontology that grows as we build | Settled piece by piece on days 3, 8, 11 and 12 |
+| Headline number | Readings needed for 80% of held-out scenarios to be within 5% | One clear number that still counts failed runs |
+| Test data | Made on a finer grid or with slightly different physics | Avoids results that look too good |
+
+**Decide later:** which local LLM, after a quick speed and quality check before the agent work on day 8.
+
+**Settled by the agreed plan:** simple dashboard only, no simulated flight, and 90% intervals should contain the truth about 90% of the time.
+
+## Evidence so far
+
+**2026-12-21, throwaway feasibility check (assistant-written, not in the repo).** Steady 2D plume, one source, Bayesian grid search. Share of runs that placed the source within 5% of the site width after 20 readings:
+
+| Reading strategy | Wind known | Wind 20° wrong |
+|---|---|---|
+| Uncertainty-guided | 96% | 92% |
+| Evenly spread | 46% | 10% |
+| Random | 33% | 9% |
+
+200 runs per cell, one wind direction, one noise level. **Limit:** the same equations made the data and solved it, so this is optimistic. It suggests learned models need a harder scenario to be useful; it does not show that they help there.
+
+**2026-12-21, throwaway timing (assistant-written, not in the repo).** A batched NumPy solver on 8 processes ran 1,000 possible leaks on a 64 × 64 grid, 825 time steps each, in about 0.7 s. One wind, open ground. **Meaning:** "the learned model is faster" is not a safe headline for the simple case.
+
+**2026-12-21, throwaway headroom check (assistant-written, not in the repo).** Wind varies in space and time, measured at one mast; 20 evenly spread readings, the same for every method. Share of runs within 5% of the site width:
+
+| Method | Mild variation (20% of mean wind) | Strong variation (40%) |
+|---|---|---|
+| Knows all the wind (unreachable best case) | 55% | 56% |
+| Classical, 50 wind guesses | 32% | 20% |
+| Classical, assumes the mast wind everywhere | 31% | 19% |
+
+100 runs each, about ±10 points. On 36 separate cases, going from 50 to 150 guesses moved the result from 22% to 25%, which is within noise. **Meaning:** messy wind leaves room for improvement over a simple classical method. **Limits:** a smarter classical method could close some of the gap, some of it cannot be closed by anyone, no learned model was tested, and the same equations made and solved the data.
+
+## Session log
+
+| Date | Hours | Done | Next |
+|---|---|---|---|
+| 2026-12-21 | not counted | Reviewed the spec, ran the feasibility check, created `CLAUDE.md`, the coverage matrix and this log; agreed `docs/PLAN.md`; raised the LLM layer to 18 h; drafted `docs/LLM_LAYER.md` and `docs/EVALUATION.md` | Lesson 1, then the solver |
+
+## Journal
+
+Our shared student notes, newest day first. Short, plain English, one entry per day. Claude drafts the first three parts; "Ayush's notes" is his own words, and Claude never fills it in or edits it. Full pages on single concepts go in `docs/journal/`.
+
+### Day 1, Monday 21 December 2026: planning
+
+**What we did**
+- Reviewed the AETHER charter and agreed a 14-day, 79-hour plan.
+- Set up how we work: we code together in small steps.
+- Gave the LLM side more time (11 h to 18 h) and chose SQLite for storage.
+
+**How it happened**
+- A quick test showed the simplest gas leak is already easy for a classical method, so we added changing wind and obstacles to give learned models a fair challenge.
+- The first plan squeezed the LLM topics. Ayush spotted it, and we moved 7 hours from the science builds.
+- Ayush asked if the ontology could evolve. The draft had missed that, so it now has versions.
+- We wrote down what the finished product is, because the plan had tasks but no clear end point.
+- Claude pitched a big speed-up from a learned model using made-up timings. A real timing showed the plain solver is already fast, so the headline idea changed.
+
+**Key learning points**
+- **Where you measure matters a lot.** After 20 readings, choosing each spot by uncertainty found the leak in 96% of runs; random spots managed 33%.
+- **Be suspicious of great results.** Our test used the same equations to make the data and to solve it, which makes it look better than it would in real life.
+- **Time the simple method before promising a speed-up.** We guessed 33 minutes; the real answer was 0.7 seconds.
+- **Measure the gap before trying to fill it.** With messy wind, a simple classical method found about 20% of leaks, against 56% if it knew all the wind. That gap is the room we have to play in.
+- **The LLM is a translator, not the scientist.** It turns a request into a tool call and a result into an answer. The physics code does the rest.
+- **Three LLM pieces, three jobs.** The ontology says what exists and how it links, RAG finds the right text, and the agent decides what to look up.
+- **SQLite is one file that remembers everything.** Big arrays stay outside it as normal files.
+
+**Still fuzzy / to come back to**
+- Nothing noted yet.
+
+**Ayush's notes**
+- 
