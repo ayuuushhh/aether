@@ -37,7 +37,7 @@ D∇²c  =  ∇·(D∇c)  =  −∇·(−D∇c)  =  −∇·F        F = −D∇
 |---|---|---|---|
 | `∇c` | slope across a border: `(4 − 10)/1 = −6` | `c_pad[..., 1:] - c_pad[..., :-1]` | `(B, H, W+1)` |
 | `F = −D∇c` (helper, not in the equation) | gas crossing that border: `+0.6` | `flux_x = -D * slope / dx` | `(B, H, W+1)` |
-| `−∇·F` | in − out for each cell: `+0.4` | `rate_x = flux_x[..., :-1] - flux_x[..., 1:]` | `(B, H, W)` |
+| `−∇·F` | in − out for each cell: `+0.4` | `from_left_right = flux_x[..., :-1] - flux_x[..., 1:]` (in `_net_inflow`) | `(B, H, W)` |
 
 - `∇c` points uphill (to more gas); gas flows downhill, hence the minus in `F = −D∇c`.
 - Slopes and fluxes live on borders and edges, so `W` cells have `W + 1` of them (`W − 1` borders + 2 edges). Changes live in cells, back to `W`.
@@ -48,9 +48,12 @@ D∇²c  =  ∇·(D∇c)  =  −∇·(−D∇c)  =  −∇·F        F = −D∇
 c_pad = F.pad(c, (1, 1, 1, 1))                                  # 1. clean air ring    (B, H+2, W+2)
 flux_x = -D * (c_pad[:, 1:-1, 1:] - c_pad[:, 1:-1, :-1]) / dx   # 2. flux, left-right  (B, H, W+1)
 flux_y = -D * (c_pad[:, 1:, 1:-1] - c_pad[:, :-1, 1:-1]) / dx   #    flux, top-bottom  (B, H+1, W)
-rate_x = (flux_x[:, :, :-1] - flux_x[:, :, 1:]) / dx            # 3. in from left − out to right
-rate_y = (flux_y[:, :-1, :] - flux_y[:, 1:, :]) / dx            #    in from top − out to bottom
-return rate_x + rate_y                                          #    (B, H, W)
+return _net_inflow(flux_x, flux_y, dx)                          # 3. in − out, shared with wind
+
+# _net_inflow, since day 2 shared by every term:
+from_left_right = flux_x[:, :, :-1] - flux_x[:, :, 1:]          #    in from left − out to right
+from_top_bottom = flux_y[:, :-1, :] - flux_y[:, 1:, :]          #    in from top − out to bottom
+return (from_left_right + from_top_bottom) / dx                 #    (B, H, W)
 ```
 
 - Shifting the padded grid by one cell and subtracting gives every slope at once, no loop.
@@ -74,15 +77,15 @@ $$F_{j,\,i+\frac12} = -D\,\frac{c_{j,\,i+1} - c_{j,\,i}}{\Delta x}$$
 
 $$G_{j+\frac12,\,i} = -D\,\frac{c_{j+1,\,i} - c_{j,\,i}}{\Delta x}$$
 
-`rate_x = (flux_x[:, :, :-1] - flux_x[:, :, 1:]) / dx`: in from left − out to right, $\approx -\partial F/\partial x$
+`from_left_right = flux_x[:, :, :-1] - flux_x[:, :, 1:]`, then `/ dx`: in from left − out to right, $\approx -\partial F/\partial x$
 
 $$R_{j,i} = \frac{F_{j,\,i-\frac12} - F_{j,\,i+\frac12}}{\Delta x}$$
 
-`rate_y = (flux_y[:, :-1, :] - flux_y[:, 1:, :]) / dx`: in from above − out below, $\approx -\partial G/\partial y$
+`from_top_bottom = flux_y[:, :-1, :] - flux_y[:, 1:, :]`, then `/ dx`: in from above − out below, $\approx -\partial G/\partial y$
 
 $$Q_{j,i} = \frac{G_{j-\frac12,\,i} - G_{j+\frac12,\,i}}{\Delta x}$$
 
-`return rate_x + rate_y`: total change from mixing, $\approx D\nabla^2 c$
+`return (from_left_right + from_top_bottom) / dx`: total change from mixing, $\approx D\nabla^2 c$
 
 $$\frac{dc_{j,i}}{dt} = R_{j,i} + Q_{j,i} = D\,\frac{c_{j,i+1} + c_{j,i-1} + c_{j+1,i} + c_{j-1,i} - 4\,c_{j,i}}{\Delta x^2}$$
 
