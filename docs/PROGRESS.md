@@ -3,9 +3,9 @@
 ## Now
 
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
-- **Phase:** day 2 of 14 (21 December 2026 to 3 January 2027). Solver done and checked (mixing, limited wind, two-pass time stepping; 17 tests, exact blob within 1%). Leak, `Sensors`, scenarios and the leak finder not started.
+- **Phase:** day 2 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios and simulated sensors done (37 tests; exact blob within 1%). Bayesian leak finder and scoring not started.
 - **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed)
-- **Next step:** leak and scenarios done (`leak_source`, `make_scenario`; 27 tests). Next: `SimSensors` with `gas` (noise, missing readings) and `mast_wind` (test first), then the Bayesian leak finder and `score`. Then day 3.
+- **Next step:** the Bayesian leak finder (grid of guesses, Bayes update; Ayush writes the Bayes update line as an interview rep) and `score`, then run it on a few scenarios. Then day 3.
 - **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and the PINN still to come. See the session log.
 
 ## Hours by build
@@ -68,6 +68,8 @@
 | 2026-12-22 | Seed blocks for train / validation / test / hard are added on day 4, when training data is first made. Today only `make_scenario(seed)`. Agreed by Ayush |
 | 2026-12-22 | One frozen `Scenario` record holds the whole recipe (it is the hidden truth). The test loop hands it only to `SimSensors` and `score`; the finder gets only the sensors, and the wind comes from `sensors.mast_wind()`. Each scenario draws from its own generator seeded by its seed. Why: the boundary is enforced by what each function receives, like a Gymnasium environment. Agreed by Ayush |
 | 2026-12-22 | Rename `Platform` to `Sensors`: `sensors.gas(x, y)` and `sensors.mast_wind()`; simulated version `SimSensors`. Why: in robotics a platform is the vehicle, and the name hid what the class does (hand out sensor readings); no code existed yet, so the rename cost only docs. In `docs/GLOSSARY.md`. Asked for by Ayush |
+| 2026-12-22 | Simulated sensors: a gas reading blends the 4 nearest cells (the leak's shares run backwards); noise is normal with spread 10% of the true value plus 0.5, left unclipped; the mast wind is off by about 5% in speed and 5° in direction. Why: blending keeps readings smooth as the sensor moves; at t = 5 the median peak is 64 and 16% of the site reads above 0.5, so 0.5 acts as a detection limit near 1.5% of a typical peak. Agreed by Ayush |
+| 2026-12-22 | Failed readings: a setting, default 1 in 10, and the finder is later tested at 0%, 10% and 20%. Why: a search found no published dropout rate for drone gas sensors; the real problems reported are gaps between readings, weak or shifting wind, and drift. The 10% is an assumption, not a sourced figure. Agreed by Ayush |
 
 **Proposed by Claude, not agreed**
 

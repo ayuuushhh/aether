@@ -29,6 +29,10 @@ Also plot the share of scenarios within 5% after each reading. If a strategy nev
 - At 64 × 64 and 50 saved time steps, 2,000 scenarios take about 1.6 GB. They stay out of Git; the seeds and generator settings go in. Scenario seeds are derived from the base seed 42, with no overlap between sets.
 - Do not tune on Test or Hard. Log every time Test is used.
 
+## Sensitivity checks
+
+- **Failed readings:** run the classical finder with 0%, 10% (default) and 20% of readings missing. The 10% is an assumption (no published rate found, 22 Dec); if the result moves a lot, report it.
+
 ## Fair comparisons
 
 Two things vary, so change one at a time:
