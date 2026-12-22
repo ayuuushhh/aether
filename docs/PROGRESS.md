@@ -49,6 +49,7 @@
 | 2026-12-21 | Solver picks its own time step: 80% of the safe limit, worked out from the strongest wind. A rule of thumb for now; on day 2 compare 80% with 100% |
 | 2026-12-21 | The leak is shared between its 4 nearest cell centres, by how close it is in each direction. Why: readings then change smoothly as the leak moves, which the leak finder needs for gradients on day 3 |
 | 2026-12-21 | Solver written in PyTorch and run on many leaks at once: `c` has shape `(B, 64, 64)`. Why: the leak finder tests many guesses, and day 3 needs gradients without a rewrite. Use double precision for the exact-answer checks |
+| 2026-12-22 | Project environment: conda env `aether` from `environment.yml`, Python 3.12, package installed in editable mode from `pyproject.toml`. Checked: torch 2.16.0 imports and the Mac GPU (MPS) is available |
 
 **Proposed by Claude, not agreed**
 
