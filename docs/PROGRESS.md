@@ -57,6 +57,8 @@
 | 2026-12-22 | Words: a **border** is the line between two cells (gas never lost there); an **edge** is the end of the grid (gas crossing it is lost to clean air). Fixed meanings live in `docs/GLOSSARY.md`. Asked for by Ayush |
 | 2026-12-22 | Comment only what is unconventional or not obvious (physics choices, sign conventions, tricks, magic numbers, tensor shapes). Plain code reads on its own; teaching explanations go in the journal. Asked for by Ayush |
 | 2026-12-22 | Wind is stored on the borders and edges (staggered grid): `ux` has shape `(B, H, W+1)`, `uy` `(B, H+1, W)`, or a single number. Why: the flux needs wind at the border, so no averaging step; steady wind still works by broadcasting; varying wind later needs no rewrite. Wind measured at cell centres gets averaged onto borders once, outside the solver. Chosen by Ayush |
+| 2026-12-22 | No check questions, quizzes or required predictions during lessons: Claude explains, Ayush asks. Guesses Ayush offers still go in the prediction table. Replaces the "Predict" step of the teaching loop. Asked for by Ayush |
+| 2026-12-22 | Limited wind correction uses the one-step form: correction × (1 − C), C = \|u\| Δt / Δx, so `wind_rate` takes `dt` and forward Euler stays. Why: 1D check, smooth bump carried 40 cells: upwind 64% shape error, limited without (1 − C) squared the bump into a block, two-stage step 21%, (1 − C) 13.5%. Chosen by Ayush |
 
 **Proposed by Claude, not agreed**
 
