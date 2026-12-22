@@ -1,0 +1,10 @@
+# The ropes
+
+How real companies build the system around code like ours: platform, services, data, infra and AI engineering. One line each, newest last.
+Drafted by Claude from our chat; rewrite in your own words.
+
+| Day | Rope | The idea | Where it shows up in AETHER |
+|---|---|---|---|
+| 1 | Ports and adapters (touched, taught on day 2) | The core talks to one interface; simulator, recorded data or a drone plug in behind it | `Platform` in `docs/PLAN.md` |
+| 1 | Storage by access pattern (touched, taught on day 3) | Records in a database, big arrays as files, hidden truth in a separate store | SQLite decision in `docs/PROGRESS.md` |
+| 1 | Simulation in the loop (touched, taught on day 2) | Test against a simulator first because real data is scarce; expect a sim-to-real gap | The pretend world in [04](04-leak-finder-setup.md) |
