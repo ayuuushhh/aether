@@ -32,6 +32,8 @@ addopts = "-q"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["docs"]  # journal code blocks are aligned for reading
+force-exclude = true  # also when an editor passes a docs file by name
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
