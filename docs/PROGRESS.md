@@ -59,6 +59,8 @@
 | 2026-12-22 | Wind is stored on the borders and edges (staggered grid): `ux` has shape `(B, H, W+1)`, `uy` `(B, H+1, W)`, or a single number. Why: the flux needs wind at the border, so no averaging step; steady wind still works by broadcasting; varying wind later needs no rewrite. Wind measured at cell centres gets averaged onto borders once, outside the solver. Chosen by Ayush |
 | 2026-12-22 | No check questions, quizzes or required predictions during lessons: Claude explains, Ayush asks. Guesses Ayush offers still go in the prediction table. Replaces the "Predict" step of the teaching loop. Asked for by Ayush |
 | 2026-12-22 | Limited wind correction uses the one-step form: correction × (1 − C), C = \|u\| Δt / Δx, so `wind_rate` takes `dt` and forward Euler stays. Why: 1D check, smooth bump carried 40 cells: upwind 64% shape error, limited without (1 − C) squared the bump into a block, two-stage step 21%, (1 − C) 13.5%. Chosen by Ayush |
+| 2026-12-22 | One time step = wind left–right, then wind up–down, then mixing (dimensional splitting), each forward Euler. Step = 80% of the tightest of Δx/max\|ux\|, Δx/max\|uy\|, Δx²/(4D). Why: moving both wind directions at once went negative with diagonal wind and no mixing even at 80% (needed 50%); two passes stayed non-negative at 100% with a sharper peak (0.998 vs 0.945). Chosen by Ayush |
+| 2026-12-22 | The two wind passes swap order every step, so neither direction always goes first. Why: with wind that varies across the site the order moved 0.56% of the gas; swapping cut the lopsidedness on a mirror-symmetric test from 0.817% to 0.020%. Asked for by Ayush |
 
 **Proposed by Claude, not agreed**
 

@@ -89,6 +89,24 @@ $$c_{\text{border}} = c_{\text{up}} + (1 - C)\,\frac{a\,b}{a + b}\ \ (ab > 0), \
 - At `C = 1` the correction vanishes: plain upwind. The three old hand examples use that.
 - Result in the repo: smooth bump carried 40 cells, shape error **13.5%** (upwind 64%), peak 0.82, never negative.
 
+## 1 − C, the clean version (still fuzzy, come back to it)
+
+Cells `12 │ 10 │ 4`, wind right, gas moves 0.4 of a cell per step (`C = 0.4`). Trend says 8.5 right at the border. Positions across the middle cell, 0 = its left side, 1 = the border:
+
+```
+position:   0 ──────── 0.5 ──────── 0.6 ──── 0.8 ──── 1.0
+                      middle        ├──── slice ─────┤ border
+gas:                    10                9.1         8.5
+```
+
+1. The slice that leaves runs from 0.6 to 1.0. Gas falls in a straight line, so its average is the gas at its middle, 0.8.
+2. From the cell's middle (0.5) to the border (1.0) is 0.5 long; 0.8 is 0.3 into it: `0.3 ÷ 0.5 = 0.6 = 1 − C`.
+3. Go 60% of the way from 10 to 8.5: `10 + 0.6 × (8.5 − 10) = 9.1`.
+
+`1 − C` is a position, not an amount of gas. The big idea: send the average of the slice that leaves (9.1), not the whole cell's value (10).
+
+Where Claude's explanation got in the way: about 15 replies, each adding a new angle or number (blends, weights, a, b, u) instead of rebuilding one example; reading the slice right to left. Ayush: about 60% clear at the end of day 2.
+
 ## Code review (done together)
 
 Most important first: (1) the padding and in − out lines were copied from mixing, so in − out moved into a shared `_net_inflow(flux_x, flux_y, dx)`; each term now only computes its fluxes. (2) Upwind smears gas (the 23.5% diagonal shortfall); the limited correction is next. (3) The safe time step `Δt ≤ Δx/|u|` is enforced by the time-step function, not here. (4) The Mac GPU has no float64: exact checks on the CPU, fast runs in float32. (5) Inflow edges bring clean air: fine for one leak on open ground. (6) Editor formatter wraps at 88, `pyproject.toml` says 100.
