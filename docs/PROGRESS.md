@@ -3,9 +3,9 @@
 ## Now
 
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
-- **Phase:** plan locked in, B1 physics not started; day 1 of 14 (21 December 2026 to 3 January 2027)
-- **Hours used:** 0 of 82
-- **Next step:** lesson 1 (advection–diffusion, then stability) in a new chat, then code the solver together. No lesson has happened yet.
+- **Phase:** lesson 1 done and solver design agreed; B1 code not started; day 1 of 14 (21 December 2026 to 3 January 2027)
+- **Hours used:** 0 of 82 counted (day 1 lesson hours not yet confirmed)
+- **Next step:** day 2: code the solver together (mixing flow first, then upwind wind, then the limited correction), check it against an exact answer, then the Bayesian leak finder. Journal pages 01–04 in `docs/journal/` hold the lesson diagrams.
 
 ## Hours by build
 
@@ -44,6 +44,11 @@
 | 2026-12-21 | `Platform` interface: every reading goes through "go to this spot and measure". Simulated now, replaceable by recorded data or a drone later. Built on day 2 |
 | 2026-12-21 | Third contender: a hybrid leak finder on day 11, where the learned model suggests and the classical method checks. Costs 1 h of buffer. Split is now 48 science / 23 applied AI and systems / 11 write-up and buffer; total stays 82 h |
 | 2026-12-21 | Planning is done. The point is to learn, so no more feasibility debates; the experiments will answer those questions as we go |
+| 2026-12-21 | The GitHub repo (`aether`) stays public during development. Replaces the charter's "keep private" default, so keep personal details out of the docs and journal |
+| 2026-12-21 | Solver moves gas across cell borders: what leaves one cell arrives in the next. Wind uses the limited (van Leer) border guess; we build plain upwind first, then add the correction. Why: a throwaway test with diagonal wind read 23.5% low with upwind, 0.2% low with central, 1.9% low with limited, and central can go negative in strong wind |
+| 2026-12-21 | Solver picks its own time step: 80% of the safe limit, worked out from the strongest wind. A rule of thumb for now; on day 2 compare 80% with 100% |
+| 2026-12-21 | The leak is shared between its 4 nearest cell centres, by how close it is in each direction. Why: readings then change smoothly as the leak moves, which the leak finder needs for gradients on day 3 |
+| 2026-12-21 | Solver written in PyTorch and run on many leaks at once: `c` has shape `(B, 64, 64)`. Why: the leak finder tests many guesses, and day 3 needs gradients without a rewrite. Use double precision for the exact-answer checks |
 
 **Proposed by Claude, not agreed**
 
@@ -88,17 +93,20 @@
 | Date | Hours | Done | Next |
 |---|---|---|---|
 | 2026-12-21 | not counted | Reviewed the spec, ran the feasibility check, created `CLAUDE.md`, the coverage matrix and this log; agreed `docs/PLAN.md`; raised the LLM layer to 18 h; drafted `docs/LLM_LAYER.md` and `docs/EVALUATION.md` | Lesson 1, then the solver |
+| 2026-12-21 | not yet confirmed | Lesson 1: advection–diffusion, forward Euler, blow-up limit; agreed the five solver design choices; talked through the test setup and grid-search leak finder; journal pages 01–04 with diagrams | Day 2: code the solver |
 
 ## Journal
 
 Our shared student notes, newest day first. Short, plain English, one entry per day. Claude drafts the first three parts; "Ayush's notes" is his own words, and Claude never fills it in or edits it. Full pages on single concepts go in `docs/journal/`.
 
-### Day 1, Monday 21 December 2026: planning
+### Day 1, Monday 21 December 2026: planning and lesson 1
 
 **What we did**
 - Reviewed the AETHER charter and agreed a 14-day, 79-hour plan.
 - Set up how we work: we code together in small steps.
 - Gave the LLM side more time (11 h to 18 h) and chose SQLite for storage.
+- Lesson 1: took the gas equation apart symbol by symbol, then forward Euler and when it blows up.
+- Agreed the solver design: count gas crossing cell borders, limited wind method, 80% time step, leak shared over 4 cells, PyTorch with many leaks at once.
 
 **How it happened**
 - A quick test showed the simplest gas leak is already easy for a classical method, so we added changing wind and obstacles to give learned models a fair challenge.
@@ -106,6 +114,9 @@ Our shared student notes, newest day first. Short, plain English, one entry per 
 - Ayush asked if the ontology could evolve. The draft had missed that, so it now has versions.
 - We wrote down what the finished product is, because the plan had tasks but no clear end point.
 - Claude pitched a big speed-up from a learned model using made-up timings. A real timing showed the plain solver is already fast, so the headline idea changed.
+- In the lesson, Claude's words got in the way: "wall" for a cell border, and "sensor reading" before saying it is just one cell's value plus noise. Ayush asked for simpler words; that became the "Keep it short" rule.
+- A throwaway test surprised us: the simplest wind method read 23.5% too low when the wind blew diagonally, so we picked the limited method.
+- One drawing put a sensor in the wrong place; Claude corrected it.
 
 **Key learning points**
 - **Where you measure matters a lot.** After 20 readings, choosing each spot by uncertainty found the leak in 96% of runs; random spots managed 33%.
@@ -115,9 +126,16 @@ Our shared student notes, newest day first. Short, plain English, one entry per 
 - **The LLM is a translator, not the scientist.** It turns a request into a tool call and a result into an answer. The physics code does the rest.
 - **Three LLM pieces, three jobs.** The ontology says what exists and how it links, RAG finds the right text, and the agent decides what to look up.
 - **SQLite is one file that remembers everything.** Big arrays stay outside it as normal files.
+- **The gas equation is bookkeeping for one cell:** change = wind brings + mixing evens out + leak adds. Our cell: `+3 + 0.4 + 0 = 3.4`.
+- **`∇c` is an arrow to more gas; `∇²c` compares a cell with its neighbours.**
+- **Forward Euler: new = old + Δt × rate now.** It is integration with rectangles.
+- **Blow-up rule: a cell can't give away more gas than it has in one step.** For our grid, `Δt` about 0.01; tested: 0.010 settles, 0.011 blows up.
+- **Forward = leak → gas map. Backward = readings → leak,** done by running forward on many guesses and keeping the best fit.
 
 **Still fuzzy / to come back to**
-- Nothing noted yet.
+- How the forward solver, the pretend world and the leak finder fit together took a long time to click. Re-read `docs/journal/04-leak-finder-setup.md`.
+- Unanswered prediction: double the wind, same leak. Does a downwind sensor read higher, lower or the same?
+- How the error score becomes "how sure we are" (Bayes, day 2).
 
 **Ayush's notes**
 - 

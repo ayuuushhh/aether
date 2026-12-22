@@ -51,7 +51,7 @@ Every concept in `AETHER_SPEC.md` section 4 has a row. Depth, build and exercise
 | 13 | SciML | PINNs | B1 | Bounded | PDE residual plus boundary terms, against the solver | | | 0 |
 | 14 | SciML | Neural operators | B5 | Core | Small Fourier neural operator across varying inputs; then used inside the leak search against a fast solver | | | 0 |
 | 15 | SciML | Differentiable simulation | B1 | Core | Backpropagate through the advection–diffusion solver | | | 0 |
-| 16 | SciML | Inverse problems | B1 | Core | Bayesian source inference, plus gradient-based recovery; later a hybrid with the learned model | | | 0 |
+| 16 | SciML | Inverse problems | B1 | Core | Bayesian source inference, plus gradient-based recovery; later a hybrid with the learned model | | Intro only: [setup](journal/04-leak-finder-setup.md) | 0 |
 | 17 | Decision-making | Reinforcement learning | B6 | Bounded | Minimal policy gradient for sensing, against simple policies | | | 0 |
 | 18 | Decision-making | Imitation learning | B6 | Bounded | Behaviour cloning from the uncertainty-guided policy | | | 0 |
 | 19 | Decision-making | Action prediction | B6 | Bounded | Action accuracy reported separately from closed-loop results | | | 0 |
