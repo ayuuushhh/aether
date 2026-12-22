@@ -92,6 +92,13 @@ Journal entries are written as we go, so day 14 is mostly assembling. If time is
 
 Replay AETHER on real controlled gas release data. Check the data's format and licence first. Not part of the 82 hours.
 
+**C++, possible later extensions.** Not in the MVP or the current architecture. Revisit only once the core system works, and only if profiling, a performance need or clear learning value justifies it.
+
+1. **Scientific computing:** speed up the PDE solver or other slow numerical parts, called from Python through pybind11.
+2. **AI systems engineering:** fast inference runtimes, sensor-processing pipelines, concurrency and lean edge deployment.
+
+Note: PyTorch already runs its maths in C++ and Metal, and on day 1 a batched solver ran 1,000 leaks in about 0.7 s. So the case for (1) needs a profile that shows Python itself is the slow part.
+
 ## Machines
 
 - **MacBook Pro (M4 Pro, 24 GB):** development and the local LLM.
