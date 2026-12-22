@@ -32,6 +32,7 @@ Also plot the share of scenarios within 5% after each reading. If a strategy nev
 ## Sensitivity checks
 
 - **Failed readings:** run the classical finder with 0%, 10% (default) and 20% of readings missing. The 10% is an assumption (no published rate found, 22 Dec); if the result moves a lot, report it.
+- **Wrong noise belief:** real sensor noise stays at 10% + 0.5; the finder believes ½× or 2× that. Run once with the noise fixed at the belief, once with the noise size as an unknown, to see whether learning it helps.
 
 ## Fair comparisons
 

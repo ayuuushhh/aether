@@ -5,7 +5,7 @@
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
 - **Phase:** day 2 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios and simulated sensors done (37 tests; exact blob within 1%). Bayesian leak finder and scoring not started.
 - **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed)
-- **Next step:** the Bayesian leak finder (grid of guesses, Bayes update; Ayush writes the Bayes update line as an interview rep) and `score`, then run it on a few scenarios. Then day 3.
+- **In lesson:** Bayesian leak finder, phase 4. Taught: guesses, Bayes update with worked numbers, estimator vs policy (evenly spread first), maths → code map. Four design calls proposed, not yet agreed (see Proposed). **Next step:** agree them, then Ayush writes the Bayes update line (`log_trust += ...`) as his interview rep, then build `BayesFinder` and `score`, run on a few scenarios. Then day 3.
 - **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and the PINN still to come. See the session log.
 
 ## Hours by build
@@ -70,11 +70,13 @@
 | 2026-12-22 | Rename `Platform` to `Sensors`: `sensors.gas(x, y)` and `sensors.mast_wind()`; simulated version `SimSensors`. Why: in robotics a platform is the vehicle, and the name hid what the class does (hand out sensor readings); no code existed yet, so the rename cost only docs. In `docs/GLOSSARY.md`. Asked for by Ayush |
 | 2026-12-22 | Simulated sensors: a gas reading blends the 4 nearest cells (the leak's shares run backwards); noise is normal with spread 10% of the true value plus 0.5, left unclipped; the mast wind is off by about 5% in speed and 5° in direction. Why: blending keeps readings smooth as the sensor moves; at t = 5 the median peak is 64 and 16% of the site reads above 0.5, so 0.5 acts as a detection limit near 1.5% of a typical peak. Agreed by Ayush |
 | 2026-12-22 | Failed readings: a setting, default 1 in 10, and the finder is later tested at 0%, 10% and 20%. Why: a search found no published dropout rate for drone gas sensors; the real problems reported are gaps between readings, weak or shifting wind, and drift. The 10% is an assumption, not a sourced figure. Agreed by Ayush |
+| 2026-12-22 | The finder's idea of sensor noise is its own setting, never read from the sensors. The plain finder uses the datasheet value (here the true 10% + 0.5, an optimistic assumption). After it works, add the noise size as one more unknown (½×, 1×, 2× the datasheet), which costs no extra solver runs because noise only changes how guesses are judged. Measured with a check where the finder starts out believing ½× or 2×. Why: on a real site the finder can't know how bad its sensor is; a wrong belief makes it overconfident (too small) or slow (too big). Agreed by Ayush |
 
 **Proposed by Claude, not agreed**
 
 | Topic | Proposal | Why |
 |---|---|---|
+| Leak finder design | 24 × 24 = 576 guessed spots over the leak box (spacing 0.025, worst grid error 0.018); 16 strengths 0.5 to 2 from one unit-strength run each; guesses on the Mac GPU in single precision, tests on CPU in double; answer = trust-weighted mean spot, spread = how sure; evenly spread 20 readings first | 576 guesses take 4.9 s per scenario on the GPU vs 31.7 s on CPU; doubling strength doubles the map exactly |
 | Final product | `docs/PRODUCT.md`: the 8-step demo, what is in the app, and the "done" checklist | Tells us what we are building towards |
 | Web page | Not scheduled yet. First simple page on day 3, chat box on day 8, tidy up on day 13; Claude writes it | The plan lists a dashboard but gives it no slot |
 | LLM layer design | `docs/LLM_LAYER.md`, first draft, including a versioned ontology that grows as we build | Settled piece by piece on days 3, 8, 11 and 12 |
@@ -114,6 +116,8 @@
 **2026-12-22, safe step (throwaway checks with the repo solver).** Sharp block, 64 × 64, to t = 1. With mixing (D = 0.004), lesson 1's limit holds: 80% and 100% fine, 110% blows up. Diagonal wind with no mixing, both directions at once: negative gas at 80% (−0.40), safe only at 50%. Two passes (left–right, then up–down): non-negative at 100%, peak 0.998 vs 0.945. **Limits:** one shape, steady wind.
 
 **2026-12-22, scenario ranges (throwaway check with the repo solver).** Leaks at the centre and edges of the 0.2 to 0.8 box, 4 to 6 wind directions, steady wind. Time for the gas map to settle grows as wind slows: largest change between t = 5 and 6 was 5.5% at speed 0.2, 0.1% at 0.3; between t = 4 and 5, 1.4% at 0.3. Share of cells above 1% of the peak at t = 2: median 19%, range 4% (leak near an edge, wind blowing off site) to 41%. Cost: 100 scenarios to t = 2 in 3.9 s, to t = 4 in 7.9 s (CPU, double precision). **Limits:** a handful of positions and directions, one D.
+
+**2026-12-22, leak finder cost (throwaway check with the repo solver).** Run to t = 5, 64 × 64: 256 guesses 14.3 s CPU double, 11.2 s CPU single, 1.9 s Mac GPU single; 576 guesses 31.7 s, 13.6 s, 4.9 s. Single vs double precision: max difference 2e-6 of the peak. Strength 1.7 vs 1.7 × strength 1: difference 1.7e-16, so the map scales exactly with strength (the limiter scales too). **Limits:** one wind, one machine.
 
 **2026-12-22, solver against an exact answer (repo tests).** Round blob, wind plus mixing, t = 0.5: error 0.73% with wind right, 0.95% diagonal (upwind alone read 23.5% low on diagonal wind on day 1). 80% vs 100% of the safe step: same accuracy (0.73% vs 0.72%); keep 80% for margin. Swapping which wind pass goes first each step: lopsidedness on a mirror-symmetric case 0.817% → 0.020%. Order made no difference with the same wind everywhere (3.6e-10). **Limits:** steady wind, no leak yet, same equations make and check the answer.
 
