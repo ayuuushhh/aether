@@ -65,8 +65,8 @@ def svg(field: torch.Tensor, th: dict) -> str:
 <stop offset="0" stop-color="#E0301E"/><stop offset="0.5" stop-color="#FF6A2B"/><stop offset="1" stop-color="#FFC23A"/>
 </linearGradient></defs>
 <text x="64" y="176" font-family="{SANS}" font-size="56" font-weight="500" letter-spacing="18" fill="{th["ink"]}">ΛETHER</text>
-<rect x="66" y="198" width="48" height="2" fill="url(#heat)"/>
-<text x="66" y="234" font-family="{SANS}" font-size="17" fill="{th["muted"]}">Leak source localisation under uncertainty.</text>
+<rect x="63.5" y="198" width="38.5" height="2" fill="url(#heat)"/>
+<text x="62.25" y="234" font-family="{SANS}" font-size="17" fill="{th["muted"]}">Leak source localisation under uncertainty.</text>
 <text x="64" y="{H - 30}" font-family="{MONO}" font-size="11" letter-spacing="2" fill="{th["muted"]}">RESEARCH PROTOTYPE  ·  SIMULATION ONLY</text>
 <text x="{x0}" y="{H - 30}" font-family="{MONO}" font-size="10" letter-spacing="1.5" fill="{th["muted"]}">SOLVER OUTPUT · 64 × 64 · t = 2.0</text>
 </svg>
