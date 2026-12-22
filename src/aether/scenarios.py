@@ -8,6 +8,10 @@ import math
 import random
 from dataclasses import dataclass
 
+import torch
+
+from aether.solver import leak_source, run
+
 GRID = 64  # cells per side; the site is 1 x 1
 D = 0.004  # mixing, fixed and known to every method at level 1
 T_END = 5.0  # every plume in these ranges has settled by then (PROGRESS, 22 Dec)
@@ -42,3 +46,23 @@ def make_scenario(seed: int) -> Scenario:
         wind_speed=rng.uniform(*WIND_SPEED_RANGE),
         wind_dir=rng.uniform(0, 2 * math.pi),
     )
+
+
+def simulate(scenario: Scenario) -> torch.Tensor:
+    """Run one scenario to T_END: the true, settled gas map. Hidden truth.
+
+    Returns:
+        Gas in each cell, shape (GRID, GRID), double precision.
+    """
+    dx = 1 / GRID
+    ux = scenario.wind_speed * math.cos(scenario.wind_dir)  # + = right
+    uy = scenario.wind_speed * math.sin(scenario.wind_dir)  # + = down
+    source = leak_source(
+        torch.tensor([scenario.leak_x], dtype=torch.float64),
+        torch.tensor([scenario.leak_y], dtype=torch.float64),
+        scenario.strength,
+        (GRID, GRID),
+        dx,
+    )
+    c = torch.zeros(1, GRID, GRID, dtype=torch.float64)
+    return run(c, ux, uy, D, dx, T_END, source=source)[0]

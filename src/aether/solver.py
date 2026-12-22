@@ -134,6 +134,39 @@ def safe_dt(
     return fraction * min(limits)
 
 
+def share_weights(
+    x: torch.Tensor, y: torch.Tensor, shape: tuple[int, int], dx: float
+) -> torch.Tensor:
+    """Each point's share of each cell: its 4 nearest cell centres, by closeness. Sums to 1.
+
+    Args:
+        x: Position to the right, shape (B,). Cell centre i is at (i + 0.5) dx.
+        y: Position downward, shape (B,).
+        shape: Grid size (H, W).
+        dx: Cell width (cells are square).
+
+    Returns:
+        Weights, shape (B, H, W), zero outside the 4 cells.
+    """
+    H, W = shape
+    fx = (x / dx - 0.5).clamp(0, W - 1)  # cells from the first centre; clamped, nothing off-grid
+    fy = (y / dx - 0.5).clamp(0, H - 1)
+    i0 = fx.floor().clamp(max=W - 2).long()  # left cell; at the last centre, use the last pair
+    j0 = fy.floor().clamp(max=H - 2).long()  # top cell
+    tx, ty = fx - i0, fy - j0  # closeness to the right / lower cell, 0 to 1
+    b = torch.arange(x.shape[0])
+    weights = torch.zeros(x.shape[0], H, W, dtype=fx.dtype)
+    shares = [
+        (0, 0, (1 - tx) * (1 - ty)),  # top-left
+        (0, 1, tx * (1 - ty)),  # top-right
+        (1, 0, (1 - tx) * ty),  # bottom-left
+        (1, 1, tx * ty),  # bottom-right
+    ]
+    for dj, di, w in shares:
+        weights = weights.index_put((b, j0 + dj, i0 + di), w, accumulate=True)
+    return weights
+
+
 def leak_source(
     x: torch.Tensor,
     y: torch.Tensor,
@@ -144,7 +177,7 @@ def leak_source(
     """How fast each leak adds gas to each cell, shared over its 4 nearest cell centres.
 
     Args:
-        x: Leak position to the right, shape (B,). Cell centre i is at (i + 0.5) dx.
+        x: Leak position to the right, shape (B,).
         y: Leak position downward, shape (B,).
         strength: Gas the leak adds per second, shape (B,) or one number.
         shape: Grid size (H, W).
@@ -153,24 +186,24 @@ def leak_source(
     Returns:
         Source rate S, shape (B, H, W), with S.sum() * dx**2 == strength.
     """
-    H, W = shape
-    fx = (x / dx - 0.5).clamp(0, W - 1)  # cells from the first centre; clamped, no gas off-grid
-    fy = (y / dx - 0.5).clamp(0, H - 1)
-    i0 = fx.floor().clamp(max=W - 2).long()  # left cell; at the last centre, use the last pair
-    j0 = fy.floor().clamp(max=H - 2).long()  # top cell
-    tx, ty = fx - i0, fy - j0  # closeness to the right / lower cell, 0 to 1
-    q = torch.as_tensor(strength, dtype=fx.dtype) / dx**2  # gas per area per second
-    b = torch.arange(x.shape[0])
-    S = torch.zeros(x.shape[0], H, W, dtype=fx.dtype)
-    shares = [
-        (0, 0, (1 - tx) * (1 - ty)),  # top-left
-        (0, 1, tx * (1 - ty)),  # top-right
-        (1, 0, (1 - tx) * ty),  # bottom-left
-        (1, 1, tx * ty),  # bottom-right
-    ]
-    for dj, di, w in shares:
-        S = S.index_put((b, j0 + dj, i0 + di), q * w, accumulate=True)
-    return S
+    weights = share_weights(x, y, shape, dx)
+    q = torch.as_tensor(strength, dtype=weights.dtype).reshape(-1, 1, 1) / dx**2  # per area
+    return q * weights
+
+
+def read_at(c: torch.Tensor, x: torch.Tensor, y: torch.Tensor, dx: float) -> torch.Tensor:
+    """Gas at a point, blended from its 4 nearest cells: the leak's sharing run backwards.
+
+    Args:
+        c: Gas in each cell, shape (B, H, W).
+        x: Point position to the right, shape (B,).
+        y: Point position downward, shape (B,).
+        dx: Cell width (cells are square).
+
+    Returns:
+        Gas at each point, shape (B,).
+    """
+    return (share_weights(x, y, c.shape[1:], dx) * c).sum(dim=(1, 2))
 
 
 def step(

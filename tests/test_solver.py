@@ -5,7 +5,7 @@ import math
 import torch
 
 from aether.seed import set_seed
-from aether.solver import diffusion_rate, leak_source, run, safe_dt, step, wind_rate
+from aether.solver import diffusion_rate, leak_source, read_at, run, safe_dt, step, wind_rate
 
 torch.set_default_dtype(torch.float64)  # exact-answer checks need double precision
 
@@ -225,3 +225,11 @@ def test_reading_has_a_slope_with_leak_position():
     c = run(torch.zeros(1, 64, 64), 0.3, 0.0, D=0.004, dx=dx, t_end=0.3, source=S)
     c[0, 32, 30].backward()  # a reading a little downwind
     assert torch.isfinite(x.grad).all() and x.grad.abs().item() > 0
+
+
+def test_read_at_blends_the_4_nearest_cells():
+    # Same spot as the leak hand example: 0.3 across, 0.6 down from the centre of (row 1, col 1).
+    c = torch.zeros(1, 4, 4)
+    c[0, 1, 1], c[0, 1, 2], c[0, 2, 1], c[0, 2, 2] = 10.0, 4.0, 8.0, 2.0
+    reading = read_at(c, torch.tensor([1.8]), torch.tensor([2.1]), dx=1.0)
+    assert torch.allclose(reading, torch.tensor([7.0]), atol=1e-12)  # 2.8 + 0.48 + 3.36 + 0.36
