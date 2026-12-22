@@ -4,9 +4,9 @@ How companies (robotics, self-driving, AI platforms) build the system around cod
 
 A starting list by build, not a script. Tie each rope to the piece we just built.
 
-## B1 physics, `Platform`, first service (days 2–3)
+## B1 physics, `Sensors`, first service (days 2–3)
 
-- **Ports and adapters.** `Platform` is a port; the simulator, recorded data and a drone are adapters. The core never knows which one it talks to.
+- **Ports and adapters.** `Sensors` is a port; the simulator, recorded data and a drone are adapters. The core never knows which one it talks to.
 - **Simulation in the loop.** How robotics teams test against simulators, replayed logs and real hardware, in that order. Why sim-to-real gaps happen.
 - **Where compute runs.** Laptop, GPU, cluster, edge chip. Batching on one GPU before spreading over machines.
 - **API contracts.** Typed request and response schemas, versioning, why the contract outlives the code behind it.

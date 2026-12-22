@@ -3,10 +3,10 @@
 ## Now
 
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
-- **Phase:** day 2 of 14 (21 December 2026 to 3 January 2027). Solver done and checked (mixing, limited wind, two-pass time stepping; 17 tests, exact blob within 1%). Leak, `Platform`, scenarios and the leak finder not started.
+- **Phase:** day 2 of 14 (21 December 2026 to 3 January 2027). Solver done and checked (mixing, limited wind, two-pass time stepping; 17 tests, exact blob within 1%). Leak, `Sensors`, scenarios and the leak finder not started.
 - **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed)
-- **Next step:** leak done (`leak_source`, 22 tests). Next: scenarios from seeds, then `Platform.measure` with noise and missing readings (test first), then the Bayesian leak finder. Then day 3.
-- **B1 at risk:** about 8 of 12 h used with the leak, `Platform`, scenarios, leak finder, baseline service, gradients and the PINN still to come. See the session log.
+- **Next step:** leak and scenarios done (`leak_source`, `make_scenario`; 27 tests). Next: `SimSensors` with `gas` (noise, missing readings) and `mast_wind` (test first), then the Bayesian leak finder and `score`. Then day 3.
+- **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and the PINN still to come. See the session log.
 
 ## Hours by build
 
@@ -42,7 +42,7 @@
 | 2026-12-21 | Two upgrades, 79 h to 82 h: the neural operator is tested inside the leak search (2 h), and policies pay for travel distance (1 h). Totals above are now 47 science / 23 applied AI and systems / 12 write-up and buffer |
 | 2026-12-21 | Headline question: when the wind keeps changing and we only measure it at one point, can a learned model find the leak in fewer readings than the classical method? Replaces the earlier main question; the 5% target stays. The classical method must be allowed to guess the wind too |
 | 2026-12-21 | Positioning: a solid prototype with strong scope for physical AI and drones. Claims stay limited to what we have tested |
-| 2026-12-21 | `Platform` interface: every reading goes through "go to this spot and measure". Simulated now, replaceable by recorded data or a drone later. Built on day 2 |
+| 2026-12-21 | `Platform` interface (renamed `Sensors` on 22 Dec): every reading goes through "go to this spot and measure". Simulated now, replaceable by recorded data or a drone later. Built on day 2 |
 | 2026-12-21 | Third contender: a hybrid leak finder on day 11, where the learned model suggests and the classical method checks. Costs 1 h of buffer. Split is now 48 science / 23 applied AI and systems / 11 write-up and buffer; total stays 82 h |
 | 2026-12-21 | Planning is done. The point is to learn, so no more feasibility debates; the experiments will answer those questions as we go |
 | 2026-12-21 | The GitHub repo (`aether`) stays public during development. Replaces the charter's "keep private" default, so keep personal details out of the docs and journal |
@@ -52,7 +52,7 @@
 | 2026-12-21 | Solver written in PyTorch and run on many leaks at once: `c` has shape `(B, 64, 64)`. Why: the leak finder tests many guesses, and day 3 needs gradients without a rewrite. Use double precision for the exact-answer checks |
 | 2026-12-22 | Project environment: conda env `aether` from `environment.yml`, Python 3.12, package installed in editable mode from `pyproject.toml`. Checked: torch 2.16.0 imports and the Mac GPU (MPS) is available |
 | 2026-12-22 | Claude writes the code. Ayush focuses on concepts, how the maths becomes code, architecture, and "the ropes": how real systems are built around the code (platform, services, data, infra, AI engineering), and must be able to explain any core line. Guardrail: Ayush writes the key lines from scratch once each for the upwind flux, the Bayes update, a training step and the agent loop, as interview practice. Replaces the 2026-12-21 "we code together" row. Lessons run through the `aether-teach` skill |
-| 2026-12-22 | Test first where the right answer is known: core algorithms and interfaces (`Platform`, API, tools). Models and services are tested after; every bug fix gets a test; plots, notebooks and quick experiments get none. Why: the test is the prediction written as code and costs little; a guessed cost of 3 to 4 h over the project (not measured) |
+| 2026-12-22 | Test first where the right answer is known: core algorithms and interfaces (`Sensors`, API, tools). Models and services are tested after; every bug fix gets a test; plots, notebooks and quick experiments get none. Why: the test is the prediction written as code and costs little; a guessed cost of 3 to 4 h over the project (not measured) |
 | 2026-12-22 | C++ is a possible later extension, not MVP: (1) faster solver or numerics via pybind11, (2) inference runtimes, sensor pipelines and edge deployment. Recorded under "After the two weeks" in `docs/PLAN.md`. Revisit only once the core works, if profiling, performance needs or learning value justify it. No C++ in the current architecture |
 | 2026-12-22 | One base seed for the whole repo: 42, set through `aether.seed` (`SEED`, `set_seed()`). Anything needing many seeds (scenarios, repeat training runs) derives them from 42, e.g. 42, 43, 44, so sets never repeat each other. Design choice by Ayush |
 | 2026-12-22 | Words: a **border** is the line between two cells (gas never lost there); an **edge** is the end of the grid (gas crossing it is lost to clean air). Fixed meanings live in `docs/GLOSSARY.md`. Asked for by Ayush |
@@ -63,7 +63,11 @@
 | 2026-12-22 | One time step = wind left–right, then wind up–down, then mixing (dimensional splitting), each forward Euler. Step = 80% of the tightest of Δx/max\|ux\|, Δx/max\|uy\|, Δx²/(4D). Why: moving both wind directions at once went negative with diagonal wind and no mixing even at 80% (needed 50%); two passes stayed non-negative at 100% with a sharper peak (0.998 vs 0.945). Chosen by Ayush |
 | 2026-12-22 | The two wind passes swap order every step, so neither direction always goes first. Why: with wind that varies across the site the order moved 0.56% of the gas; swapping cut the lopsidedness on a mirror-symmetric test from 0.817% to 0.020%. Asked for by Ayush |
 | 2026-12-22 | Words: **gas** (plain talk) and **concentration `c`** (precise) for what the solver works out; **fluid / air** only for what carries it. In `docs/GLOSSARY.md`. Asked for by Ayush |
-| 2026-12-22 | Finish the day 2 leftovers (leak, scenarios, `Platform`, Bayesian leak finder) in the same day, with no features trimmed. Overrun risk on B1 stays open and is tracked in hours. Chosen by Ayush |
+| 2026-12-22 | Finish the day 2 leftovers (leak, scenarios, `Sensors`, Bayesian leak finder) in the same day, with no features trimmed. Overrun risk on B1 stays open and is tracked in hours. Chosen by Ayush |
+| 2026-12-22 | Scenario ranges, level 1: leak x, y from 0.2 to 0.8, strength 0.5 to 2, wind speed 0.3 to 0.6 in any direction, mixing D fixed at 0.004 and known, run to t = 5 so every plume has settled. Why: a throwaway check showed wind at 0.2 still changes 5% between t = 5 and 6, while 0.3 to 0.6 settle by t = 5 (at most 1.4%); a settled map means readings can come in any order, so the sensors need no clock yet. Agreed by Ayush |
+| 2026-12-22 | Seed blocks for train / validation / test / hard are added on day 4, when training data is first made. Today only `make_scenario(seed)`. Agreed by Ayush |
+| 2026-12-22 | One frozen `Scenario` record holds the whole recipe (it is the hidden truth). The test loop hands it only to `SimSensors` and `score`; the finder gets only the sensors, and the wind comes from `sensors.mast_wind()`. Each scenario draws from its own generator seeded by its seed. Why: the boundary is enforced by what each function receives, like a Gymnasium environment. Agreed by Ayush |
+| 2026-12-22 | Rename `Platform` to `Sensors`: `sensors.gas(x, y)` and `sensors.mast_wind()`; simulated version `SimSensors`. Why: in robotics a platform is the vehicle, and the name hid what the class does (hand out sensor readings); no code existed yet, so the rename cost only docs. In `docs/GLOSSARY.md`. Asked for by Ayush |
 
 **Proposed by Claude, not agreed**
 
@@ -106,6 +110,8 @@
 **2026-12-22, smearing (throwaway 1D check, assistant-written, not in the repo).** Smooth bump carried 40 cells by wind, no mixing, shape error against the exact moved bump: upwind 64.5%; limited border guess with plain forward Euler 29.2% but squared the bump into a block; limited with a two-stage step 21.3%; limited with the correction × (1 − C) 13.5% (6.0% at C = 0.8). **Limits:** 1D, one bump shape. The repo code later reproduced 13.5%.
 
 **2026-12-22, safe step (throwaway checks with the repo solver).** Sharp block, 64 × 64, to t = 1. With mixing (D = 0.004), lesson 1's limit holds: 80% and 100% fine, 110% blows up. Diagonal wind with no mixing, both directions at once: negative gas at 80% (−0.40), safe only at 50%. Two passes (left–right, then up–down): non-negative at 100%, peak 0.998 vs 0.945. **Limits:** one shape, steady wind.
+
+**2026-12-22, scenario ranges (throwaway check with the repo solver).** Leaks at the centre and edges of the 0.2 to 0.8 box, 4 to 6 wind directions, steady wind. Time for the gas map to settle grows as wind slows: largest change between t = 5 and 6 was 5.5% at speed 0.2, 0.1% at 0.3; between t = 4 and 5, 1.4% at 0.3. Share of cells above 1% of the peak at t = 2: median 19%, range 4% (leak near an edge, wind blowing off site) to 41%. Cost: 100 scenarios to t = 2 in 3.9 s, to t = 4 in 7.9 s (CPU, double precision). **Limits:** a handful of positions and directions, one D.
 
 **2026-12-22, solver against an exact answer (repo tests).** Round blob, wind plus mixing, t = 0.5: error 0.73% with wind right, 0.95% diagonal (upwind alone read 23.5% low on diagonal wind on day 1). 80% vs 100% of the safe step: same accuracy (0.73% vs 0.72%); keep 80% for margin. Swapping which wind pass goes first each step: lopsidedness on a mirror-symmetric case 0.817% → 0.020%. Order made no difference with the same wind everywhere (3.6e-10). **Limits:** steady wind, no leak yet, same equations make and check the answer.
 

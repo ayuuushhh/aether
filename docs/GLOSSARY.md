@@ -16,4 +16,8 @@ One meaning each, in chat, code and docs. Add a word when we settle it.
 | **mixing** | Diffusion, the `D∇²c` term: gas spreading from more to less | |
 | **wind term** | Advection, the `−u·∇c` term: gas carried by the wind | |
 | **leak** | The source, the `S` term: where gas enters, at `(x, y)` with strength `q` | |
-| **sensor reading** | The gas value in the cell where a sensor sits, plus noise (sometimes missing) | |
+| **sensor reading** | The gas value at the spot where the sensor is, plus noise; sometimes missing (`None`) | |
+| **sensors (`Sensors`)** | The only way any method learns about the world: `gas(x, y)` from a gas sensor that can be sent anywhere on the site, and `mast_wind()` from a wind sensor at one fixed spot. `SimSensors` is the simulated version | "platform" |
+| **mast** | The one fixed spot where wind is measured | |
+| **scenario** | One pretend world drawn from one seed: leak position, strength and wind. The `Scenario` record is the hidden truth | |
+| **hidden truth** | The answer (where the leak is and how strong). Handed only to the simulated sensors and the scorer, never to a method | |

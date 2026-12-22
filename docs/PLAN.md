@@ -8,7 +8,7 @@ No self-ratings were given; we adjust depth and hours as we go.
 | Day | Date | Hours | Work | Done when |
 |---|---|---|---|---|
 | 1 | Mon 21 Dec | 2 | B1 2: advection–diffusion maths, stability, solver design | Ayush can explain each PDE term and predict when the solver blows up |
-| 2 | Tue 22 Dec | 6 | B1 6: solver, noisy sensors with dropout behind `Platform`, held-out scenarios, Bayesian source inference | Solver matches a known exact solution; source found from readings |
+| 2 | Tue 22 Dec | 6 | B1 6: solver, noisy sensors with dropout behind `Sensors`, held-out scenarios, Bayesian source inference | Solver matches a known exact solution; source found from readings |
 | 3 | Wed 23 Dec | 5 | B1 3: baseline service, gradients through the solver. B8 2: ontology and storage design | **Checkpoint A:** one request in, a source estimate with uncertainty out, saved with its links |
 | 4 | Thu 24 Dec | 6 | B1 1: small PINN. B5 5: add gusts and obstacles, make training data, neural operator | Operator beats "nothing changes" on held-out scenarios |
 | 5 | Fri 25 Dec | 3 | B5 2: rollouts and world model. Buffer 1 | Error plotted against forecast horizon |
@@ -42,7 +42,7 @@ Level 3 is the riskiest part of the simulator. If it is not working by the end o
 ## Interfaces that stay fixed
 
 - `Simulator`: scenario → field over time. Holds the hidden truth.
-- `Platform`: "go to this spot and measure" → a reading, with its position, time and noise level, or "no reading". Simulated now; recorded data or a drone could replace it later. The simulated one asks the `Simulator`, and passes on only the noisy reading.
+- `Sensors` (named `Platform` until 22 Dec): `gas(x, y)` → a gas reading at that spot, with its position, time and noise level, or "no reading". Also `mast_wind()`: wind at one fixed spot. Simulated now (`SimSensors`); recorded data or a drone could replace it later. The simulated one asks the `Simulator`, and passes on only the noisy reading.
 - `Estimator`: readings → field estimate, uncertainty, source estimate.
 - `Forecaster`: field and wind → future fields.
 - `Policy`: current estimate, current position and remaining budget → next reading location.

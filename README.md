@@ -74,7 +74,7 @@ flowchart LR
     subgraph hidden["Hidden truth · evaluation only"]
         SIM["Simulator<br/>scenario → gas over time"]
     end
-    PLAT["Platform<br/>go here and measure"]
+    PLAT["Sensors<br/>gas reading at a spot"]
     EST["Estimator<br/>readings → source + uncertainty"]
     POL["Policy<br/>next measurement"]
     FC["Forecaster<br/>gas over the next minutes"]
