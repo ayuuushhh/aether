@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img alt="AETHER: decision-making for physical AI" src="docs/assets/banner-light.svg" width="100%">
+  <img alt="AETHER" src="docs/assets/banner-light.svg" width="100%">
 </picture>
 
 <p align="center">
@@ -38,22 +38,22 @@
 <td width="33%" valign="top">
 
 <sub>SIMULATE · BUILT</sub><br>
-**Physics you can trust**<br>
-A batched PyTorch solver for how gas moves: carried by the wind, mixed, lost at the edges. Checked against an exact answer to within 1%.
+**Gas transport solver**<br>
+Batched PyTorch solver for wind and mixing on a 64 × 64 site. Within 1% of an exact solution.
 
 </td>
 <td width="33%" valign="top">
 
 <sub>INFER · NEXT</sub><br>
-**Estimates with uncertainty**<br>
-From a handful of noisy, sometimes missing readings, a probability map of where the source is.
+**Source estimate**<br>
+A probability map of the source location from a few noisy, sometimes missing readings.
 
 </td>
 <td width="33%" valign="top">
 
 <sub>DECIDE · PLANNED</sub><br>
-**Where to look next**<br>
-Chooses each measurement to cut uncertainty fastest, pays for travel distance, and stops when it is sure enough.
+**Measurement planning**<br>
+Where to measure next, accounting for travel distance and when to stop.
 
 </td>
 </tr>
