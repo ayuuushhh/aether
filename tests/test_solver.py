@@ -1,9 +1,11 @@
 """Tests for the gas solver, written before the code (test-first)."""
 
+import math
+
 import torch
 
 from aether.seed import set_seed
-from aether.solver import diffusion_rate, wind_rate
+from aether.solver import diffusion_rate, run, safe_dt, step, wind_rate
 
 torch.set_default_dtype(torch.float64)  # exact-answer checks need double precision
 
@@ -108,3 +110,77 @@ def test_wind_never_makes_negative_gas():
     c0[0, 0, 17:23] = 1.0
     c = _carry(c0, steps=100, dt=0.4)
     assert c.min() >= -1e-12
+
+
+def test_safe_dt_hand_example():
+    """80% of the tightest limit: here mixing, dx^2 / 4D = 0.0153, beats wind, dx / u = 0.0313."""
+    dt = safe_dt(ux=0.5, uy=0.0, D=0.004, dx=1 / 64)
+    assert abs(dt - 0.8 * (1 / 64) ** 2 / (4 * 0.004)) < 1e-12
+
+
+def test_safe_dt_wind_sets_it():
+    """With no mixing the strongest wind sets the step, whatever its sign."""
+    assert abs(safe_dt(ux=0.5, uy=-1.0, D=0.0, dx=1 / 64) - 0.8 / 64) < 1e-12
+
+
+def test_run_never_makes_negative_gas_in_diagonal_wind():
+    """The case that broke one-pass stepping: diagonal wind, no mixing."""
+    c = torch.zeros(1, 64, 64)
+    c[0, 10:18, 10:18] = 1.0
+    c = run(c, ux=0.35, uy=0.35, D=0.0, dx=1 / 64, t_end=1.0)
+    assert c.min() >= -1e-12
+
+
+def test_run_keeps_total_over_many_steps():
+    """No leak and gas far from the edges: the total never changes."""
+    set_seed()
+    c0 = torch.zeros(2, 64, 64)
+    c0[:, 24:40, 24:40] = torch.rand(2, 16, 16)
+    c = run(c0, ux=0.2, uy=-0.1, D=0.001, dx=1 / 64, t_end=0.2)
+    assert torch.allclose(c.sum(dim=(1, 2)), c0.sum(dim=(1, 2)), atol=1e-12)
+
+
+def _blob(x0: float, y0: float, width_sq: float, amplitude: float) -> torch.Tensor:
+    """Round blob of gas on the 64 x 64 unit square, sampled at cell centres, (1, 64, 64)."""
+    centres = (torch.arange(64.0) + 0.5) / 64
+    y, x = torch.meshgrid(centres, centres, indexing="ij")
+    return (amplitude * torch.exp(-((x - x0) ** 2 + (y - y0) ** 2) / (2 * width_sq)))[None]
+
+
+def _blob_error(ux: float, uy: float) -> float:
+    """Run a blob for t = 0.5 and compare with the exact answer: slid by u t, width^2 + 2 D t."""
+    D, t, w0 = 0.004, 0.5, 0.05**2
+    c0 = _blob(0.3, 0.3, w0, 1.0)
+    exact = _blob(0.3 + ux * t, 0.3 + uy * t, w0 + 2 * D * t, w0 / (w0 + 2 * D * t))
+    c = run(c0, ux, uy, D, dx=1 / 64, t_end=t)
+    return ((c - exact).abs().sum() / exact.abs().sum()).item()
+
+
+def test_run_matches_exact_blob_wind_right():
+    """Wind plus mixing on a round blob matches the exact answer within 2% (0.73% on 22 Dec)."""
+    assert _blob_error(ux=0.5, uy=0.0) < 0.02
+
+
+def test_run_matches_exact_blob_wind_diagonal():
+    """Diagonal wind still matches within 2% (0.95% on 22 Dec; upwind alone read 23.5% low)."""
+    assert _blob_error(ux=0.35, uy=0.35) < 0.02
+
+
+def test_run_swaps_which_direction_goes_first():
+    """Mirror-image wind on a mirror-image blob: swapping the order keeps it far more even."""
+    centres = (torch.arange(64.0) + 0.5) / 64
+    ux = (0.2 + 0.3 * centres)[None, :, None].expand(1, 64, 65)  # stronger lower down, (1, 64, 65)
+    uy = (0.2 + 0.3 * centres)[None, None, :].expand(1, 65, 64)  # stronger further right, (1, 65, 64)
+    D, dx, t_end = 0.004, 1 / 64, 0.5
+    c0 = _blob(0.3, 0.3, 0.05**2, 1.0)
+
+    n_steps = math.ceil(t_end / safe_dt(ux, uy, D, dx))
+    c_x_first = c0
+    for _ in range(n_steps):
+        c_x_first = step(c_x_first, ux, uy, D, dx, t_end / n_steps, x_first=True)
+    c_swapped = run(c0, ux, uy, D, dx, t_end)
+
+    def lopsided(c: torch.Tensor) -> float:
+        return ((c[0] - c[0].T).abs().sum() / c.sum()).item()  # 0 if mirror-symmetric
+
+    assert lopsided(c_swapped) < 0.5 * lopsided(c_x_first)

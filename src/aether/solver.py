@@ -5,6 +5,8 @@ Words: a border is the line between two cells; an edge is the end of the grid.
 Gas outside the grid is clean air (0). Gas that crosses an edge is lost.
 """
 
+import math
+
 import torch
 import torch.nn.functional as F
 
@@ -99,3 +101,94 @@ def wind_rate(
     flux_x = ux.clamp(min=0) * from_left + ux.clamp(max=0) * from_right  # upwind picks a side
     flux_y = uy.clamp(min=0) * from_top + uy.clamp(max=0) * from_bottom
     return _net_inflow(flux_x, flux_y, dx)
+
+
+def safe_dt(
+    ux: torch.Tensor | float,
+    uy: torch.Tensor | float,
+    D: float,
+    dx: float,
+    fraction: float = 0.8,
+) -> float:
+    """Time step: a fraction of the tightest of the three one-pass limits.
+
+    Args:
+        ux: Wind to the right on the borders, shape (B, H, W+1), or one number.
+        uy: Wind downward on the borders, shape (B, H+1, W), or one number.
+        D: How fast gas mixes.
+        dx: Cell width (cells are square).
+        fraction: Share of the limit to use; 0.8 agreed on day 1.
+
+    Returns:
+        The time step.
+    """
+    speed_x = torch.as_tensor(ux).abs().max().item()
+    speed_y = torch.as_tensor(uy).abs().max().item()
+    limits = [
+        dx / speed_x if speed_x > 0 else math.inf,  # wind left-right: C <= 1
+        dx / speed_y if speed_y > 0 else math.inf,  # wind up-down
+        dx**2 / (4 * D) if D > 0 else math.inf,  # mixing: a cell gives away at most all it has
+    ]
+    if min(limits) == math.inf:
+        raise ValueError("no wind and no mixing: nothing sets a time step")
+    return fraction * min(limits)
+
+
+def step(
+    c: torch.Tensor,
+    ux: torch.Tensor | float,
+    uy: torch.Tensor | float,
+    D: float,
+    dx: float,
+    dt: float,
+    x_first: bool = True,
+) -> torch.Tensor:
+    """One time step in three passes: wind left-right, wind up-down, then mixing.
+
+    Each pass is forward Euler. Doing the wind one direction at a time keeps gas from going
+    negative in diagonal wind (journal page 07).
+
+    Args:
+        c: Gas in each cell, shape (B, H, W).
+        ux: Wind to the right on the borders, shape (B, H, W+1), or one number.
+        uy: Wind downward on the borders, shape (B, H+1, W), or one number.
+        D: How fast gas mixes.
+        dx: Cell width (cells are square).
+        dt: Time step, at most safe_dt(...).
+        x_first: Do the left-right pass first; False does up-down first.
+
+    Returns:
+        Gas after the step, shape (B, H, W).
+    """
+    passes = [(ux, 0.0), (0.0, uy)] if x_first else [(0.0, uy), (ux, 0.0)]
+    for pass_ux, pass_uy in passes:
+        c = c + dt * wind_rate(c, pass_ux, pass_uy, dx, dt)
+    return c + dt * diffusion_rate(c, D, dx)
+
+
+def run(
+    c: torch.Tensor,
+    ux: torch.Tensor | float,
+    uy: torch.Tensor | float,
+    D: float,
+    dx: float,
+    t_end: float,
+) -> torch.Tensor:
+    """Step the gas forward from time 0 to t_end.
+
+    Args:
+        c: Gas at time 0, shape (B, H, W).
+        ux: Wind to the right on the borders, shape (B, H, W+1), or one number.
+        uy: Wind downward on the borders, shape (B, H+1, W), or one number.
+        D: How fast gas mixes.
+        dx: Cell width (cells are square).
+        t_end: Time to stop.
+
+    Returns:
+        Gas at t_end, shape (B, H, W).
+    """
+    n_steps = math.ceil(t_end / safe_dt(ux, uy, D, dx))
+    dt = t_end / n_steps  # a little under the safe step, so the last step lands on t_end
+    for k in range(n_steps):
+        c = step(c, ux, uy, D, dx, dt, x_first=k % 2 == 0)  # swap the order so neither goes first
+    return c
