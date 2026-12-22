@@ -3,15 +3,16 @@
 ## Now
 
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
-- **Phase:** lesson 1 done and solver design agreed; B1 code not started; day 1 of 14 (21 December 2026 to 3 January 2027)
-- **Hours used:** 0 of 82 counted (day 1 lesson hours not yet confirmed)
-- **Next step:** day 2: build the solver (mixing flow first, then upwind wind, then the limited correction), check it against an exact answer, then the Bayesian leak finder. Journal pages 01–04 in `docs/journal/` hold the lesson diagrams.
+- **Phase:** day 2 of 14 (21 December 2026 to 3 January 2027). Solver done and checked (mixing, limited wind, two-pass time stepping; 17 tests, exact blob within 1%). Leak, `Platform`, scenarios and the leak finder not started.
+- **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed)
+- **Next step:** day 2 leftovers: add the leak (shared over 4 cells; test: strength 1 for 2 s adds exactly 2), then scenarios from seeds, then `Platform.measure` with noise and missing readings (test first), then the Bayesian leak finder. Then day 3.
+- **B1 at risk:** about 8 of 12 h used with the leak, `Platform`, scenarios, leak finder, baseline service, gradients and the PINN still to come. See the session log.
 
 ## Hours by build
 
 | Build | Planned | Used |
 |---|---|---|
-| B1 Physics | 12 | 0 |
+| B1 Physics | 12 | ~8 (split across days 1–2 not confirmed) |
 | B2 Shared encoder | 4 | 0 |
 | B3 Fusion | 6 | 0 |
 | B4 Field generator | 6 | 0 |
@@ -61,6 +62,7 @@
 | 2026-12-22 | Limited wind correction uses the one-step form: correction × (1 − C), C = \|u\| Δt / Δx, so `wind_rate` takes `dt` and forward Euler stays. Why: 1D check, smooth bump carried 40 cells: upwind 64% shape error, limited without (1 − C) squared the bump into a block, two-stage step 21%, (1 − C) 13.5%. Chosen by Ayush |
 | 2026-12-22 | One time step = wind left–right, then wind up–down, then mixing (dimensional splitting), each forward Euler. Step = 80% of the tightest of Δx/max\|ux\|, Δx/max\|uy\|, Δx²/(4D). Why: moving both wind directions at once went negative with diagonal wind and no mixing even at 80% (needed 50%); two passes stayed non-negative at 100% with a sharper peak (0.998 vs 0.945). Chosen by Ayush |
 | 2026-12-22 | The two wind passes swap order every step, so neither direction always goes first. Why: with wind that varies across the site the order moved 0.56% of the gas; swapping cut the lopsidedness on a mirror-symmetric test from 0.817% to 0.020%. Asked for by Ayush |
+| 2026-12-22 | Words: **gas** (plain talk) and **concentration `c`** (precise) for what the solver works out; **fluid / air** only for what carries it. In `docs/GLOSSARY.md`. Asked for by Ayush |
 
 **Proposed by Claude, not agreed**
 
@@ -100,16 +102,65 @@
 
 100 runs each, about ±10 points. On 36 separate cases, going from 50 to 150 guesses moved the result from 22% to 25%, which is within noise. **Meaning:** messy wind leaves room for improvement over a simple classical method. **Limits:** a smarter classical method could close some of the gap, some of it cannot be closed by anyone, no learned model was tested, and the same equations made and solved the data.
 
+**2026-12-22, smearing (throwaway 1D check, assistant-written, not in the repo).** Smooth bump carried 40 cells by wind, no mixing, shape error against the exact moved bump: upwind 64.5%; limited border guess with plain forward Euler 29.2% but squared the bump into a block; limited with a two-stage step 21.3%; limited with the correction × (1 − C) 13.5% (6.0% at C = 0.8). **Limits:** 1D, one bump shape. The repo code later reproduced 13.5%.
+
+**2026-12-22, safe step (throwaway checks with the repo solver).** Sharp block, 64 × 64, to t = 1. With mixing (D = 0.004), lesson 1's limit holds: 80% and 100% fine, 110% blows up. Diagonal wind with no mixing, both directions at once: negative gas at 80% (−0.40), safe only at 50%. Two passes (left–right, then up–down): non-negative at 100%, peak 0.998 vs 0.945. **Limits:** one shape, steady wind.
+
+**2026-12-22, solver against an exact answer (repo tests).** Round blob, wind plus mixing, t = 0.5: error 0.73% with wind right, 0.95% diagonal (upwind alone read 23.5% low on diagonal wind on day 1). 80% vs 100% of the safe step: same accuracy (0.73% vs 0.72%); keep 80% for margin. Swapping which wind pass goes first each step: lopsidedness on a mirror-symmetric case 0.817% → 0.020%. Order made no difference with the same wind everywhere (3.6e-10). **Limits:** steady wind, no leak yet, same equations make and check the answer.
+
 ## Session log
 
 | Date | Hours | Done | Next |
 |---|---|---|---|
 | 2026-12-21 | not counted | Reviewed the spec, ran the feasibility check, created `CLAUDE.md`, the coverage matrix and this log; agreed `docs/PLAN.md`; raised the LLM layer to 18 h; drafted `docs/LLM_LAYER.md` and `docs/EVALUATION.md` | Lesson 1, then the solver |
-| 2026-12-21 | not yet confirmed | Lesson 1: advection–diffusion, forward Euler, blow-up limit; agreed the five solver design choices; talked through the test setup and grid-search leak finder; journal pages 01–04 with diagrams | Day 2: code the solver |
+| 2026-12-21 | in the ~8 h below | Lesson 1: advection–diffusion, forward Euler, blow-up limit; agreed the five solver design choices; talked through the test setup and grid-search leak finder; journal pages 01–04 with diagrams | Day 2: code the solver |
+
+| 2026-12-22 | ~8 (with lesson 1, split not confirmed) | Project setup (env, pyproject, gitignore), `aether-session` and `aether-teach` skills, repo rules (Claude writes code, test first, seed 42, glossary, comments, no check questions); solver: mixing, limited wind with (1 − C), two-pass time stepping that swaps order, `safe_dt`, `run`; 17 tests; journal pages 05–07 | Leak, scenarios, `Platform`, Bayesian leak finder; then day 3 |
 
 ## Journal
 
 Our shared student notes, newest day first. Short, plain English, one entry per day. Claude drafts the first three parts; "Ayush's notes" is his own words, and Claude never fills it in or edits it. Full pages on single concepts go in `docs/journal/`.
+
+### Day 2, Tuesday 22 December 2026: setup and the solver
+
+**What we did**
+- Set up the project: conda env `aether`, `pyproject.toml`, `.gitignore`.
+- Built two skills: `aether-session` (start and end) and `aether-teach` (the lesson loop and "the ropes").
+- New way of working: Claude writes the code; Ayush owns concepts, maths → code, design calls and system design. Four interview reps stay.
+- Repo rules: test first where the answer is known, seed 42, border vs edge, comment only the unusual, no check questions.
+- Built the solver: mixing, wind (upwind, then the limited correction), and time stepping. 17 tests pass.
+
+**How it happened**
+- Ayush chose to store wind on the borders (staggered grid), the two-pass time step and swapping the pass order.
+- Ayush asked "why does one direction get the first go?" Measuring it showed order matters a little (0.56%) when wind varies, so we swap each step.
+- Flux came in without a plain picture first and confused Ayush; it took a bank-transfer example to land.
+- Claude said "65 borders"; it is 63 borders plus 2 edges. That started the border/edge glossary.
+- "The ropes" first came out as coding habits; Ayush meant system design, so the skill was rewritten.
+- The journal wasn't kept up as we went until Ayush asked.
+- Repeated quick-check questions got in the way ("I'm busy trying to understand"); dropped for good.
+- **1 − C took about 15 replies.** Claude kept adding new angles and numbers, drew two visuals that made no sense and read a slice right to left. Ayush ended about 60% clear.
+- Testing the safe step found a real bug: diagonal wind with no mixing went negative even at 80%.
+
+**Key learning points**
+- **Flux = gas crossing one border per second.** What leaves one cell arrives in the next, so the total only changes at the edges.
+- **Every term ends the same way:** change = in − out (`_net_inflow`). Each term only has to say how much crosses each border.
+- **Upwind takes gas from where the wind comes from.** `[10, 4, 2]`, `u = 0.5` → changes `−5, +3, +1`.
+- **Keeping the total right ≠ being right.** Central kept the total but failed the hand examples.
+- **Smearing:** upwind sends the whole cell's value ahead, so plumes come out too wide. A smooth bump carried 40 cells was 64% off.
+- **The fix sends the average of the slice that actually leaves.** `12, 10, 4`, 40% of the cell crosses → send 9.1, not 10. Error 64% → 13.5%.
+- **A cell stores one number;** the guess of what's inside it is rebuilt each step and thrown away.
+- **C = how far gas moves in one step, in cells:** `u Δt / Δx`. `C = 1` is the safe limit.
+- **Two moves from one cell at once can overdraw it.** Doing left–right then up–down means the second sees what's left.
+- **The solver matches an exact answer:** a blob slides by `u t` and widens by `2Dt`; error under 1%.
+- **The test is the prediction written as code.** Break the code on purpose to check a test can fail (mutation testing).
+
+**Still fuzzy / to come back to**
+- Why `1 − C` gives the slice's average (about 60%). Clean version: `docs/journal/06-wind-solver.md`, "1 − C, the clean version".
+- From day 1, still open: double the wind, same leak. Does a downwind sensor read higher, lower or the same?
+- How the error score becomes "how sure we are" (Bayes, next).
+
+**Ayush's notes**
+-
 
 ### Day 1, Monday 21 December 2026: planning and lesson 1
 
