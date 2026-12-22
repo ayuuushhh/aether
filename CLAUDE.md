@@ -106,8 +106,6 @@ Treat it with the same care as the science: teach it, build it by hand, measure 
 
 ## Session routine
 
-**Start:** read `docs/PROGRESS.md`. In two or three lines, say where we are and what is next. Give a quick reminder of the last concept covered. No quizzes unless Ayush asks.
+**Start and end:** use the `aether-session` skill (`.claude/skills/aether-session/`). It holds the full routine.
 
 **During:** when a decision is made, write it to `docs/PROGRESS.md` straight away, with the date. If a build passes its planned hours, say so and suggest what to shrink.
-
-**End** (or when Ayush says he is stopping): update `docs/PROGRESS.md` with what was done, hours used per build and the next step. Add the day's entry to its Journal section: what we did, how it happened, key learning points and anything still fuzzy, in short student-note style. Include mistakes and surprises. Ask Ayush if he wants to add his own notes, and never write or edit those for him. Update changed rows in `docs/CURRICULUM.md`. Write the journal page for any concept finished that day. Never raise a concept's status without the evidence that status needs.
