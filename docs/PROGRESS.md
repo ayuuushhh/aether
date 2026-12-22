@@ -5,7 +5,7 @@
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
 - **Phase:** day 2 of 14 (21 December 2026 to 3 January 2027). Solver done and checked (mixing, limited wind, two-pass time stepping; 17 tests, exact blob within 1%). Leak, `Platform`, scenarios and the leak finder not started.
 - **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed)
-- **Next step:** day 2 leftovers: add the leak (shared over 4 cells; test: strength 1 for 2 s adds exactly 2), then scenarios from seeds, then `Platform.measure` with noise and missing readings (test first), then the Bayesian leak finder. Then day 3.
+- **Next step:** leak done (`leak_source`, 22 tests). Next: scenarios from seeds, then `Platform.measure` with noise and missing readings (test first), then the Bayesian leak finder. Then day 3.
 - **B1 at risk:** about 8 of 12 h used with the leak, `Platform`, scenarios, leak finder, baseline service, gradients and the PINN still to come. See the session log.
 
 ## Hours by build
@@ -63,6 +63,7 @@
 | 2026-12-22 | One time step = wind left–right, then wind up–down, then mixing (dimensional splitting), each forward Euler. Step = 80% of the tightest of Δx/max\|ux\|, Δx/max\|uy\|, Δx²/(4D). Why: moving both wind directions at once went negative with diagonal wind and no mixing even at 80% (needed 50%); two passes stayed non-negative at 100% with a sharper peak (0.998 vs 0.945). Chosen by Ayush |
 | 2026-12-22 | The two wind passes swap order every step, so neither direction always goes first. Why: with wind that varies across the site the order moved 0.56% of the gas; swapping cut the lopsidedness on a mirror-symmetric test from 0.817% to 0.020%. Asked for by Ayush |
 | 2026-12-22 | Words: **gas** (plain talk) and **concentration `c`** (precise) for what the solver works out; **fluid / air** only for what carries it. In `docs/GLOSSARY.md`. Asked for by Ayush |
+| 2026-12-22 | Finish the day 2 leftovers (leak, scenarios, `Platform`, Bayesian leak finder) in the same day, with no features trimmed. Overrun risk on B1 stays open and is tracked in hours. Chosen by Ayush |
 
 **Proposed by Claude, not agreed**
 
