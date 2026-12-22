@@ -31,6 +31,8 @@ Day 1's guess that the limited correction halves the safe step (`0.0077`) was ab
 
 ## Design call: two passes
 
+![Two passes stop a cell being overdrawn](figures/33-two-passes.svg)
+
 Chosen by Ayush. One step: wind left–right, then wind up–down, then mixing, each `new = old + Δt × rate`. The step is 80% of the tightest of three limits:
 
 $$\Delta t = 0.8 \times \min\left(\frac{\Delta x}{\max|u_x|},\ \frac{\Delta x}{\max|u_y|},\ \frac{\Delta x^2}{4D}\right)$$

@@ -54,6 +54,8 @@ No. Gas only crosses the four sides of a cell. Diagonal wind is split into `ux` 
 
 ## Smearing, and the fix
 
+![Upwind smears the bump; the limited guess keeps its shape](figures/31-smearing-fix.svg)
+
 Upwind spreads gas more than the wind should (smearing). A cell hands on gas as if the whole patch had moved, so the plume comes out too wide and too low. The total stays right, so the total-kept tests can't see it.
 
 Throwaway 1D check, 2026-12-22 (assistant-written, not in the repo): a smooth bump, 4 cells wide, carried 40 cells by steady wind, no mixing. Shape error = how far the result is from the exact moved bump.
@@ -90,6 +92,8 @@ $$c_{\text{border}} = c_{\text{up}} + (1 - C)\,\frac{a\,b}{a + b}\ \ (ab > 0), \
 - Result in the repo: smooth bump carried 40 cells, shape error **13.5%** (upwind 64%), peak 0.82, never negative.
 
 ## 1 − C, the clean version (still fuzzy, come back to it)
+
+![Send the average of the slice that leaves](figures/32-slice-that-leaves.svg)
 
 Cells `12 │ 10 │ 4`, wind right, gas moves 0.4 of a cell per step (`C = 0.4`). Trend says 8.5 right at the border. Positions across the middle cell, 0 = its left side, 1 = the border:
 
