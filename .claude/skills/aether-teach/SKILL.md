@@ -81,5 +81,5 @@ For four pieces, Ayush writes the key lines from scratch once, as interview prac
 - The LLM never solves the PDE, invents uncertainty or picks measurements.
 - Hidden ground truth never reaches models or agents; keep it in separate storage.
 - Baseline first. A new model replaces the old one only by passing the same held-out tests behind the same interface.
-- Seed everything. Split by scenario. Record failures and costs.
+- Seed everything with 42 via `aether.seed`; derive extra seeds from it. Split by scenario. Record failures and costs.
 - If a build passes its planned hours, say so and suggest what to shrink.

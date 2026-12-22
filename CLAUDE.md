@@ -13,6 +13,7 @@ We position it as a solid prototype of the decision-making brain for physical AI
 | `docs/EVALUATION.md` | Scenario sets, metrics, fairness rules | Before any experiment |
 | `docs/LLM_LAYER.md` | Ontology, tools, agent, RAG, evals (draft) | Before B8 work |
 | `docs/journal/` | One full page per concept | When writing up |
+| `docs/GLOSSARY.md` | Words with one fixed meaning (border vs edge, flux, reading) | Before naming things in chat, code or docs |
 | `AETHER_SPEC.md` | The charter: product intent | When scope is in doubt |
 
 If files disagree: a dated decision in `PROGRESS.md` wins, then `PLAN.md`, then the charter. Fix the file that is out of date and say so.
@@ -39,6 +40,7 @@ Use few words and simple English, in chat and in docs. If fewer words do the job
 - Answer the question first, then stop. No extra tables, side notes or recaps unless they are needed.
 - One idea per reply when teaching. Ayush will ask for more.
 - Explain any new term or symbol in a few plain words the first time it appears.
+- Use words as `docs/GLOSSARY.md` defines them. A **border** is between two cells; an **edge** is the end of the grid.
 - Short does not mean hiding things: still say when something is wrong, uncertain or untested.
 
 ## Teaching
@@ -69,7 +71,8 @@ Treat it with the same care as the science: teach it, build it by hand, measure 
 
 ## Code
 
-- Python with type hints. Small functions, plain names, shapes in comments such as `# (B, 64, 64)`.
+- Python with type hints. Small functions, plain names.
+- **Comment only what is unconventional or not obvious**: a physics choice, a sign convention, a trick, a magic number, a tensor shape such as `# (B, 64, 64)`. Otherwise the code should read on its own. Explanations for learning go in the journal, not the code.
 - Prefer simple code Ayush can explain over clever code.
 - Each core algorithm gets a check against something known: an exact answer, a conserved total, or a tiny example done by hand.
 - **Test first where the right answer is known:** core algorithms and interfaces (`Platform`, API, tools). Write the test, see it fail, then write the code. Models and services: test after. Every bug fixed gets a test. Plots, notebooks and quick experiments: no test.
@@ -82,7 +85,8 @@ Treat it with the same care as the science: teach it, build it by hand, measure 
 - Hidden ground truth never reaches models or agents. Show it only in labelled evaluation or debug views.
 - Keep hidden truth in separate storage from anything the tools can read.
 - Baseline first. A new model replaces the old one only by passing the same held-out tests behind the same interface.
-- Split by scenario to prevent leakage. Seed everything. Report several seeds where feasible.
+- Split by scenario to prevent leakage. Report several seeds where feasible.
+- **Seed everything with 42**, through `aether.seed` (`SEED`, `set_seed()`). Anything needing many seeds derives them from 42 (e.g. 42, 43, 44 for three training runs), never picks its own.
 - Record failures, assumptions and costs. No claims of real-world reliability or novelty.
 - Name things honestly: a numeric-only model is not a VLM; a miniature is called a miniature.
 - Ask before network exposure, security changes, paid compute or installing infrastructure.

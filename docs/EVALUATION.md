@@ -26,7 +26,7 @@ Also plot the share of scenarios within 5% after each reading. If a strategy nev
 | Hard | 100 | Winds, noise or layouts outside the training range |
 
 - A scenario is one leak, wind, layout and noise seed. It belongs to one set only, so frames from one scenario never appear in two sets.
-- At 64 × 64 and 50 saved time steps, 2,000 scenarios take about 1.6 GB. They stay out of Git; the seeds and generator settings go in.
+- At 64 × 64 and 50 saved time steps, 2,000 scenarios take about 1.6 GB. They stay out of Git; the seeds and generator settings go in. Scenario seeds are derived from the base seed 42, with no overlap between sets.
 - Do not tune on Test or Hard. Log every time Test is used.
 
 ## Fair comparisons
@@ -65,7 +65,7 @@ Each reading costs a fixed amount plus the distance from the last one. Report re
 
 ## Reporting
 
-- Trained models: 3 seeds where time allows; say so when it is only 1.
+- Trained models: 3 seeds (42, 43, 44) where time allows; say so when it is only 1 (42).
 - Give a 95% range from resampling scenarios, not just an average.
 - Record the config, seed and commit for every reported number.
 - Report losses to the classical method, failed runs and known limits.

@@ -51,4 +51,4 @@ A starting list by build, not a script. Tie each rope to the piece we just built
 
 - **Design docs and decision records.** How teams agree on a design before building it.
 - **The system design interview method.** Requirements → rough numbers → API → data → scale → failure modes.
-- **Repo and package boundaries.** What depends on what, and why the core must not import the edges.
+- **Repo and package boundaries.** What depends on what, and why the core must not import the adapters.
