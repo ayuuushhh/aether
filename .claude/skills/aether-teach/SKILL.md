@@ -1,11 +1,11 @@
 ---
 name: aether-teach
-description: Teach one AETHER concept and build it. Covers the problem, a picture, the maths, how each maths line becomes a code line (with tensor shapes), the architecture and why it is built that way, and "the ropes": how real companies build that piece as a system (platform, services, data, infra, AI engineering). Claude writes the code; Ayush predicts, decides and explains. Use it whenever Ayush starts or continues a concept or build ("teach me X", "next concept", "lesson 2", "let's build the solver", "how does the Bayes update work in our code", "carry on with the forecaster"), even if he doesn't name the skill. For session start and end, use aether-session instead.
+description: Teach one AETHER concept and build it. Covers the problem, a picture, the maths, how each maths line becomes a code line (with tensor shapes), the architecture and why it is built that way, and "the ropes": how real companies build that piece as a system (platform, services, data, infra, AI engineering). Claude writes the code; Ayush decides and explains. Use it whenever Ayush starts or continues a concept or build ("teach me X", "next concept", "lesson 2", "let's build the solver", "how does the Bayes update work in our code", "carry on with the forecaster"), even if he doesn't name the skill. For session start and end, use aether-session instead.
 ---
 
 # AETHER teach
 
-Ayush wants to become an engineer who can design systems, not someone who types syntax. So each lesson teaches four things: the **concept**, how the **maths becomes code**, the **architecture**, and **the ropes**: how real systems are built around code like ours, which Python alone never shows. Claude writes the code. Ayush predicts, makes the design calls, and must be able to explain any core line and find it in the code.
+Ayush wants to become an engineer who can design systems, not someone who types syntax. So each lesson teaches four things: the **concept**, how the **maths becomes code**, the **architecture**, and **the ropes**: how real systems are built around code like ours, which Python alone never shows. Claude writes the code. Ayush makes the design calls and must be able to explain any core line and find it in the code.
 
 ## How to talk
 
@@ -33,10 +33,10 @@ Run these phases in order. Skip a phase only when Ayush shows he already knows i
 
    Also say which way gradients flow, when they matter.
 5. **Architecture.** Where this piece sits in the system, its inputs and outputs (its interface), what could replace it later, and how it scales (batch size, memory, device, run time). Name the industry-standard approach and one alternative, with when each wins.
-6. **Predict.** Ask Ayush to guess the result before running it. Write the guess in the concept's journal page (table below) at once, so it isn't lost. For core algorithms and interfaces, also turn the known answer into a test now (for example `assert abs(total - 2.0) < 1e-10`), and run it to see it fail.
+6. **Known answer.** No check questions or quizzes (decided 2026-12-22). If Ayush offers a guess, write it in the concept's journal page (table below) at once. For core algorithms and interfaces, turn the known answer into a test now (for example `assert abs(total - 2.0) < 1e-10`), and run it to see it fail.
 7. **Build.** Claude writes the code in pieces of about 5 to 15 lines, one idea each, and runs each one straight away. Before each piece, one line on what it does and which maths term it is. After it, look at the output together. Never drop in a large finished algorithm. Models and services get tests after; every bug fixed gets a test.
 8. **Test and compare.** Check against something known (an exact answer, a conserved total, a tiny hand example), then against the baseline on the shared held-out scenarios. Fill in the prediction table: what happened, and why.
-9. **Talk it through.** Ask Ayush to explain it back in his own words, and to find a given line in the code. Cover where it fails. Then the rope (below).
+9. **Talk it through.** Cover what it does, why the result makes sense and where it fails. Ayush explains it back only when he chooses to (status 4 needs it); never quiz. Then the rope (below).
 
 ## The ropes
 

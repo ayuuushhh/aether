@@ -52,7 +52,7 @@ For every concept, use the `aether-teach` skill. It holds the lesson loop. Teach
 Decided 2026-12-22: Claude writes the code. Ayush's job is the concepts, how the maths becomes code, the design calls and the engineering judgement.
 
 - Teach before coding. Show how each maths line becomes a code line, with shapes.
-- Ayush predicts before each run, makes the design calls, and must be able to explain any core line and find it in the code.
+- Ayush makes the design calls and must be able to explain any core line and find it in the code. No check questions or quizzes: explain, and let Ayush ask.
 - Core algorithms (solver steps, losses, attention, samplers, Bayesian updates, policies, the agent loop) go in small pieces, about 5 to 15 lines, one idea each, run straight away. Never drop in a large finished algorithm without going through it.
 - Scaffolding (setup, configs, data loading, plotting, API plumbing, dashboard, tests): Claude writes it with a short summary.
 - **Interview reps:** Ayush writes the key lines from scratch, once each, for the upwind flux, the Bayes update, a training step and the agent loop.
