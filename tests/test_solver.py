@@ -5,7 +5,7 @@ import math
 import torch
 
 from aether.seed import set_seed
-from aether.solver import diffusion_rate, run, safe_dt, step, wind_rate
+from aether.solver import diffusion_rate, leak_source, run, safe_dt, step, wind_rate
 
 torch.set_default_dtype(torch.float64)  # exact-answer checks need double precision
 
@@ -184,3 +184,44 @@ def test_run_swaps_which_direction_goes_first():
         return ((c[0] - c[0].T).abs().sum() / c.sum()).item()  # 0 if mirror-symmetric
 
     assert lopsided(c_swapped) < 0.5 * lopsided(c_x_first)
+
+
+def test_leak_shares_hand_example():
+    # Centre of cell (row 1, col 1) is at (1.5, 1.5). Leak 0.3 across and 0.6 down from it.
+    S = leak_source(torch.tensor([1.8]), torch.tensor([2.1]), strength=1.0, shape=(4, 4), dx=1.0)
+    expected = torch.zeros(1, 4, 4)
+    expected[0, 1, 1], expected[0, 1, 2] = 0.28, 0.12
+    expected[0, 2, 1], expected[0, 2, 2] = 0.42, 0.18
+    assert torch.allclose(S, expected, atol=1e-12)
+
+
+def test_leak_shares_add_to_strength_anywhere():
+    set_seed()
+    dx = 1 / 64
+    x, y = torch.rand(8), torch.rand(8)  # anywhere on the site, edges included
+    strength = torch.rand(8) + 0.5
+    S = leak_source(x, y, strength, shape=(64, 64), dx=dx)
+    assert torch.allclose(S.sum(dim=(1, 2)) * dx * dx, strength, atol=1e-12)
+
+
+def test_leak_strength_1_for_2_seconds_adds_2():
+    dx = 1 / 64
+    S = leak_source(torch.tensor([0.4]), torch.tensor([0.55]), strength=1.0, shape=(64, 64), dx=dx)
+    c = step(torch.zeros(1, 64, 64), 0.0, 0.0, D=0.0, dx=dx, dt=2.0, source=S)
+    assert abs(c.sum().item() * dx * dx - 2.0) < 1e-12
+
+
+def test_run_with_leak_adds_strength_times_time():
+    dx = 1 / 64
+    S = leak_source(torch.tensor([0.4]), torch.tensor([0.5]), strength=1.0, shape=(64, 64), dx=dx)
+    c = run(torch.zeros(1, 64, 64), 0.05, 0.02, D=0.001, dx=dx, t_end=2.0, source=S)
+    assert abs(c.sum().item() * dx * dx - 2.0) < 1e-6  # gas stays clear of the edges
+
+
+def test_reading_has_a_slope_with_leak_position():
+    dx = 1 / 64
+    x = torch.tensor([0.3], requires_grad=True)
+    S = leak_source(x, torch.tensor([0.5]), strength=1.0, shape=(64, 64), dx=dx)
+    c = run(torch.zeros(1, 64, 64), 0.3, 0.0, D=0.004, dx=dx, t_end=0.3, source=S)
+    c[0, 32, 30].backward()  # a reading a little downwind
+    assert torch.isfinite(x.grad).all() and x.grad.abs().item() > 0

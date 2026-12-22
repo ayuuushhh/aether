@@ -134,6 +134,45 @@ def safe_dt(
     return fraction * min(limits)
 
 
+def leak_source(
+    x: torch.Tensor,
+    y: torch.Tensor,
+    strength: torch.Tensor | float,
+    shape: tuple[int, int],
+    dx: float,
+) -> torch.Tensor:
+    """How fast each leak adds gas to each cell, shared over its 4 nearest cell centres.
+
+    Args:
+        x: Leak position to the right, shape (B,). Cell centre i is at (i + 0.5) dx.
+        y: Leak position downward, shape (B,).
+        strength: Gas the leak adds per second, shape (B,) or one number.
+        shape: Grid size (H, W).
+        dx: Cell width (cells are square).
+
+    Returns:
+        Source rate S, shape (B, H, W), with S.sum() * dx**2 == strength.
+    """
+    H, W = shape
+    fx = (x / dx - 0.5).clamp(0, W - 1)  # cells from the first centre; clamped, no gas off-grid
+    fy = (y / dx - 0.5).clamp(0, H - 1)
+    i0 = fx.floor().clamp(max=W - 2).long()  # left cell; at the last centre, use the last pair
+    j0 = fy.floor().clamp(max=H - 2).long()  # top cell
+    tx, ty = fx - i0, fy - j0  # closeness to the right / lower cell, 0 to 1
+    q = torch.as_tensor(strength, dtype=fx.dtype) / dx**2  # gas per area per second
+    b = torch.arange(x.shape[0])
+    S = torch.zeros(x.shape[0], H, W, dtype=fx.dtype)
+    shares = [
+        (0, 0, (1 - tx) * (1 - ty)),  # top-left
+        (0, 1, tx * (1 - ty)),  # top-right
+        (1, 0, (1 - tx) * ty),  # bottom-left
+        (1, 1, tx * ty),  # bottom-right
+    ]
+    for dj, di, w in shares:
+        S = S.index_put((b, j0 + dj, i0 + di), q * w, accumulate=True)
+    return S
+
+
 def step(
     c: torch.Tensor,
     ux: torch.Tensor | float,
@@ -142,6 +181,7 @@ def step(
     dx: float,
     dt: float,
     x_first: bool = True,
+    source: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """One time step in three passes: wind left-right, wind up-down, then mixing.
 
@@ -156,6 +196,7 @@ def step(
         dx: Cell width (cells are square).
         dt: Time step, at most safe_dt(...).
         x_first: Do the left-right pass first; False does up-down first.
+        source: Gas added per second per area, shape (B, H, W), e.g. from leak_source.
 
     Returns:
         Gas after the step, shape (B, H, W).
@@ -163,7 +204,10 @@ def step(
     passes = [(ux, 0.0), (0.0, uy)] if x_first else [(0.0, uy), (ux, 0.0)]
     for pass_ux, pass_uy in passes:
         c = c + dt * wind_rate(c, pass_ux, pass_uy, dx, dt)
-    return c + dt * diffusion_rate(c, D, dx)
+    rate = diffusion_rate(c, D, dx)
+    if source is not None:
+        rate = rate + source
+    return c + dt * rate
 
 
 def run(
@@ -173,6 +217,7 @@ def run(
     D: float,
     dx: float,
     t_end: float,
+    source: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Step the gas forward from time 0 to t_end.
 
@@ -183,6 +228,7 @@ def run(
         D: How fast gas mixes.
         dx: Cell width (cells are square).
         t_end: Time to stop.
+        source: Gas added per second per area, shape (B, H, W), held steady over the run.
 
     Returns:
         Gas at t_end, shape (B, H, W).
@@ -190,5 +236,6 @@ def run(
     n_steps = math.ceil(t_end / safe_dt(ux, uy, D, dx))
     dt = t_end / n_steps  # a little under the safe step, so the last step lands on t_end
     for k in range(n_steps):
-        c = step(c, ux, uy, D, dx, dt, x_first=k % 2 == 0)  # swap the order so neither goes first
+        x_first = k % 2 == 0  # swap the order so neither goes first
+        c = step(c, ux, uy, D, dx, dt, x_first=x_first, source=source)
     return c
