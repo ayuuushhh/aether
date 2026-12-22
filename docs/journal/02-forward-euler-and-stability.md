@@ -27,7 +27,7 @@ $$c^{\,n+1} = c^{\,n} + \Delta t \,\Big( -\,\mathbf{u}\cdot\nabla c^{\,n} + D\,\
 `n` is the step number, not a power. Our cell: `4 + 0.1 × (3 + 0.4 + 0) = 4.34`.
 
 ```python
-c = c + dt * (wind + mixing + S)   # every array (B, 64, 64)
+c = c + dt * (wind + mixing + S)  # every array (B, 64, 64)
 ```
 
 ## It is integration, with rectangles

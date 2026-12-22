@@ -50,8 +50,8 @@ Worked out from the strongest wind. Rule of thumb; compare 80% vs 100% on day 2.
 `0.7 × 0.6 = 42%` and so on; shares add to 100%.
 
 ```python
-i = int(x / dx - 0.5)   # left cell
-fx = x / dx - 0.5 - i   # how far across, 0 to 1
+i = int(x / dx - 0.5)  # left cell
+fx = x / dx - 0.5 - i  # how far across, 0 to 1
 ```
 
 ![Steps versus smooth reading](figures/19-sharing-steps-vs-smooth.svg)
