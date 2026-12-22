@@ -34,32 +34,41 @@ def plume(t_end: float = 2.0) -> torch.Tensor:
 
 def svg(field: torch.Tensor, th: dict) -> str:
     cmax = field.max().item()
-    x0, y0, px, py = 676, 12, 9.0, 6.0  # dot matrix, right half; cells drawn 1.5x wider than tall
+    x0, y0, px, py = 676, 40, 9.0, 4.6  # dot matrix, right half; cells drawn wider than tall
+    sx, sy = x0 + 7 * px, y0 + 27 * py
+    label = (x0 - 4, sy - 40, x0 + 120, sy - 18)  # clear area for the SOURCE label
+
+    def clear(x: float, y: float) -> bool:
+        return label[0] <= x <= label[2] and label[1] <= y <= label[3]
+
     dots = []
     for j in range(64):
         for i in range(64):
             v = (field[j, i].item() / cmax) ** 0.45
             if v < 0.04:
+                if clear(x0 + i * px, y0 + j * py):
+                    continue
                 dots.append(f'<circle cx="{x0 + i * px:.1f}" cy="{y0 + j * py:.1f}" r="0.6" fill="{th["rule"]}"/>')
                 continue
             dots.append(
                 f'<circle cx="{x0 + i * px:.1f}" cy="{y0 + j * py:.1f}" r="{0.8 + 2.2 * v:.2f}" '
                 f'fill="{th["ink"]}" fill-opacity="{0.25 + 0.75 * v:.2f}"/>'
             )
-    sx, sy = x0 + 7 * px, y0 + 27 * py
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="AETHER: a simulated gas plume drawn as a dot matrix">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="AETHER. A simulated gas plume drawn as a dot matrix.">
 <rect width="{W}" height="{H}" fill="{th["bg"]}"/>
 {"".join(dots)}
 <circle cx="{sx:.1f}" cy="{sy:.1f}" r="7" fill="none" stroke="{th["accent"]}" stroke-width="1.2"/>
 <line x1="{sx - 13:.1f}" y1="{sy:.1f}" x2="{sx - 9:.1f}" y2="{sy:.1f}" stroke="{th["accent"]}" stroke-width="1.2"/>
 <line x1="{sx:.1f}" y1="{sy + 9:.1f}" x2="{sx:.1f}" y2="{sy + 13:.1f}" stroke="{th["accent"]}" stroke-width="1.2"/>
-<text x="{sx - 4:.1f}" y="{sy - 18:.1f}" font-family="{MONO}" font-size="10" letter-spacing="1.5" fill="{th["accent"]}">SOURCE · HIDDEN</text>
-<text x="64" y="150" font-family="{SANS}" font-size="56" font-weight="500" letter-spacing="18" fill="{th["ink"]}">AETHER</text>
-<rect x="66" y="176" width="40" height="2" fill="{th["accent"]}"/>
-<text x="64" y="214" font-family="{SANS}" font-size="19" fill="{th["ink"]}">Decision-making for physical AI.</text>
-<text x="64" y="242" font-family="{SANS}" font-size="15" fill="{th["muted"]}">Infer what is happening. Know how unsure you are. Decide where to look next.</text>
-<text x="64" y="340" font-family="{MONO}" font-size="11" letter-spacing="2" fill="{th["muted"]}">RESEARCH PROTOTYPE  ·  SIMULATION ONLY  ·  v0.1</text>
-<text x="{W - 40}" y="{H - 18}" text-anchor="end" font-family="{MONO}" font-size="10" letter-spacing="1.5" fill="{th["muted"]}">SOLVER OUTPUT · 64×64 · ADVECTION–DIFFUSION · t = 2.0</text>
+<text x="{sx - 4:.1f}" y="{sy - 22:.1f}" font-family="{MONO}" font-size="10" letter-spacing="1.5" fill="{th["accent"]}">SOURCE</text>
+<defs><linearGradient id="heat" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0" stop-color="#E0301E"/><stop offset="0.5" stop-color="#FF6A2B"/><stop offset="1" stop-color="#FFC23A"/>
+</linearGradient></defs>
+<text x="64" y="176" font-family="{SANS}" font-size="56" font-weight="500" letter-spacing="18" fill="{th["ink"]}">ΛETHER</text>
+<rect x="66" y="198" width="48" height="2" fill="url(#heat)"/>
+<text x="66" y="234" font-family="{SANS}" font-size="17" fill="{th["muted"]}">Finding a gas source from a few noisy readings.</text>
+<text x="64" y="{H - 30}" font-family="{MONO}" font-size="11" letter-spacing="2" fill="{th["muted"]}">RESEARCH PROTOTYPE  ·  SIMULATION ONLY</text>
+<text x="{x0}" y="{H - 30}" font-family="{MONO}" font-size="10" letter-spacing="1.5" fill="{th["muted"]}">SOLVER OUTPUT · 64 × 64 · t = 2.0</text>
 </svg>
 '''
 
