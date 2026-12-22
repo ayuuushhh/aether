@@ -10,7 +10,7 @@
 </linearGradient></defs>
 <text x="64" y="176" font-family="'Inter','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="56" font-weight="500" letter-spacing="18" fill="#E8EAED">ΛETHER</text>
 <rect x="66" y="198" width="48" height="2" fill="url(#heat)"/>
-<text x="66" y="234" font-family="'Inter','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="17" fill="#7D838C">Finding a gas source from a few noisy readings.</text>
+<text x="66" y="234" font-family="'Inter','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="17" fill="#7D838C">Leak source localisation under uncertainty.</text>
 <text x="64" y="370" font-family="'SF Mono','JetBrains Mono',Menlo,Consolas,monospace" font-size="11" letter-spacing="2" fill="#7D838C">RESEARCH PROTOTYPE  ·  SIMULATION ONLY</text>
 <text x="676" y="370" font-family="'SF Mono','JetBrains Mono',Menlo,Consolas,monospace" font-size="10" letter-spacing="1.5" fill="#7D838C">SOLVER OUTPUT · 64 × 64 · t = 2.0</text>
 </svg>
