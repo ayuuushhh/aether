@@ -72,6 +72,7 @@ Treat it with the same care as the science: teach it, build it by hand, measure 
 - Python with type hints. Small functions, plain names, shapes in comments such as `# (B, 64, 64)`.
 - Prefer simple code Ayush can explain over clever code.
 - Each core algorithm gets a check against something known: an exact answer, a conserved total, or a tiny example done by hand.
+- **Test first where the right answer is known:** core algorithms and interfaces (`Platform`, API, tools). Write the test, see it fail, then write the code. Models and services: test after. Every bug fixed gets a test. Plots, notebooks and quick experiments: no test.
 - When a test fails, find out why. Do not loosen it to make it pass.
 - Commit only when Ayush asks. Small commits, one idea each.
 

@@ -33,8 +33,8 @@ Run these phases in order. Skip a phase only when Ayush shows he already knows i
 
    Also say which way gradients flow, when they matter.
 5. **Architecture.** Where this piece sits in the system, its inputs and outputs (its interface), what could replace it later, and how it scales (batch size, memory, device, run time). Name the industry-standard approach and one alternative, with when each wins.
-6. **Predict.** Ask Ayush to guess the result before running it. Write the guess in the concept's journal page (table below) at once, so it isn't lost.
-7. **Build.** Claude writes the code in pieces of about 5 to 15 lines, one idea each, and runs each one straight away. Before each piece, one line on what it does and which maths term it is. After it, look at the output together. Never drop in a large finished algorithm.
+6. **Predict.** Ask Ayush to guess the result before running it. Write the guess in the concept's journal page (table below) at once, so it isn't lost. For core algorithms and interfaces, also turn the known answer into a test now (for example `assert abs(total - 2.0) < 1e-10`), and run it to see it fail.
+7. **Build.** Claude writes the code in pieces of about 5 to 15 lines, one idea each, and runs each one straight away. Before each piece, one line on what it does and which maths term it is. After it, look at the output together. Never drop in a large finished algorithm. Models and services get tests after; every bug fixed gets a test.
 8. **Test and compare.** Check against something known (an exact answer, a conserved total, a tiny hand example), then against the baseline on the shared held-out scenarios. Fill in the prediction table: what happened, and why.
 9. **Talk it through.** Ask Ayush to explain it back in his own words, and to find a given line in the code. Cover where it fails. Then the rope (below).
 
