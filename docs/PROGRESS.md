@@ -5,7 +5,7 @@
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
 - **Phase:** lesson 1 done and solver design agreed; B1 code not started; day 1 of 14 (21 December 2026 to 3 January 2027)
 - **Hours used:** 0 of 82 counted (day 1 lesson hours not yet confirmed)
-- **Next step:** day 2: code the solver together (mixing flow first, then upwind wind, then the limited correction), check it against an exact answer, then the Bayesian leak finder. Journal pages 01–04 in `docs/journal/` hold the lesson diagrams.
+- **Next step:** day 2: build the solver (mixing flow first, then upwind wind, then the limited correction), check it against an exact answer, then the Bayesian leak finder. Journal pages 01–04 in `docs/journal/` hold the lesson diagrams.
 
 ## Hours by build
 
@@ -36,7 +36,7 @@
 | 2026-12-21 | Scenario: steady single leak first, then changing wind, then obstacles |
 | 2026-12-21 | Main question: readings needed to get within 5% of the site width, against random and evenly spread readings |
 | 2026-12-21 | Camera input: a noisy, partly blocked gas camera |
-| 2026-12-21 | We code together. Claude helps a lot and Ayush stays close to the important lines. This replaces the charter's "Ayush writes core algorithms" (section 8) |
+| 2026-12-21 | We code together. Claude helps a lot and Ayush stays close to the important lines. This replaces the charter's "Ayush writes core algorithms" (section 8) (replaced 2026-12-22) |
 | 2026-12-21 | Storage, for now: one SQLite file for records, links, document text and tool logs. Gas fields, weights, training data and hidden truth stay as separate files. Revisit if several users or processes need to write at once |
 | 2026-12-21 | Two upgrades, 79 h to 82 h: the neural operator is tested inside the leak search (2 h), and policies pay for travel distance (1 h). Totals above are now 47 science / 23 applied AI and systems / 12 write-up and buffer |
 | 2026-12-21 | Headline question: when the wind keeps changing and we only measure it at one point, can a learned model find the leak in fewer readings than the classical method? Replaces the earlier main question; the 5% target stays. The classical method must be allowed to guess the wind too |
@@ -50,6 +50,7 @@
 | 2026-12-21 | The leak is shared between its 4 nearest cell centres, by how close it is in each direction. Why: readings then change smoothly as the leak moves, which the leak finder needs for gradients on day 3 |
 | 2026-12-21 | Solver written in PyTorch and run on many leaks at once: `c` has shape `(B, 64, 64)`. Why: the leak finder tests many guesses, and day 3 needs gradients without a rewrite. Use double precision for the exact-answer checks |
 | 2026-12-22 | Project environment: conda env `aether` from `environment.yml`, Python 3.12, package installed in editable mode from `pyproject.toml`. Checked: torch 2.16.0 imports and the Mac GPU (MPS) is available |
+| 2026-12-22 | Claude writes the code. Ayush focuses on concepts, how the maths becomes code, architecture, and "the ropes": how real systems are built around the code (platform, services, data, infra, AI engineering), and must be able to explain any core line. Guardrail: Ayush writes the key lines from scratch once each for the upwind flux, the Bayes update, a training step and the agent loop, as interview practice. Replaces the 2026-12-21 "we code together" row. Lessons run through the `aether-teach` skill |
 
 **Proposed by Claude, not agreed**
 

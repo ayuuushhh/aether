@@ -3,8 +3,8 @@
 Every concept in `AETHER_SPEC.md` section 4 has a row. Depth, build and exercise follow the plan agreed on 2026-12-21.
 
 **Depth** (labels from the spec)
-- **Core**: we build it by hand, together, and it sits on the main product path.
-- **Bounded**: we build a small, meaningful experiment together.
+- **Core**: built from scratch (no framework), on the main product path. Claude writes the code; Ayush can explain every line.
+- **Bounded**: a small, meaningful experiment.
 - **Adaptation**: an existing implementation, changed and tested for our problem.
 - **Integration**: a library or service is wired in; its internals are not claimed as our work.
 

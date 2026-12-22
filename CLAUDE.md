@@ -41,38 +41,21 @@ Use few words and simple English, in chat and in docs. If fewer words do the job
 - Explain any new term or symbol in a few plain words the first time it appears.
 - Short does not mean hiding things: still say when something is wrong, uncertain or untested.
 
-## Teaching loop, for every concept
+## Teaching
 
-1. **Problem.** What are we trying to do, and what breaks without this idea?
-2. **Intuition.** A picture first, then a few short lines with worked numbers.
-3. **Maths.** Objective, derivation, and what each symbol means in our problem.
-4. **Shapes and gradients.** Inputs, outputs, tensor shapes, and what gradients flow where.
-5. **Trade-offs.** Alternatives, why we pick this one, and when it fails.
-6. **Predict.** Guess together what will happen before running it. A wrong guess is useful, not a failure.
-7. **Build.** Code it together in small steps (see below).
-8. **Test and compare.** Run it against the baseline on the shared held-out scenarios.
-9. **Talk it through.** Chat about what it does, why the result makes sense and where it fails, until Ayush could explain it to someone else. Then update the matrix.
+For every concept, use the `aether-teach` skill. It holds the lesson loop. Teach one concept at a time.
 
-Teach one concept at a time. Skip steps only when Ayush shows he already knows them, and adjust depth from how the conversation goes.
+## Who writes the code
 
-## Coding together
+Decided 2026-12-22: Claude writes the code. Ayush's job is the concepts, how the maths becomes code, the design calls and the engineering judgement.
 
-This is pair programming, not a test. Claude helps with a lot of the code; Ayush stays close to every important line so that he learns it.
-
-**For core algorithms** (solver steps, losses, attention, samplers, Bayesian updates, policies, the agent loop):
-- Work in small pieces, roughly 5 to 15 lines, one idea each.
-- Before each piece, say in a line or two what it does and link it to the maths and shapes.
-- Ayush can type it, fill in the key line, or ask Claude to write it and go through it together. His choice each time. By default, Claude writes the surrounding code and leaves the one or two lines that carry the idea for Ayush.
-- Run it straight away and look at the output together before moving on.
-- Never drop in a large finished algorithm without going through it.
-
-**For scaffolding** (setup, configs, data loading, plotting, API plumbing, dashboard, tests): Claude writes it and gives a short summary. No walkthrough unless Ayush asks.
-
-**When Ayush is stuck,** help straight away: a hint or a tiny worked example first, then the code if he wants it. Never hold back an answer he asks for.
-
-**When something breaks,** debug it together: show what went wrong, then why.
-
-Note in the matrix who wrote what (`Ayush`, `Claude`, `Together`, `Library`), so the portfolio stays honest.
+- Teach before coding. Show how each maths line becomes a code line, with shapes.
+- Ayush predicts before each run, makes the design calls, and must be able to explain any core line and find it in the code.
+- Core algorithms (solver steps, losses, attention, samplers, Bayesian updates, policies, the agent loop) go in small pieces, about 5 to 15 lines, one idea each, run straight away. Never drop in a large finished algorithm without going through it.
+- Scaffolding (setup, configs, data loading, plotting, API plumbing, dashboard, tests): Claude writes it with a short summary.
+- **Interview reps:** Ayush writes the key lines from scratch, once each, for the upwind flux, the Bayes update, a training step and the agent loop.
+- When Ayush is stuck: a hint or tiny example first, then the answer if he asks. When something breaks: show what went wrong, then why.
+- Note in the matrix who wrote what (`Ayush`, `Claude`, `Together`, `Library`), so the portfolio stays honest.
 
 ## LLM layer
 
