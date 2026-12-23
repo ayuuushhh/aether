@@ -53,9 +53,10 @@ def score(scenario: Scenario, e: Estimate) -> Score:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Find leaks from 20 evenly spread readings.")
+    parser = argparse.ArgumentParser(description="Find leaks from evenly spread readings.")
     parser.add_argument("--scenarios", type=int, default=5)
     parser.add_argument("--first-seed", type=int, default=SEED, help="lets a big run be split up")
+    parser.add_argument("--grid", type=int, nargs=2, default=(5, 4), help="readings across, down")
     parser.add_argument("--exact-wind", action="store_true", help="give the finder the true wind")
     parser.add_argument("--csv", help="also save one row per scenario to this file")
     args = parser.parse_args()
@@ -64,7 +65,8 @@ def main() -> None:
     print("seed  true leak      found leak     error  90% range holds x, y")
     for seed in range(args.first_seed, args.first_seed + args.scenarios):
         scenario = make_scenario(seed)
-        e = find_leak(SimSensors(scenario, wind_noise=not args.exact_wind), evenly_spread())
+        sensors = SimSensors(scenario, wind_noise=not args.exact_wind)
+        e = find_leak(sensors, evenly_spread(*args.grid))
         s = score(scenario, e)
         scores.append(s)
         wind = "exact" if args.exact_wind else "mast"

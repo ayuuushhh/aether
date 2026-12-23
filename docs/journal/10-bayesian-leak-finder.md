@@ -75,7 +75,7 @@ Seeds 42 to 71, 30 worlds. Found = within 5% of the site width.
 |---|---|
 | 20 even readings | 22 of 30, then 18 of 30 with fresh noise |
 | Highest reading wins (simplest rival) | 2 of 30 |
-| Readings needed to find 80% | about 30 (24 of 30) |
+| Readings needed to find 80% | about 25 to 30 (25 readings: 24 and 25 of 30; 30 readings: 24 of 30) |
 | 90% ranges with 20 readings | held the truth 54 of 60, then 52 of 60 |
 | 90% ranges with 30 or 42 readings | 42 of 60: **too sure of itself** |
 

@@ -16,7 +16,8 @@ from aether.scenarios import Scenario, make_scenario
 from aether.seed import SEED
 from aether.sensors import SimSensors
 
-GRIDS = {6: (3, 2), 12: (4, 3), 20: (5, 4), 30: (6, 5), 42: (7, 6)}  # readings: (nx, ny)
+# readings: (nx, ny)
+GRIDS = {6: (3, 2), 12: (4, 3), 20: (5, 4), 25: (5, 5), 30: (6, 5), 42: (7, 6)}
 Reading = tuple[float, float, float | None]
 
 

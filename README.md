@@ -13,14 +13,14 @@ Research prototype, evaluated in simulation only. It does not find real gas leak
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/localisation-dark.svg">
-  <img alt="One simulated site: the true gas field and source, 20 sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation-light.svg" width="100%">
+  <img alt="One simulated site: the true gas field and source, 25 sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation-light.svg" width="100%">
 </picture>
 
-<sub>One simulated site where the estimate succeeds: it lies 3.3% of the site width from the true source. The dashed circle in the magnified inset is the success criterion, 5%. Across 30 simulated sites with 20 readings each, 18 to 22 sources were located.</sub>
+<sub>A median case from 30 simulated sites, each measured at 25 points: the estimate lies 2.9% of the site width from the true source. The dashed circle is the success criterion, 5%. The source was located in 24 of the 30 sites, and in 25 when the sensor noise was redrawn. With 20 readings, 18 to 22 were located.</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-dark.svg">
-  <img alt="Transport model, implemented: computes how gas spreads from a source under wind and mixing, within 1% of an exact solution. Source inference, baseline implemented: scores 576 candidate locations against the readings and returns an estimate and its uncertainty. Measurement planning, planned: will select the next measurement by weighing information gained against distance travelled." src="docs/assets/system-light.svg" width="100%">
+  <img alt="Transport model: predicts how gas disperses from a source under wind and mixing; within 1% of an exact solution. Source inference: determines the source location from the readings and quantifies the remaining uncertainty; evaluated on 30 simulated sites. Measurement planning: will select the next measurement by weighing expected information against distance travelled; not yet implemented." src="docs/assets/system-light.svg" width="100%">
 </picture>
 
 **Operator interface (planned).** A language model will translate requests into typed tool calls and report results with their sources. It does not solve the physics, generate numerical results or select measurements, and the system runs without it.
@@ -174,8 +174,8 @@ Full list: [`docs/PRODUCT.md`](docs/PRODUCT.md#done-means-all-of-these-are-true)
 | Positivity in diagonal wind | Unsplit: min −0.40 · split: **never negative** | One initial shape |
 | Time step at 80% vs 100% of the limit | Same accuracy (0.73% vs 0.72%); 80% kept as margin | 110% diverges |
 | Bayesian source finder, 20 even readings, within 5% of site width | **18 to 22 of 30** (two noise draws); picking the highest reading: 2 of 30 | 30 development scenarios, steady wind, same equations make and solve the data |
-| Readings needed to find 80% of leaks | About **30** on an even grid (24 of 30) | Same as above |
-| Do its 90% intervals hold the truth? | 52 to 54 of 60 with 20 readings, but **42 of 60** with 30: overconfident | Wind error is probably part of the cause |
+| Readings needed to find 80% of leaks | About **25 to 30** on an even grid (25 readings: 24 and 25 of 30; 30 readings: 24 of 30) | Same as above |
+| Do its 90% intervals hold the truth? | 52 to 54 of 60 with 20 readings, but 44 to 45 with 25 and **42 of 60** with 30: overconfident | Wind error is probably part of the cause |
 
 <p align="center"><img src="docs/journal/figures/31-smearing-fix.svg" alt="Upwind smears a moving bump; the limited correction keeps its shape" width="600"></p>
 

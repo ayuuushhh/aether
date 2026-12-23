@@ -1,7 +1,7 @@
 """Draw the README system picture (light and dark).
 
-The first two drawings are real output. The third is not built yet, so it is a sketch and is
-labelled planned. Run: python scripts/make_product.py
+The first two drawings are real output. The third is not built yet, so it is a sketch and
+says so. Run: python scripts/make_product.py
 """
 
 import math
@@ -11,21 +11,22 @@ from make_banner import THEMES, plume
 from make_hero import LEFT, OUT, SIDE, W, accent, crosshair, dot, frame, heat, investigate, text
 
 H, TOP, ART = 496, 44, 216
+# title, description, and what has been shown so far
 CARDS = (
     (
         "Transport model",
-        ("Computes how gas spreads from a source", "under wind and mixing. Within 1% of an", "exact solution."),
-        "Implemented",
+        ("Predicts how gas disperses from a source", "under wind and mixing. Every estimate", "rests on it."),
+        "Within 1% of an exact solution",
     ),
     (
         "Source inference",
-        ("Scores 576 candidate locations against", "the readings. Returns an estimate and", "its uncertainty."),
-        "Baseline implemented",
+        ("Determines the source location from the", "readings and quantifies the remaining", "uncertainty."),
+        "Evaluated on 30 simulated sites",
     ),
     (
         "Measurement planning",
-        ("Will select the next measurement by", "weighing information gained against", "distance travelled."),
-        "Planned",
+        ("Will select the next measurement by", "weighing expected information against", "distance travelled."),
+        "Not yet implemented",
     ),
 )
 
@@ -86,7 +87,7 @@ def route_art(left: float, name: str) -> list[str]:
 def svg(name: str) -> str:
     th = THEMES[name]
     out = []
-    for left, art, (title, lines, status) in zip(
+    for left, art, (title, lines, shown) in zip(
         LEFT, (plume_art, trust_art, route_art), CARDS, strict=True
     ):
         out += art(left, name)
@@ -96,7 +97,7 @@ def svg(name: str) -> str:
         out += [text(left, y + 34 + 27 * k, s, th["ink"], 19) for k, s in enumerate(lines)]
         y = H - 62
         out.append(f'<rect x="{left}" y="{y}" width="38" height="2" fill="url(#accent)"/>')
-        out.append(text(left, y + 26, status, th["ink"], 17))
+        out.append(text(left, y + 26, shown, th["ink"], 17))
     label = " ".join(f"{t}: {' '.join(ls)} {s}." for t, ls, s in CARDS)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">
 {accent(name)}

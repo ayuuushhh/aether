@@ -16,4 +16,4 @@ def test_each_setting_changes_at_most_one_thing():
     base = Setting()
     for s in SETTINGS:
         assert sum(getattr(s, f) != getattr(base, f) for f in vars(base)) <= 1
-    assert len(set(SETTINGS)) == 9
+    assert len(set(SETTINGS)) == 10
