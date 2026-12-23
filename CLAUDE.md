@@ -16,6 +16,7 @@ We position it as a solid prototype of the decision-making brain for physical AI
 | `docs/journal/` | One full page per concept | When writing up |
 | `notebooks/README.md` | Index of every experiment: question, answer, link | Before repeating or quoting an experiment |
 | `docs/GLOSSARY.md` | Words with one fixed meaning (border vs edge, flux, reading) | Before naming things in chat, code or docs |
+| `docs/DESIGN.md` | Colours, type and tone for every picture and page | Before making anything visual |
 | `AETHER_SPEC.md` | The charter: product intent | When scope is in doubt |
 
 If files disagree: a dated decision in `PROGRESS.md` wins, then `PLAN.md`, then the charter. Fix the file that is out of date and say so.
