@@ -17,6 +17,7 @@ Dark mode: background `#0B0D10`, ink `#E8EAED`, signal `#FF6A2B`.
 - **Never by colour alone.** Add a label or a different marker too.
 - **Type:** Inter or Helvetica Neue for words, a monospace font for small labels and numbers.
 - **Shape:** flat, square, thin lines, lots of space. No emoji, shadows or decorative gradients (the banner's small bar is the only one).
+- **No decoration:** no numbered tags above titles, no label that repeats the title. If removing it loses nothing, remove it.
 - **Words:** say what was measured and its limit. No sales talk.
 
 **In code:** `from aether.style import use_style`, then `use_style()` before plotting. Gas and trust maps use `INK_MAP`, imagined gas uses `SIGNAL_MAP`. README pictures come from `scripts/make_banner.py` and `scripts/make_hero.py`.

@@ -7,7 +7,7 @@ Run: python scripts/make_hero.py
 from pathlib import Path
 
 import torch
-from make_banner import MONO, SANS, THEMES
+from make_banner import SANS, THEMES
 
 from aether.evaluate import evenly_spread, score
 from aether.finder import BayesFinder
@@ -16,7 +16,7 @@ from aether.sensors import SimSensors
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "assets"
 SEED = 43
-W, H, SIDE, TOP = 1280, 540, 368, 96
+W, H, SIDE, TOP = 1280, 500, 368, 68
 LEFT = (44, 456, 868)  # left edge of each panel
 
 
@@ -25,7 +25,7 @@ def dot(x: float, y: float, r: float, fill: str, opacity: float = 1) -> str:
 
 
 def text(
-    x: float, y: float, s: str, fill: str, size: int = 11, font: str = MONO, extra: str = ""
+    x: float, y: float, s: str, fill: str, size: int = 14, font: str = SANS, extra: str = ""
 ) -> str:
     return f'<text x="{x:.1f}" y="{y:.1f}" font-family="{font}" font-size="{size}" fill="{fill}" {extra}>{s}</text>'
 
@@ -47,18 +47,9 @@ def svg(th: dict, world, truth, readings, finder, answer, error: float) -> str:
     def at(panel: int, x: float, y: float) -> tuple[float, float]:
         return LEFT[panel] + x * SIDE, TOP + y * SIDE
 
-    titles = ("Where the gas really is", "What the sensors read", "Where the finder thinks it is")
-    notes = (
-        "01 · HIDDEN TRUTH · EVALUATION ONLY",
-        "02 · 20 READINGS",
-        "03 · BELIEF OVER 576 SPOTS",
-    )
-    for x, title, note in zip(LEFT, titles, notes, strict=True):
-        out.append(text(x, 42, note, muted, 10, extra='letter-spacing="1.5"'))
-        out.append(text(x, 72, title, ink, 19, SANS, 'font-weight="500"'))
-        out.append(
-            f'<rect x="{x}" y="{TOP}" width="{SIDE}" height="{SIDE}" fill="none" stroke="{th["rule"]}"/>'
-        )
+    titles = ("Ground truth", "Sensor readings", "Source estimate")
+    for x, title in zip(LEFT, titles, strict=True):
+        out.append(text(x, 46, title, ink, 18, extra='font-weight="500"'))
 
     n = truth.shape[-1]
     shade = (truth / truth.max()).clamp(min=0) ** 0.45
@@ -71,15 +62,20 @@ def svg(th: dict, world, truth, readings, finder, answer, error: float) -> str:
                 )
     out.append(ring(*at(0, world.leak_x, world.leak_y), accent))
 
+    top = max(r for *_, r in readings if r is not None)
+    cw, ch = SIDE / 5, SIDE / 4  # each reading fills its share of the site
     for x, y, r in readings:
         px, py = at(1, x, y)
-        if r is None:
-            out.append(text(px, py + 4, "failed", muted, 11, extra='text-anchor="middle"'))
-        else:
-            out.append(cross(px, py - 7, 4, ink, 1.4))
-            out.append(
-                text(px, py + 14, f"{round(r, 1) + 0:.1f}", ink, 12, extra='text-anchor="middle"')
-            )
+        # below 1, so weak readings still show; noise can go under zero, drawn as zero
+        v = 0 if r is None else 0.92 * (max(r, 0) / top) ** 0.7
+        out.append(
+            f'<rect x="{px - cw / 2:.1f}" y="{py - ch / 2:.1f}" width="{cw:.1f}" height="{ch:.1f}" '
+            f'fill="{ink}" fill-opacity="{v:.2f}" stroke="{th["rule"]}"/>'
+        )
+        label = "No data" if r is None else f"{round(r, 1) + 0:.1f}"
+        colour = muted if r is None else th["bg"] if v > 0.5 else ink
+        size = 12 if r is None else 14
+        out.append(text(px, py + 5, label, colour, size, extra='text-anchor="middle"'))
 
     trust = torch.softmax(finder.log_trust.flatten(), 0).reshape(finder.log_trust.shape).sum(1)
     for x, y, v in zip(finder.xs, finder.ys, (trust / trust.max()) ** 0.45, strict=True):
@@ -88,16 +84,19 @@ def svg(th: dict, world, truth, readings, finder, answer, error: float) -> str:
     out.append(cross(*at(2, answer.x, answer.y), 15, ink, 1.4))
     out.append(ring(*at(2, world.leak_x, world.leak_y), accent))
 
+    for x in LEFT:
+        out.append(
+            f'<rect x="{x}" y="{TOP}" width="{SIDE}" height="{SIDE}" fill="none" stroke="{th["rule"]}"/>'
+        )
+
     y = TOP + SIDE + 34
-    out += [ring(54, y - 4, accent), text(72, y, "true leak, never shown to the finder", muted)]
-    out += [
-        cross(LEFT[1] + 5, y - 4, 4, ink, 1.4),
-        text(LEFT[1] + 18, y, "one stop, gas measured with noise", muted),
-    ]
-    out += [
-        cross(LEFT[2] + 9, y - 4, 9, ink, 1.4),
-        text(LEFT[2] + 28, y, f"answer, off by {error:.1%} of the site width", muted),
-    ]
+    failed = sum(r is None for *_, r in readings)
+    out += [ring(54, y - 5, accent), text(74, y, "True source, withheld from the estimator", muted)]
+    out.append(text(LEFT[1], y, f"{len(readings)} point measurements, {failed} failed", muted))
+    out.append(cross(LEFT[2] + 9, y - 5, 9, ink, 1.4))
+    out.append(
+        text(LEFT[2] + 28, y, f"Estimated source, {error:.1%} of site width from true", muted)
+    )
     label = "Three views of one simulated site: the hidden gas map, 20 sensor readings, and the finder's belief about the leak."
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">
 <rect width="{W}" height="{H}" fill="{th["bg"]}"/>

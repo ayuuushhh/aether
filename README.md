@@ -38,7 +38,7 @@
   <img alt="Three views of one simulated site: the hidden gas map, 20 sensor readings, and the finder's belief about where the leak is" src="docs/assets/finder-light.svg" width="100%">
 </picture>
 
-<sub>One simulated site (seed 43), a case where the finder succeeds. With 20 readings it finds 18 to 22 of 30 leaks within 5% of the site width. Made by <a href="scripts/make_hero.py"><code>scripts/make_hero.py</code></a>.</sub>
+<sub>One simulated site where the estimate succeeds. Across 30 sites with 20 readings each, 18 to 22 sources were located within 5% of the site width.</sub>
 
 <br>
 
@@ -73,8 +73,6 @@ An LLM operator layer turns plain-English requests into typed tool calls and exp
 **Headline question.** When the wind keeps changing and is measured at only one point, can a learned model find the source in fewer readings than the classical method? The answer is open; a clear negative, with reasons, counts as a result.
 
 <br>
-
-<sub>01 — SYSTEM</sub>
 
 ## How it works
 
@@ -130,8 +128,6 @@ Write-ups: [mixing](docs/journal/05-diffusion-solver.md) · [wind](docs/journal/
 
 <br>
 
-<sub>02 — USE</sub>
-
 ## Quickstart
 
 ```bash
@@ -155,8 +151,6 @@ print(c.shape, f"peak {c.max():.3f}")            # torch.Size([1, 64, 64]) peak 
 <!-- DEMO PLACEHOLDER: recording of a full investigation, once the web app exists (day 13–14). -->
 
 <br>
-
-<sub>03 — STATUS</sub>
 
 ## Progress
 
@@ -216,8 +210,6 @@ Full list: [`docs/PRODUCT.md`](docs/PRODUCT.md#done-means-all-of-these-are-true)
 
 <br>
 
-<sub>04 — EVIDENCE</sub>
-
 ## Results so far
 
 | Check | Result | Limits |
@@ -236,8 +228,6 @@ Notebooks with every plot and mistake: [`notebooks/`](notebooks/README.md). Earl
 
 <br>
 
-<sub>05 — NOTES</sub>
-
 ## Learning journal
 
 Each concept gets a plain-English page: diagrams, worked numbers, the tests, and what went wrong.
@@ -247,8 +237,6 @@ Each concept gets a plain-English page: diagrams, worked numbers, the tests, and
 Fixed vocabulary: [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 
 <br>
-
-<sub>06 — CODE</sub>
 
 ## Repository
 
@@ -299,8 +287,6 @@ aether/
 </details>
 
 <br>
-
-<sub>07 — NEXT</sub>
 
 ## Beyond the prototype
 
