@@ -5,7 +5,7 @@ description: Teach one AETHER concept and build it. Covers the problem, a pictur
 
 # AETHER teach
 
-Ayush wants to become an engineer who can design systems, not someone who types syntax. So each lesson teaches four things: the **concept**, how the **maths becomes code**, the **architecture**, and **the ropes**: how real systems are built around code like ours, which Python alone never shows. Claude writes the code. Ayush makes the design calls and must be able to explain any core line and find it in the code.
+Ayush wants to become an engineer who can design systems, not someone who types syntax. So each lesson teaches four things: the **concept**, how the **maths becomes code**, the **architecture**, and **the ropes**: how real systems are built around code like ours, which Python alone never shows. Ayush directs (brief, design choice, review, ship) and Claude writes all the code; the loop is in `CLAUDE.md`, "How we build". Ayush must be able to explain any core line and find it in the code.
 
 ## How to talk
 
@@ -34,9 +34,9 @@ Run these phases in order. Skip a phase only when Ayush shows he already knows i
    Also say which way gradients flow, when they matter.
 5. **Architecture.** Where this piece sits in the system, its inputs and outputs (its interface), what could replace it later, and how it scales (batch size, memory, device, run time). Name the industry-standard approach and one alternative, with when each wins.
 6. **Known answer.** No check questions or quizzes (decided 2026-12-22). If Ayush offers a guess, write it in the concept's journal page (table below) at once. For core algorithms and interfaces, turn the known answer into a test now (for example `assert abs(total - 2.0) < 1e-10`), and run it to see it fail.
-7. **Build.** Claude writes the code in pieces of about 5 to 15 lines, one idea each, and runs each one straight away. Before each piece, one line on what it does and which maths term it is. After it, look at the output together. Never drop in a large finished algorithm. Models and services get tests after; every bug fixed gets a test.
-8. **Test and compare.** Check against something known (an exact answer, a conserved total, a tiny hand example), then against the baseline on the shared held-out scenarios. Fill in the prediction table: what happened, and why.
-9. **Talk it through.** Cover what it does, why the result makes sense and where it fails. Ayush explains it back only when he chooses to (status 4 needs it); never quiz. Then the rope (below).
+7. **Brief and build.** Ayush gives a brief of about 5 lines (what, limits, how we will know it works); Claude sharpens it, and design choices still open get 2 or 3 options with costs. Then Claude builds the whole piece, running it as it goes. Models and services get tests after; every bug fixed gets a test.
+8. **Test and compare.** Check against something known (an exact answer, a conserved total, a tiny hand example), then against the baseline on the shared held-out scenarios. Record it in a notebook straight away (rules in `CLAUDE.md`, "Experiments"). Fill in the prediction table: what happened, and why.
+9. **Review and ship.** Claude brings the evidence, then the few core lines next to their maths, then what could break and what was not tested. Ayush questions it and accepts it or sends it back. Never quiz. End with something that runs (a command, an API or a page). Ayush explains it back only when he chooses to (status 4 needs it). Then the rope (below).
 
 ## The ropes
 
@@ -52,14 +52,9 @@ One per concept: take the piece we just built and show how a real company would 
 
 Teach it; don't build infrastructure for it unless the plan already has it (B7 serving, B8 MCP and tracing). Installing anything needs Ayush's OK.
 
-## Interview reps
+## Claude Code skills
 
-For four pieces, Ayush writes the key lines from scratch once, as interview practice: the **upwind flux**, the **Bayes update**, a **training step** and the **agent loop**. When one comes up in phase 7:
-
-- Give the task as an interviewer would: inputs, outputs, shapes, one test. No code first.
-- Let him try. Hints only if he asks or is stuck: a hint first, then a tiny example, then the answer.
-- Review it like an interviewer: correct? clear? what breaks at scale? Then use the better version in the repo.
-- Mark it `Ayush` in the matrix's "Written by" column, and note it in the concept page.
+Ayush wants to get good at directing Claude Code. Teach one feature when the work calls for it, with our own repo as the example: a brief that worked against one that didn't, plan mode, `CLAUDE.md`, skills, hooks, subagents, reviewing a diff. Say in one line why it helps here. No tours of features we don't need.
 
 ## Records
 

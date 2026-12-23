@@ -11,8 +11,10 @@ We position it as a solid prototype of the decision-making brain for physical AI
 | `docs/PLAN.md` | Schedule, interfaces, scope, what to cut first | Start of each day |
 | `docs/CURRICULUM.md` | Coverage matrix for all 37 topics | Start and end of a concept |
 | `docs/EVALUATION.md` | Scenario sets, metrics, fairness rules | Before any experiment |
+| `docs/ARCHITECTURE.md` | Each piece, its interface and its real-world version | When adding or connecting a piece |
 | `docs/LLM_LAYER.md` | Ontology, tools, agent, RAG, evals (draft) | Before B8 work |
 | `docs/journal/` | One full page per concept | When writing up |
+| `notebooks/README.md` | Index of every experiment: question, answer, link | Before repeating or quoting an experiment |
 | `docs/GLOSSARY.md` | Words with one fixed meaning (border vs edge, flux, reading) | Before naming things in chat, code or docs |
 | `AETHER_SPEC.md` | The charter: product intent | When scope is in doubt |
 
@@ -47,17 +49,22 @@ Use few words and simple English, in chat and in docs. If fewer words do the job
 
 For every concept, use the `aether-teach` skill. It holds the lesson loop. Teach one concept at a time.
 
-## Who writes the code
+## How we build
 
-Decided 2026-12-22: Claude writes the code. Ayush's job is the concepts, how the maths becomes code, the design calls and the engineering judgement.
+Decided 2026-12-22 (replaces the interview reps): **Ayush directs, Claude writes all the code.** The skill to build is making good products with Claude Code: clear briefs, sound architecture, platform and infra choices, honest review, and shipping. Each build runs this loop:
 
-- Teach before coding. Show how each maths line becomes a code line, with shapes.
-- Ayush makes the design calls and must be able to explain any core line and find it in the code. No check questions or quizzes: explain, and let Ayush ask.
-- Core algorithms (solver steps, losses, attention, samplers, Bayesian updates, policies, the agent loop) go in small pieces, about 5 to 15 lines, one idea each, run straight away. Never drop in a large finished algorithm without going through it.
-- Scaffolding (setup, configs, data loading, plotting, API plumbing, dashboard, tests): Claude writes it with a short summary.
-- **Interview reps:** Ayush writes the key lines from scratch, once each, for the upwind flux, the Bayes update, a training step and the agent loop.
-- When Ayush is stuck: a hint or tiny example first, then the answer if he asks. When something breaks: show what went wrong, then why.
-- Note in the matrix who wrote what (`Ayush`, `Claude`, `Together`, `Library`), so the portfolio stays honest.
+1. **Brief (Ayush):** about 5 lines: what we want, the limits, how we will know it works. Claude helps sharpen it and says what is missing.
+2. **Choose the design (Ayush):** Claude gives 2 or 3 options with costs and a recommendation. Ayush picks and says why; record it.
+3. **Build and test (Claude):** the whole piece, test first where the answer is known.
+4. **Review (Ayush):** Claude brings the evidence first, then the few lines that matter, what could break, and what was not tested. Never hand over a large algorithm without walking through its core lines.
+5. **Ship (together):** each build ends with something that runs: a command, an API or a page. Using it shapes the next brief.
+
+- Teach the concept before the brief: Ayush can't review what he doesn't understand. He should be able to explain any core line and find it in the code.
+- No quizzes, no syntax exercises. Explain, and let Ayush ask.
+- Teach a Claude Code feature when the work needs it (plan mode, `CLAUDE.md`, skills, hooks, subagents, reviewing diffs), one at a time.
+- When something breaks: show what went wrong, then why.
+- Keep briefs short and add no infrastructure outside the plan; the 82 h total stays.
+- Note in the matrix who did what (`Ayush`, `Claude`, `Together`, `Library`), so the portfolio stays honest: directing and reviewing is not the same as writing.
 
 ## LLM layer
 
@@ -78,6 +85,20 @@ Treat it with the same care as the science: teach it, build it by hand, measure 
 - **Test first where the right answer is known:** core algorithms and interfaces (`Sensors`, API, tools). Write the test, see it fail, then write the code. Models and services: test after. Every bug fixed gets a test. Plots, notebooks and quick experiments: no test.
 - When a test fails, find out why. Do not loosen it to make it pass.
 - Commit only when Ayush asks. Small commits, one idea each.
+
+## Experiments: record everything, show it clearly
+
+Chat memory fades, so **a result that lives only in the chat does not count.** Rule set by Ayush, 2026-12-22.
+
+- **What needs recording:** any number we quote, or that drives a decision, including quick checks. Its code goes in the repo, never only in a temp folder.
+- **Where:** `notebooks/NN-name.ipynb`, one per question. A quick check can be a short section in a related notebook.
+- **When:** write the question and our prediction before running. Save results as soon as they exist, before discussing them or starting the next thing.
+- **What it holds, in order:** question, short answer, design choices and why, pictures, results, what we learned, limits, mistakes, next. Failed and boring results stay in.
+- **Design choices count:** every new row in the Decisions table ends with `Evidence:` and a notebook link, or `Evidence: none` and why.
+- **Checked by a hook:** `.claude/hooks/check_experiments.py` runs when Claude ends a turn. Fix what it reports; don't work around it.
+- **Can be repeated:** seeds, settings and the exact command. Slow runs save a small CSV in `notebooks/results/`. Logic stays in `src/`; the notebook imports it.
+- **Clear to an outsider:** plain English, labelled axes, one message per plot, sample size beside every rate. Label any picture of the hidden truth.
+- **Before calling it done:** run it top to bottom, look at every plot, add its row to `notebooks/README.md`, and put a short summary with a link in `PROGRESS.md`.
 
 ## Technical rules
 
