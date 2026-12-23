@@ -22,7 +22,7 @@
   <a href="#quickstart">Quickstart</a> ·
   <a href="#progress">Progress</a> ·
   <a href="#results-so-far">Results</a> ·
-  <a href="docs/journal/">Learning journal</a> ·
+  <a href="docs/journal/README.md">Learning journal</a> ·
   <a href="docs/PRODUCT.md">Product</a> ·
   <a href="docs/PLAN.md">Plan</a>
 </p>
@@ -30,6 +30,15 @@
 
 > [!NOTE]
 > **Research prototype, simulation only.** A two-week build (21 Dec 2026 to 3 Jan 2027). It does not find real gas leaks and is not drone-ready. Every number below comes from a test or a recorded result, stated with its limits.
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/finder-dark.svg">
+  <img alt="Three views of one simulated site: the hidden gas map, 20 sensor readings, and the finder's belief about where the leak is" src="docs/assets/finder-light.svg" width="100%">
+</picture>
+
+<sub>One simulated site (seed 43), a case where the finder succeeds. With 20 readings it finds 18 to 22 of 30 leaks within 5% of the site width. Made by <a href="scripts/make_hero.py"><code>scripts/make_hero.py</code></a>.</sub>
 
 <br>
 
@@ -233,19 +242,7 @@ Notebooks with every plot and mistake: [`notebooks/`](notebooks/README.md). Earl
 
 Each concept gets a plain-English page: diagrams, worked numbers, the tests, and what went wrong.
 
-| | Page | Covers |
-|---|---|---|
-| 00 | [The ropes](docs/journal/00-ropes.md) | How production systems are built around code like this |
-| 01 | [The gas equation](docs/journal/01-advection-diffusion.md) | Each term in plain words |
-| 02 | [Forward Euler and stability](docs/journal/02-forward-euler-and-stability.md) | When a time step is too big |
-| 03 | [Solver design](docs/journal/03-solver-design.md) | Five design choices and why |
-| 04 | [Source finder setup](docs/journal/04-leak-finder-setup.md) | Forward vs inverse problems |
-| 05 | [Solver: mixing](docs/journal/05-diffusion-solver.md) | Flux, borders and edges |
-| 06 | [Solver: wind](docs/journal/06-wind-solver.md) | Upwind, smearing, the limited correction |
-| 07 | [Solver: time stepping](docs/journal/07-time-stepping.md) | Stability and dimensional splitting |
-| 08 | [The leak](docs/journal/08-leak-source.md) | Adding a source, shared between cells |
-| 09 | [Scenarios and sensors](docs/journal/09-scenarios-and-sensors.md) | The pretend world and what a method may see |
-| 10 | [Bayesian leak finder](docs/journal/10-bayesian-leak-finder.md) | Matching readings to 576 imagined leaks |
+**[Read the journal](docs/journal/README.md)** · good places to start: [solver, wind](docs/journal/06-wind-solver.md) and [Bayesian leak finder](docs/journal/10-bayesian-leak-finder.md).
 
 Fixed vocabulary: [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 
@@ -254,6 +251,10 @@ Fixed vocabulary: [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 <sub>06 — CODE</sub>
 
 ## Repository
+
+<details>
+<summary><b>Folder map</b></summary>
+<br>
 
 ```text
 aether/
@@ -264,10 +265,11 @@ aether/
 │   ├── finder.py        Bayesian source finder
 │   ├── evaluate.py      scoring against the hidden truth
 │   ├── sweep.py         stress test for the finder
+│   ├── style.py         colours and plot style
 │   └── seed.py          one base seed for everything: 42
 ├── notebooks/           one per experiment: question, answer, limits
 ├── tests/               written before the code where the answer is known
-├── scripts/             figure generation (README banner)
+├── scripts/             README pictures
 ├── docs/
 │   ├── PRODUCT.md       definition of done, the demo
 │   ├── PLAN.md          schedule, fixed interfaces, cut order
@@ -276,10 +278,13 @@ aether/
 │   ├── EVALUATION.md    scenario sets, metrics, fairness rules
 │   ├── LLM_LAYER.md     ontology, tools, agent, RAG (draft)
 │   ├── CURRICULUM.md    29 concepts: depth, status, authorship
+│   ├── DESIGN.md        colours, type, tone
 │   ├── GLOSSARY.md
 │   └── journal/         one page per concept, with figures
 └── AETHER_SPEC.md       original charter
 ```
+
+</details>
 
 <details>
 <summary><b>Engineering principles</b></summary>
