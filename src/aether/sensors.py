@@ -55,8 +55,10 @@ class SimSensors:
 
     def mast_wind(self) -> tuple[float, float]:
         speed, direction = self._scenario.wind_speed, self._scenario.wind_dir
+        # always draw, so switching wind noise off leaves the gas noise unchanged
+        speed_noise, dir_noise = self._rng.gauss(0, 0.05), self._rng.gauss(0, math.radians(5))
         if not self._wind_noise:
             return speed, direction
-        speed *= 1 + self._rng.gauss(0, 0.05)
-        direction = (direction + self._rng.gauss(0, math.radians(5))) % (2 * math.pi)
+        speed *= 1 + speed_noise
+        direction = (direction + dir_noise) % (2 * math.pi)
         return speed, direction

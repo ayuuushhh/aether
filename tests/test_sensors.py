@@ -80,3 +80,11 @@ def test_mast_wind_is_close(scenario):
 
 def test_sim_sensors_follow_the_sensors_shape(scenario):
     assert isinstance(SimSensors(scenario), Sensors)
+
+
+def test_wind_noise_setting_leaves_gas_readings_alone(scenario):
+    # otherwise comparing exact and noisy wind also changes the gas noise
+    with_noise, without = SimSensors(scenario), SimSensors(scenario, wind_noise=False)
+    with_noise.mast_wind(), without.mast_wind()
+    spots = [(0.1 * i, 0.5) for i in range(1, 10)]
+    assert [with_noise.gas(*s) for s in spots] == [without.gas(*s) for s in spots]
