@@ -7,25 +7,25 @@
   <img alt="AETHER" src="docs/assets/banner-light.svg" width="100%">
 </picture>
 
-A gas leak is hard to find: the gas is invisible, the wind carries it away, and you can only measure a few spots. **AETHER works backwards from a few noisy readings to where the leak is, says how sure it is, and will choose where to measure next.** It is built to be the decision-making brain for a drone or robot.
+**AETHER locates the source of a gas leak from sparse, noisy sensor readings and quantifies the uncertainty of its estimate.** It is being developed to select its own measurements, as the decision layer for drones and other mobile sensors.
 
-It is a research prototype and runs in simulation only. It does not find real gas leaks and is not drone-ready.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/finder-dark.svg">
-  <img alt="Three views of one simulated site: the real gas and leak, 20 sensor readings, and the gas and leak AETHER works out from those readings" src="docs/assets/finder-light.svg" width="100%">
-</picture>
-
-<sub>One simulated site where the estimate succeeds. The same colour means the same amount of gas in all three views. The circle is 5% of the site width around the real leak: an estimate inside it counts as found. This one is 3.3% of the width off. Across 30 sites with 20 readings each, 18 to 22 leaks were found.</sub>
+Research prototype, evaluated in simulation only. It does not find real gas leaks and is not ready for use on a drone.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/product-dark.svg">
-  <img alt="What AETHER does. Built: it knows how gas moves, given a leak and the wind. First version built: it works backwards to the leak by testing 576 spots against the readings, and shows how sure it is. Planned: it will choose where to look next, the reading that teaches it most for the least travel." src="docs/assets/product-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/localisation-dark.svg">
+  <img alt="One simulated site: the true gas field and source, 20 sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation-light.svg" width="100%">
 </picture>
 
-**Ask in plain English (planned).** A language model will turn your request into commands and explain the results with sources. It never does the physics, makes up numbers or picks measurements, and AETHER works the same with it switched off.
+<sub>One simulated site where the estimate succeeds. The circle marks the success criterion, 5% of the site width around the true source; this estimate is 3.3% away. Across 30 simulated sites with 20 readings each, 18 to 22 sources were located.</sub>
 
-**Headline question.** When the wind keeps changing and is measured at only one point, can a learned model find the source in fewer readings than the classical method? The answer is open; a clear negative, with reasons, counts as a result.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-dark.svg">
+  <img alt="Transport model, implemented: computes how gas spreads from a source under wind and mixing, within 1% of an exact solution. Source inference, baseline implemented: scores 576 candidate locations against the readings and returns an estimate and its uncertainty. Measurement planning, planned: will select the next measurement by weighing information gained against distance travelled." src="docs/assets/system-light.svg" width="100%">
+</picture>
+
+**Operator interface (planned).** A language model will translate requests into typed tool calls and report results with their sources. It does not solve the physics, generate numerical results or select measurements, and the system runs without it.
+
+**Research question.** When the wind varies and is measured at a single point, can a learned model locate the source in fewer readings than the classical method? This is unresolved. A negative result, with reasons, is a valid outcome.
 
 <br>
 

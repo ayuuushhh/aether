@@ -14,12 +14,12 @@ Quiet, technical, evidence first. References picked by Ayush: Palantir, PhysicsX
 Dark mode: background `#0B0D10`, ink `#E8EAED`, signal `#FF6A2B`.
 
 - **Orange is rare.** If two things in a picture are orange, ask whether both need to be. One exception in plots: imagined gas is an orange map, so it can't be mistaken for the real gas in ink.
-- **README pictures: orange means gas.** Every gas amount uses one red-to-amber scale (`HEAT` in `scripts/make_hero.py`), the same in every panel, so the estimate can be compared with the truth by eye. Markers and labels on top are ink. Anything not built yet is a plain outline with no orange.
+- **Gas is ink, orange is the accent.** In README pictures ink is the physical world: gas, the true source, the route so far. The orange gradient follows AETHER from evidence to decision: readings that detected gas, likely sources, the estimate, the next measurement. Nothing else gets it, apart from the short bar under the wordmark and above each status. If orange covers most of a picture, it is wrong.
 - **Never by colour alone.** Add a label or a different marker too.
 - **Type:** Inter or Helvetica Neue for words, a monospace font for small labels and numbers.
 - **Shape:** flat, square, thin lines, lots of space. No emoji, shadows or decorative gradients (the banner's small bar is the only one).
 - **No decoration:** no numbered tags above titles, no label that repeats the title. If removing it loses nothing, remove it.
 - **README pictures carry no small grey captions.** Name a marker beside it, in ink, large enough to read; the rest goes in the README text under the picture. Hidden truth is still labelled in its panel title.
-- **Words:** say what was measured and its limit. No sales talk.
+- **Words:** say what was measured and its limit. No sales talk. Name parts by their function ("Source inference"), not with a slogan ("It works backwards to the leak"). Plain, declarative sentences.
 
 **In code:** `from aether.style import use_style`, then `use_style()` before plotting. Gas and trust maps use `INK_MAP`, imagined gas uses `SIGNAL_MAP`. README pictures come from `scripts/make_banner.py`, `scripts/make_hero.py` and `scripts/make_product.py`.

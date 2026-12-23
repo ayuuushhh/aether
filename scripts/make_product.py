@@ -1,28 +1,28 @@
-"""Draw the README's "what AETHER does" picture (light and dark).
+"""Draw the README system picture (light and dark).
 
-The first two drawings are real output. The third is not built, so it is a plain outline sketch
-with no gas colours. Run: python scripts/make_product.py
+The first two drawings are real output. The third is not built yet, so it is a sketch and is
+labelled planned. Run: python scripts/make_product.py
 """
 
 import torch
 from make_banner import THEMES, plume
-from make_hero import LEFT, OUT, SIDE, W, dot, frame, heat, investigate, ring, text
+from make_hero import LEFT, OUT, SIDE, W, accent, dot, frame, heat, investigate, ring, text
 
 H, TOP, ART = 496, 44, 216
 CARDS = (
     (
-        "It knows how gas moves",
-        ("Give it a leak and the wind, and it", "works out where the gas will spread."),
-        "Built",
+        "Transport model",
+        ("Computes how gas spreads from a source", "under wind and mixing. Within 1% of an", "exact solution."),
+        "Implemented",
     ),
     (
-        "It works backwards to the leak",
-        ("It tests 576 spots against the readings", "and shows how sure it is: the bigger", "the dot, the likelier the leak."),
-        "First version built",
+        "Source inference",
+        ("Scores 576 candidate locations against", "the readings. Returns an estimate and", "its uncertainty."),
+        "Baseline implemented",
     ),
     (
-        "It will choose where to look next",
-        ("The best next reading is the one that", "teaches it most for the least travel."),
+        "Measurement planning",
+        ("Will select the next measurement by", "weighing information gained against", "distance travelled."),
         "Planned",
     ),
 )
@@ -40,7 +40,7 @@ def plume_art(left: float, name: str) -> list[str]:
             v = (gas[first + j, i].clamp(min=0) / gas.max()).item() ** 0.45
             if v > 0.06:
                 x, y = left + (i + 0.5) * step, TOP + (j + 0.5) * step
-                out.append(dot(x, y, 0.9 + 1.9 * v, heat(v, name)))
+                out.append(dot(x, y, 0.5 + 2.2 * v, THEMES[name]["ink"], 0.2 + 0.8 * v))
     return out
 
 
@@ -69,11 +69,11 @@ def route_art(left: float, name: str) -> list[str]:
     ops = [(left + x, TOP + y) for x, y in options]
     out = [f'<path d="M{" L".join(f"{x} {y}" for x, y in pts)}" fill="none" stroke="{ink}" stroke-width="1.5"/>']
     out.append(
-        f'<path d="M{pts[-1][0]} {pts[-1][1]}L{ops[0][0]} {ops[0][1]}" stroke="{ink}" stroke-width="1.5" stroke-dasharray="5 5"/>'
+        f'<path d="M{pts[-1][0]} {pts[-1][1]}L{ops[0][0]} {ops[0][1]}" stroke="url(#accent)" stroke-width="2" stroke-dasharray="5 5"/>'
     )
     out += [dot(x, y, 5, ink) for x, y in pts]
     out += [dot(x, y, 3, muted) for x, y in ops[1:]]
-    out += [f'<circle cx="{ops[0][0]}" cy="{ops[0][1]}" r="13" fill="{THEMES[name]["bg"]}"/>', ring(*ops[0], ink, 13)]
+    out += [f'<circle cx="{ops[0][0]}" cy="{ops[0][1]}" r="13" fill="{THEMES[name]["bg"]}"/>', ring(*ops[0], "url(#accent)", 13), dot(*ops[0], 5, "url(#accent)")]
     out.append(text(ops[0][0] + 22, ops[0][1] + 6, "Next", ink))
     return out
 
@@ -90,14 +90,11 @@ def svg(name: str) -> str:
         out.append(text(left, y, title, th["ink"], 23, 'font-weight="500"'))
         out += [text(left, y + 34 + 27 * k, s, th["ink"], 19) for k, s in enumerate(lines)]
         y = H - 62
-        colour = th["muted"] if status == "Planned" else "url(#heat)"
-        out.append(f'<rect x="{left}" y="{y}" width="38" height="2" fill="{colour}"/>')
+        out.append(f'<rect x="{left}" y="{y}" width="38" height="2" fill="url(#accent)"/>')
         out.append(text(left, y + 26, status, th["ink"], 17))
     label = " ".join(f"{t}: {' '.join(ls)} {s}." for t, ls, s in CARDS)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">
-<defs><linearGradient id="heat" x1="0" x2="1" y1="0" y2="0">
-<stop offset="0" stop-color="#E0301E"/><stop offset="0.5" stop-color="#FF6A2B"/><stop offset="1" stop-color="{th["bar_end"]}"/>
-</linearGradient></defs>
+{accent(name)}
 <rect width="{W}" height="{H}" fill="{th["bg"]}"/>
 {"".join(out)}
 </svg>
@@ -106,6 +103,6 @@ def svg(name: str) -> str:
 
 if __name__ == "__main__":
     for name in THEMES:
-        path = OUT / f"product-{name}.svg"
+        path = OUT / f"system-{name}.svg"
         path.write_text(svg(name))
         print("wrote", path)

@@ -1,6 +1,6 @@
-"""Draw the README picture (light and dark): the real gas, 20 readings, the gas AETHER works out.
+"""Draw the README localisation picture (light and dark): truth, 20 readings, reconstruction.
 
-All three panels share one colour scale, so the same colour is the same amount of gas.
+Gas is ink, on one scale in both maps. Orange is kept for the evidence and the answer.
 Same world and readings as section 1 of notebooks/01-leak-finder.ipynb (seed 43).
 Run: python scripts/make_hero.py
 """
@@ -21,17 +21,16 @@ SEED = 43
 W, H, SIDE, TOP = 1280, 484, 368, 72
 LEFT = (44, 456, 868)  # left edge of each panel
 TARGET = 0.05 * SIDE  # ring radius: an estimate inside it counts as found
-GAS_TOP = 20  # gas at or above this gets the last colour; only cells beside the leak reach it
-# Background to strongest gas. Brightness only ever goes one way, so it also reads in greyscale
+GAS_TOP = 20  # gas at or above this is drawn at full strength; only cells beside the leak reach it
+# Background to strongest. Brightness only ever goes one way, so it also reads in greyscale
 HEAT = {
-    "dark": ("#0B0D10", "#4A1710", "#B32A17", "#FF6A2B", "#FFC23A"),
-    "light": ("#FAFAF8", "#FFE3B8", "#FFB04A", "#F2682A", "#B3200F"),
+    "dark": ("#0B0D10", "#33130E", "#8C2614", "#DB441F", "#FF6A2B"),
+    "light": ("#FAFAF8", "#FFE3B8", "#FFB04A", "#F2682A", "#E0401A"),
 }
 
 
 def heat(v: float, name: str) -> str:
-    """Colour for v in 0 to 1 along the theme's gas scale. Dots and cells both use it as is."""
-    v = 0.2 + 0.8 * v if v > 0.06 else 0  # start above the background, so weak gas still shows
+    """Accent colour for v in 0 to 1."""
     stops = [[int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in HEAT[name]]
     t = min(max(v, 0), 1) * (len(stops) - 1)
     k = min(int(t), len(stops) - 2)
@@ -44,8 +43,17 @@ def level(gas: float) -> float:
     return min(max(gas, 0) / GAS_TOP, 1) ** 0.45
 
 
-def dot(x: float, y: float, r: float, fill: str) -> str:
-    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{fill}"/>'
+def dot(x: float, y: float, r: float, fill: str, opacity: float = 1) -> str:
+    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{fill}" fill-opacity="{opacity:.2f}"/>'
+
+
+def accent(name: str) -> str:
+    """The gradient from the banner bar, for use as url(#accent)."""
+    return (
+        '<defs><linearGradient id="accent" x1="0" x2="1" y1="0" y2="0">'
+        '<stop offset="0" stop-color="#E0301E"/><stop offset="0.5" stop-color="#FF6A2B"/>'
+        f'<stop offset="1" stop-color="{THEMES[name]["bar_end"]}"/></linearGradient></defs>'
+    )
 
 
 def text(x: float, y: float, s: str, fill: str, size: int = 18, extra: str = "") -> str:
@@ -78,7 +86,7 @@ def gas_panel(gas: torch.Tensor, left: float, name: str) -> list[str]:
             v = level(gas[j, i].item())
             if v > 0.06:
                 x, y = left + (i + 0.5) * step, TOP + (j + 0.5) * step
-                out.append(dot(x, y, 0.9 + 1.9 * v, heat(v, name)))
+                out.append(dot(x, y, 0.5 + 2.2 * v, THEMES[name]["ink"], 0.2 + 0.8 * v))
     return out
 
 
@@ -90,40 +98,42 @@ def svg(name: str, world, truth, readings, rebuilt, answer) -> str:
         return LEFT[panel] + x * SIDE, TOP + y * SIDE
 
     out = []
-    titles = ("The real leak, hidden from AETHER", "What the sensor reads", "What AETHER works out")
+    titles = ("Ground truth, withheld", "Sensor readings", "Reconstruction")
     for x, title in zip(LEFT, titles, strict=True):
         out.append(text(x, 46, title, ink, 20, 'font-weight="500"'))
 
     out += gas_panel(truth, LEFT[0], name)
     out += gas_panel(rebuilt, LEFT[2], name)
 
+    strongest = max(r for *_, r in readings if r is not None)
     cw, ch = SIDE / 5, SIDE / 4  # each reading fills its share of the site
     for x, y, r in readings:
         px, py = at(1, x, y)
-        v = 0 if r is None else level(r)
+        # close to linear, so readings that are mostly noise stay near the background
+        v = 0 if r is None else (max(r, 0) / strongest) ** 0.8
         out.append(
             f'<rect x="{px - cw / 2:.1f}" y="{py - ch / 2:.1f}" width="{cw:.1f}" height="{ch:.1f}" '
             f'fill="{heat(v, name)}" stroke="{th["rule"]}"/>'
         )
-        label = "failed" if r is None else f"{round(r, 1) + 0:.1f}".replace("-", "−")
-        colour = th["muted"] if r is None else INK if v > 0.6 else ink  # dark on bright
+        label = "No data" if r is None else f"{round(r, 1) + 0:.1f}".replace("-", "−")
+        colour = th["muted"] if r is None else INK if v > 0.5 else ink  # dark on bright
         out.append(text(px, py + 6, label, colour, 16, 'text-anchor="middle"'))
 
     leak, found = at(0, world.leak_x, world.leak_y), at(2, answer.x, answer.y)
-    out += [ring(*leak, ink, TARGET), callout(*leak, 0, "Real leak", ink, TARGET)]
+    out += [ring(*leak, ink, TARGET), callout(*leak, 0, "True source", ink, TARGET)]
     leak3 = at(2, world.leak_x, world.leak_y)
-    out += [ring(*leak3, ink, TARGET), callout(*leak3, 34, "Real leak", ink, TARGET)]
-    out += [dot(*found, 7.5, th["bg"]), dot(*found, 5, ink)]  # dark halo lifts it off the gas
-    out.append(callout(*found, -34, "AETHER's estimate", ink, 8))
+    out += [ring(*leak3, ink, TARGET), callout(*leak3, 34, "True source", ink, TARGET)]
+    out += [dot(*found, 10, th["bg"]), dot(*found, 7.5, "url(#accent)")]  # halo lifts it off the gas
+    out.append(callout(*found, -34, "Estimated source", ink, 10))
     out += [frame(x, TOP, SIDE, SIDE, th["rule"]) for x in LEFT]
 
     label = (
-        "Three views of one simulated site: the real gas and leak, 20 sensor readings, "
-        "and the gas and leak AETHER works out from those readings."
+        "One simulated site: the true gas field and source, 20 sensor readings, "
+        "and the gas field and source reconstructed from those readings."
     )
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">
 <rect width="{W}" height="{H}" fill="{th["bg"]}"/>
-{"".join(out)}
+{accent(name)}{"".join(out)}
 </svg>
 '''
 
@@ -152,6 +162,6 @@ if __name__ == "__main__":
     print(f"seed {SEED}: error {score(world, answer).error:.3f}, {failed} failed readings")
     truth, rebuilt = simulate(world), rebuilt_gas(finder)
     for name in THEMES:
-        path = OUT / f"finder-{name}.svg"
+        path = OUT / f"localisation-{name}.svg"
         path.write_text(svg(name, world, truth, readings, rebuilt, answer))
         print("wrote", path)
