@@ -16,7 +16,7 @@ Research prototype, evaluated in simulation only. It does not find real gas leak
   <img alt="One simulated site: the true gas field and source, 20 sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation-light.svg" width="100%">
 </picture>
 
-<sub>One simulated site where the estimate succeeds. The circle marks the success criterion, 5% of the site width around the true source; this estimate is 3.3% away. Across 30 simulated sites with 20 readings each, 18 to 22 sources were located.</sub>
+<sub>One simulated site where the estimate succeeds: it lies 3.3% of the site width from the true source. The dashed circle in the magnified inset is the success criterion, 5%. Across 30 simulated sites with 20 readings each, 18 to 22 sources were located.</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-dark.svg">

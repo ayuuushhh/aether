@@ -20,7 +20,7 @@ OUT = Path(__file__).resolve().parents[1] / "docs" / "assets"
 SEED = 43
 W, H, SIDE, TOP = 1280, 484, 368, 72
 LEFT = (44, 456, 868)  # left edge of each panel
-TARGET = 0.05 * SIDE  # ring radius: an estimate inside it counts as found
+TARGET = 0.05 * SIDE  # an estimate this close to the true source counts as found
 GAS_TOP = 20  # gas at or above this is drawn at full strength; only cells beside the leak reach it
 # Background to strongest. Brightness only ever goes one way, so it also reads in greyscale
 HEAT = {
@@ -60,8 +60,69 @@ def text(x: float, y: float, s: str, fill: str, size: int = 18, extra: str = "")
     return f'<text x="{x:.1f}" y="{y:.1f}" font-family="{SANS}" font-size="{size}" fill="{fill}" {extra}>{s}</text>'
 
 
-def ring(x: float, y: float, colour: str, r: float) -> str:
-    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="none" stroke="{colour}" stroke-width="2.5"/>'
+def limit(x: float, y: float, r: float, colour: str) -> str:
+    """The 5% limit: dashed and thin, because it is a distance and not a point."""
+    return (
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="none" stroke="{colour}" '
+        'stroke-width="1" stroke-dasharray="4 5"/>'
+    )
+
+
+def crosshair(x: float, y: float, name: str, colour: str = "accent") -> str:
+    """One located point: "ink" for the true source, "accent" for what AETHER estimates or picks.
+
+    The banner's source marker, a little larger: thin ring, open centre, four short ticks.
+    """
+    r, near, far = 9, 12, 19  # ring radius, then where each tick starts and ends
+    ticks = "".join(
+        f"M{x + a * near:.1f} {y + b * near:.1f}L{x + a * far:.1f} {y + b * far:.1f}"
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
+    )
+    th = THEMES[name]
+    circle = f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="none"'
+    halo, line = (
+        f'{circle} stroke="{c}" stroke-width="{w}"/><path d="{ticks}" stroke="{c}" stroke-width="{w}"/>'
+        for c, w in ((th["bg"], 5), (th[colour], 1.6))
+    )
+    # the background-coloured halo keeps the thin lines readable on top of gas
+    return dot(x, y, r, th["bg"], 0.8) + halo + line + dot(x, y, 1.6, th[colour])
+
+
+def brackets(x: float, y: float, half: float, colour: str) -> str:
+    """Four open corners of a square around (x, y)."""
+    arm = 8
+    path = "".join(
+        f"M{x + a * half:.1f} {y + b * (half - arm):.1f}V{y + b * half:.1f}H{x + a * (half - arm):.1f}"
+        for a in (-1, 1)
+        for b in (-1, 1)
+    )
+    return f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="1.6"/>'
+
+
+def close_up(name: str, true: tuple[float, float], found: tuple[float, float]) -> list[str]:
+    """Magnified view of the area around the true source, in the empty corner of the last panel."""
+    th = THEMES[name]
+    side, half = 200, 27  # size of the view, and half the width of the map area it shows
+    left, top = LEFT[2] + SIDE - 14 - side, TOP + SIDE - 14 - side
+    zoom = side / 2 / half
+    cx, cy = left + side / 2, top + side / 2
+    fx, fy = cx + (found[0] - true[0]) * zoom, cy + (found[1] - true[1]) * zoom
+    mid = 'text-anchor="middle"'
+    joins = "".join(
+        f"M{true[0] + half:.1f} {true[1] + b * half:.1f}L{left:.1f} {cy + b * side / 2:.1f}" for b in (-1, 1)
+    )
+    return [
+        f'<path d="{joins}" stroke="{th["muted"]}" stroke-width="0.8"/>',
+        brackets(*true, half, th["ink"]),
+        crosshair(*found, name),
+        f'<rect x="{left}" y="{top}" width="{side}" height="{side}" fill="{th["bg"]}" stroke="{th["muted"]}" stroke-width="0.8"/>',
+        limit(cx, cy, TARGET * zoom, th["muted"]),
+        crosshair(cx, cy, name, "ink"),
+        crosshair(fx, fy, name),
+        text(fx, top + 22, "Estimate", th["ink"], 16, mid),
+        text(cx, cy + 38, "True source", th["ink"], 16, mid),
+        text(cx, top + side - 9, "5% of site width", th["ink"], 16, mid),
+    ]
 
 
 def callout(x: float, y: float, dy: float, s: str, colour: str, gap: float) -> str:
@@ -120,11 +181,8 @@ def svg(name: str, world, truth, readings, rebuilt, answer) -> str:
         out.append(text(px, py + 6, label, colour, 16, 'text-anchor="middle"'))
 
     leak, found = at(0, world.leak_x, world.leak_y), at(2, answer.x, answer.y)
-    out += [ring(*leak, ink, TARGET), callout(*leak, 0, "True source", ink, TARGET)]
-    leak3 = at(2, world.leak_x, world.leak_y)
-    out += [ring(*leak3, ink, TARGET), callout(*leak3, 34, "True source", ink, TARGET)]
-    out += [dot(*found, 10, th["bg"]), dot(*found, 7.5, "url(#accent)")]  # halo lifts it off the gas
-    out.append(callout(*found, -34, "Estimated source", ink, 10))
+    out += [crosshair(*leak, name, "ink"), callout(*leak, 0, "True source", ink, 23)]
+    out += close_up(name, at(2, world.leak_x, world.leak_y), found)
     out += [frame(x, TOP, SIDE, SIDE, th["rule"]) for x in LEFT]
 
     label = (
@@ -133,7 +191,7 @@ def svg(name: str, world, truth, readings, rebuilt, answer) -> str:
     )
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">
 <rect width="{W}" height="{H}" fill="{th["bg"]}"/>
-{accent(name)}{"".join(out)}
+{"".join(out)}
 </svg>
 '''
 

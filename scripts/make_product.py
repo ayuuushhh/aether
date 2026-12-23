@@ -4,9 +4,11 @@ The first two drawings are real output. The third is not built yet, so it is a s
 labelled planned. Run: python scripts/make_product.py
 """
 
+import math
+
 import torch
 from make_banner import THEMES, plume
-from make_hero import LEFT, OUT, SIDE, W, accent, dot, frame, heat, investigate, ring, text
+from make_hero import LEFT, OUT, SIDE, W, accent, crosshair, dot, frame, heat, investigate, text
 
 H, TOP, ART = 496, 44, 216
 CARDS = (
@@ -68,13 +70,16 @@ def route_art(left: float, name: str) -> list[str]:
     pts = [(left + x, TOP + y) for x, y in stops]
     ops = [(left + x, TOP + y) for x, y in options]
     out = [f'<path d="M{" L".join(f"{x} {y}" for x, y in pts)}" fill="none" stroke="{ink}" stroke-width="1.5"/>']
+    (x0, y0), (x1, y1) = pts[-1], ops[0]
+    stop = 1 - 14 / math.dist(pts[-1], ops[0])  # ends at the crosshair's ring, not its centre
     out.append(
-        f'<path d="M{pts[-1][0]} {pts[-1][1]}L{ops[0][0]} {ops[0][1]}" stroke="url(#accent)" stroke-width="2" stroke-dasharray="5 5"/>'
+        f'<path d="M{x0} {y0}L{x0 + (x1 - x0) * stop:.1f} {y0 + (y1 - y0) * stop:.1f}" '
+        'stroke="url(#accent)" stroke-width="1.6" stroke-dasharray="5 5"/>'
     )
     out += [dot(x, y, 5, ink) for x, y in pts]
     out += [dot(x, y, 3, muted) for x, y in ops[1:]]
-    out += [f'<circle cx="{ops[0][0]}" cy="{ops[0][1]}" r="13" fill="{THEMES[name]["bg"]}"/>', ring(*ops[0], "url(#accent)", 13), dot(*ops[0], 5, "url(#accent)")]
-    out.append(text(ops[0][0] + 22, ops[0][1] + 6, "Next", ink))
+    out.append(crosshair(*ops[0], name))
+    out.append(text(ops[0][0] + 28, ops[0][1] + 6, "Next", ink))
     return out
 
 
