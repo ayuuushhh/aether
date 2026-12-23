@@ -28,7 +28,7 @@ Chosen by Ayush. `ux` has shape `(B, H, W+1)`, one value per left–right border
 
 ## The code
 
-Written by Claude (Ayush asked for it), reviewed together. The interview rep stays open.
+Written by Claude (Ayush asked for it), reviewed together. The interview rep was dropped on 22 December.
 
 ```python
 ux = torch.as_tensor(ux, dtype=c.dtype, device=c.device)  # a plain number becomes a tensor

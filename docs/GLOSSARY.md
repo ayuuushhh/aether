@@ -21,3 +21,8 @@ One meaning each, in chat, code and docs. Add a word when we settle it.
 | **mast** | The one fixed spot where wind is measured | |
 | **scenario** | One pretend world drawn from one seed: leak position, strength and wind. The `Scenario` record is the hidden truth | |
 | **hidden truth** | The answer (where the leak is and how strong). Handed only to the simulated sensors and the scorer, never to a method | |
+| **guessed spot** | One of the 576 places the leak might be. Exists only in the computer | "stop" |
+| **stop** | A place on the real site where the sensor takes a reading | "guessed spot" |
+| **gas map** | The gas everywhere on the site for one leak and one wind, `(64, 64)` | |
+| **trust** | How believable a guess is after the readings so far; all trust adds up to 1. The precise word is posterior probability | |
+| **90% range** | Where the finder says the leak is, with 90% confidence. Honest if it holds the truth about 90% of the time | |

@@ -3,10 +3,11 @@
 ## Now
 
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
-- **Phase:** day 2 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios and simulated sensors done (37 tests; exact blob within 1%). Bayesian leak finder and scoring not started.
-- **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed)
-- **In lesson:** Bayesian leak finder, phase 4. Taught: guesses, Bayes update with worked numbers, estimator vs policy (evenly spread first), maths → code map. Four design calls proposed, not yet agreed (see Proposed). **Next step:** agree them, then Ayush writes the Bayes update line (`log_trust += ...`) as his interview rep, then build `BayesFinder` and `score`, run on a few scenarios. Then day 3.
-- **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and the PINN still to come. See the session log.
+- **Phase:** day 3 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios, simulated sensors, Bayesian leak finder and scoring built (54 tests). Ayush accepted the basic finder on 23 December. Run it: `python -m aether.evaluate --scenarios 5`.
+- **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed). The leak finder work after that and on 23 Dec is **not counted yet**: ask Ayush
+- **In lesson:** none open. The Bayesian leak finder is done: [page 10](journal/10-bayesian-leak-finder.md); its rope (slow once, then fast) is written but not talked through. **Next step:** day 3. Ayush's 5-line brief for the baseline service, then gradients through the solver.
+- **Open problem:** with 30 or more readings the finder's 90% ranges are too narrow (42 of 60 held the truth). Wind error is probably part of it ([notebook 02](../notebooks/02-finder-stress-test.ipynb)). Not decided what to do; an idea is saved for day 7 under "Proposed".
+- **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and PINN still to come on 22 December. Now left: baseline service, gradients, PINN.
 
 ## Hours by build
 
@@ -51,7 +52,7 @@
 | 2026-12-21 | The leak is shared between its 4 nearest cell centres, by how close it is in each direction. Why: readings then change smoothly as the leak moves, which the leak finder needs for gradients on day 3 |
 | 2026-12-21 | Solver written in PyTorch and run on many leaks at once: `c` has shape `(B, 64, 64)`. Why: the leak finder tests many guesses, and day 3 needs gradients without a rewrite. Use double precision for the exact-answer checks |
 | 2026-12-22 | Project environment: conda env `aether` from `environment.yml`, Python 3.12, package installed in editable mode from `pyproject.toml`. Checked: torch 2.16.0 imports and the Mac GPU (MPS) is available |
-| 2026-12-22 | Claude writes the code. Ayush focuses on concepts, how the maths becomes code, architecture, and "the ropes": how real systems are built around the code (platform, services, data, infra, AI engineering), and must be able to explain any core line. Guardrail: Ayush writes the key lines from scratch once each for the upwind flux, the Bayes update, a training step and the agent loop, as interview practice. Replaces the 2026-12-21 "we code together" row. Lessons run through the `aether-teach` skill |
+| 2026-12-22 | Claude writes the code. Ayush focuses on concepts, how the maths becomes code, architecture, and "the ropes": how real systems are built around the code (platform, services, data, infra, AI engineering), and must be able to explain any core line. Guardrail: Ayush writes the key lines from scratch once each for the upwind flux, the Bayes update, a training step and the agent loop, as interview practice. Replaces the 2026-12-21 "we code together" row. Lessons run through the `aether-teach` skill (interview reps replaced later on 2026-12-22) |
 | 2026-12-22 | Test first where the right answer is known: core algorithms and interfaces (`Sensors`, API, tools). Models and services are tested after; every bug fix gets a test; plots, notebooks and quick experiments get none. Why: the test is the prediction written as code and costs little; a guessed cost of 3 to 4 h over the project (not measured) |
 | 2026-12-22 | C++ is a possible later extension, not MVP: (1) faster solver or numerics via pybind11, (2) inference runtimes, sensor pipelines and edge deployment. Recorded under "After the two weeks" in `docs/PLAN.md`. Revisit only once the core works, if profiling, performance needs or learning value justify it. No C++ in the current architecture |
 | 2026-12-22 | One base seed for the whole repo: 42, set through `aether.seed` (`SEED`, `set_seed()`). Anything needing many seeds (scenarios, repeat training runs) derives them from 42, e.g. 42, 43, 44, so sets never repeat each other. Design choice by Ayush |
@@ -71,17 +72,22 @@
 | 2026-12-22 | Simulated sensors: a gas reading blends the 4 nearest cells (the leak's shares run backwards); noise is normal with spread 10% of the true value plus 0.5, left unclipped; the mast wind is off by about 5% in speed and 5° in direction. Why: blending keeps readings smooth as the sensor moves; at t = 5 the median peak is 64 and 16% of the site reads above 0.5, so 0.5 acts as a detection limit near 1.5% of a typical peak. Agreed by Ayush |
 | 2026-12-22 | Failed readings: a setting, default 1 in 10, and the finder is later tested at 0%, 10% and 20%. Why: a search found no published dropout rate for drone gas sensors; the real problems reported are gaps between readings, weak or shifting wind, and drift. The 10% is an assumption, not a sourced figure. Agreed by Ayush |
 | 2026-12-22 | The finder's idea of sensor noise is its own setting, never read from the sensors. The plain finder uses the datasheet value (here the true 10% + 0.5, an optimistic assumption). After it works, add the noise size as one more unknown (½×, 1×, 2× the datasheet), which costs no extra solver runs because noise only changes how guesses are judged. Measured with a check where the finder starts out believing ½× or 2×. Why: on a real site the finder can't know how bad its sensor is; a wrong belief makes it overconfident (too small) or slow (too big). Agreed by Ayush |
+| 2026-12-22 | Leak finder design: 24 × 24 = 576 guessed spots over the leak box (spacing 0.025, worst grid error 0.018); 16 strengths 0.5 to 2, scaled from one unit-strength run per spot; guesses on the Mac GPU in single precision, tests on CPU in double; answer = trust-weighted mean spot, always reported with its spread; evenly spread 20 readings first. Why: 576 guesses take 4.9 s per scenario on the GPU vs 31.7 s on CPU, and doubling strength doubles the map exactly. Known limits: the mean can land between two far-apart candidates, and the mast wind is treated as exact for now, which may make the finder overconfident. Agreed by Ayush. Evidence: [notebook 01](../notebooks/01-leak-finder.ipynb), including the speed and scaling checks, redone on 23 December |
+| 2026-12-22 | Ayush directs, Claude writes all the code: brief, choose the design, build and test, review, ship. The four interview reps are dropped. Each build starts with a brief of about 5 lines and ends with a review and something that runs. Why: Ayush wants to get good at building products with Claude Code, where architecture, platform, infra and design judgement matter more than syntax. Known cost: some ML interviews still ask for live coding, so practise that separately. The 82 h total stays. Rules in `CLAUDE.md`, "How we build". Agreed by Ayush. Evidence: none, a choice about how to work |
+| 2026-12-22 | Repo rule: every number we quote or decide from is recorded in a notebook with its code, as soon as it exists, and listed in `notebooks/README.md`. Quick checks count too. Why: results must not be lost when the chat fades, and they are something to show people. Rules in `CLAUDE.md`, "Experiments". Asked for by Ayush. Evidence: none, a choice about how to work |
+| 2026-12-22 | A Stop hook (`.claude/hooks/check_experiments.py`) checks the experiment rule before Claude ends a turn: notebooks run, complete and listed; new decisions name their evidence; new evidence links a notebook; experiments run this turn are saved. It sends Claude back once, never loops. Why: a written rule can be forgotten, a hook runs every time. Asked for by Ayush. Evidence: none, a choice about how to work |
+| 2026-12-23 | Ayush accepts the basic Bayesian leak finder as the baseline, and day 3 starts next. Accepted on the 20-reading result (22 of 30). The stress test ran afterwards and found 18 of 30 on a second try, and ranges that are too narrow with 30 or more readings; what to do about that is not decided. Evidence: [notebook 01](../notebooks/01-leak-finder.ipynb), [notebook 02](../notebooks/02-finder-stress-test.ipynb) |
 
 **Proposed by Claude, not agreed**
 
 | Topic | Proposal | Why |
 |---|---|---|
-| Leak finder design | 24 × 24 = 576 guessed spots over the leak box (spacing 0.025, worst grid error 0.018); 16 strengths 0.5 to 2 from one unit-strength run each; guesses on the Mac GPU in single precision, tests on CPU in double; answer = trust-weighted mean spot, spread = how sure; evenly spread 20 readings first | 576 guesses take 4.9 s per scenario on the GPU vs 31.7 s on CPU; doubling strength doubles the map exactly |
 | Final product | `docs/PRODUCT.md`: the 8-step demo, what is in the app, and the "done" checklist | Tells us what we are building towards |
 | Web page | Not scheduled yet. First simple page on day 3, chat box on day 8, tidy up on day 13; Claude writes it | The plan lists a dashboard but gives it no slot |
 | LLM layer design | `docs/LLM_LAYER.md`, first draft, including a versioned ontology that grows as we build | Settled piece by piece on days 3, 8, 11 and 12 |
 | Headline number | Readings needed for 80% of held-out scenarios to be within 5% | One clear number that still counts failed runs |
 | Test data | Made on a finer grid or with slightly different physics | Avoids results that look too good |
+| Finder too sure of itself (look at on day 7) | Guess the wind too: try several winds around the mast reading, 576 maps for each, and let trust choose leak and wind together. Then rerun the range check in [notebook 02](../notebooks/02-finder-stress-test.ipynb) | Wind error is probably part of the cause. Saved as an idea, 23 Dec; Ayush decides on the day |
 
 **Decide later:** which local LLM, after a quick speed and quality check before the agent work on day 8.
 
@@ -121,6 +127,25 @@
 
 **2026-12-22, solver against an exact answer (repo tests).** Round blob, wind plus mixing, t = 0.5: error 0.73% with wind right, 0.95% diagonal (upwind alone read 23.5% low on diagonal wind on day 1). 80% vs 100% of the safe step: same accuracy (0.73% vs 0.72%); keep 80% for margin. Swapping which wind pass goes first each step: lopsidedness on a mirror-symmetric case 0.817% → 0.020%. Order made no difference with the same wind everywhere (3.6e-10). **Limits:** steady wind, no leak yet, same equations make and check the answer.
 
+**2026-12-22, first leak finder result ([notebook 01](../notebooks/01-leak-finder.ipynb), `aether.evaluate`, development seeds 42 to 71).** 20 evenly spread readings, 10% failed, 576 spots × 16 strengths:
+
+| Wind given to the finder | Within 5% of the site | Median error | 90% ranges that held the truth |
+|---|---|---|---|
+| Mast (about 5% and 5° off) | 22 of 30 (73%, 95% range 57 to 90%) | 0.035 | 54 of 60 (90%, 82 to 97%) |
+| Exact | 22 of 30 (73%, 57 to 90%) | 0.030 | 60 of 60 (100%) |
+
+Same gas noise in both rows. **Simplest rival:** answering with the highest reading found 2 of 30 (median error 0.168) on the same readings. **Meaning:** treating the mast wind as exact cost no measurable accuracy here, but the ranges held the truth less often. With exact wind they look too wide; cause not checked, so 90% with the mast wind may be two errors cancelling. **Limits:** 30 scenarios, steady wind, the same equations make and solve the data (optimistic), not a held-out test set. **Bug found on the way:** switching wind noise off also changed the gas noise, so the first comparison was unfair; fixed with a test and rerun.
+
+**2026-12-23, leak finder stress test ([notebook 02](../notebooks/02-finder-stress-test.ipynb), `aether.sweep`, seeds 42 to 71, mast wind, fresh noise).** One change at a time from 20 readings, 10% failed:
+
+| Change | Found, of 30 | 90% ranges that held the truth, of 60 |
+|---|---|---|
+| 6, 12, 20, 30, 42 readings | 7, 6, 18, 24, 27 | 50, 51, 52, 42, 42 |
+| 0%, 10%, 20% failed | 23, 18, 17 | 52, 52, 51 |
+| Believes ½×, 1×, 2× the true noise | 19, 18, 17 | 46, 52, 56 |
+
+**Meaning:** about 30 even readings reach our 80% goal; that is the number for guided readings to beat. The 22 of 30 above was on the lucky side: say 18 to 22. With 30 or more readings the finder is too sure of itself; the exact wind lifts 42 to 49 and 50, so wind error is probably part of the cause, not all. **Limits:** 30 worlds, so 3 or 4 leaks either way is luck; steady wind; same equations on both sides.
+
 ## Session log
 
 | Date | Hours | Done | Next |
@@ -129,10 +154,41 @@
 | 2026-12-21 | in the ~8 h below | Lesson 1: advection–diffusion, forward Euler, blow-up limit; agreed the five solver design choices; talked through the test setup and grid-search leak finder; journal pages 01–04 with diagrams | Day 2: code the solver |
 
 | 2026-12-22 | ~8 (with lesson 1, split not confirmed) | Project setup (env, pyproject, gitignore), `aether-session` and `aether-teach` skills, repo rules (Claude writes code, test first, seed 42, glossary, comments, no check questions); solver: mixing, limited wind with (1 − C), two-pass time stepping that swaps order, `safe_dt`, `run`; 17 tests; journal pages 05–07 | Leak, scenarios, `Platform`, Bayesian leak finder; then day 3 |
+| 2026-12-22 to 23 | not confirmed | Leak, scenarios, `Sensors`, Bayesian leak finder, scoring; notebooks 01 and 02; experiment rule and its hook; "Ayush directs, Claude writes"; 54 tests; journal pages 08–10, `docs/ARCHITECTURE.md` | Day 3: brief for the baseline service, gradients through the solver |
 
 ## Journal
 
 Our shared student notes, newest day first. Short, plain English, one entry per day. Claude drafts the first three parts; "Ayush's notes" is his own words, and Claude never fills it in or edits it. Full pages on single concepts go in `docs/journal/`.
+
+### Day 3, Wednesday 23 December 2026: the leak finder clicks
+
+**What we did**
+- Went through the Bayesian leak finder again, from the start, until it made sense. Ayush accepted it as the baseline.
+- Stress-tested it (notebook 02): number of readings, failed readings, wrong noise belief, exact wind.
+- Wrote journal page 10 and started `docs/ARCHITECTURE.md`.
+
+**How it happened**
+- Boxes called A and B, and a table of scores, made no sense to Ayush. Pictures of the actual site did.
+- Two things stayed tangled for a long time: the 576 guessed spots and the 20 real stops. Claude used "spot" for both.
+- It clicked when Ayush asked whether the maps come before or after the sweep. Claude should have given the order first.
+- Claude wrongly said spot B lost trust at stop 1. A bigger leak at B also fits 2.7; it was stop 6 that ruled B out.
+- Ayush had asked how we picked 20 readings. We hadn't tested it. Testing it showed 30 is the honest number, and that our 22 of 30 was a bit lucky.
+- Claude predicted 17 leaks found with 12 readings. It was 6.
+
+**Key learning points**
+- **We made the maps, so we know where their leaks are.** Match a map to the real readings and read off its leak.
+- **The maps come before the sweep** and need only the wind.
+- **One sweep, 20 numbers, compared with all 576 maps.** The sensor never visits the guesses.
+- **Trust = how small the miss is, in normal sensor errors.** Miss by 1: keep 61%. Miss by 3: keep 1%.
+- **More data can make a slightly wrong model too confident.** At 42 readings the 90% ranges held the truth 70% of the time.
+- **Run it twice before quoting it.** Same worlds, fresh noise: 22 became 18.
+
+**Still fuzzy / to come back to**
+- Why else the ranges get too narrow. Suspects: the wind, and the spacing of the guesses.
+- From day 1, still open: double the wind, same leak. Does a downwind sensor read higher, lower or the same?
+
+**Ayush's notes**
+-
 
 ### Day 2, Tuesday 22 December 2026: setup and the solver
 
@@ -142,6 +198,8 @@ Our shared student notes, newest day first. Short, plain English, one entry per 
 - New way of working: Claude writes the code; Ayush owns concepts, maths → code, design calls and system design. Four interview reps stay.
 - Repo rules: test first where the answer is known, seed 42, border vs edge, comment only the unusual, no check questions.
 - Built the solver: mixing, wind (upwind, then the limited correction), and time stepping. 17 tests pass.
+- Later: the leak, scenarios, simulated sensors, the Bayesian leak finder and its first result (notebook 01).
+- Changed how we work: Ayush directs, Claude writes all the code; the interview reps were dropped. Experiments go in notebooks, checked by a hook.
 
 **How it happened**
 - Ayush chose to store wind on the borders (staggered grid), the two-pass time step and swapping the pass order.

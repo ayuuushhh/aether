@@ -1,0 +1,124 @@
+# 10 · The Bayesian leak finder
+
+Built Tuesday 22 December 2026, understood and reviewed Wednesday 23 December. Drafted by Claude from our chat; rewrite in your own words.
+
+**One line:** imagine a leak in every possible place, work out the gas each would give, and keep the places that agree with the real readings.
+
+## The order of things
+
+![Measure wind, build maps, sweep, compare, answer](figures/36-finder-order.svg)
+
+1. **Measure the wind** once, at the mast.
+2. **Build 576 gas maps.** One per guessed spot: "if the leak were here, where would this wind carry the gas?"
+3. **Sweep the real site once.** The sensor visits 20 stops and brings back 20 numbers.
+4. **Compare** those 20 numbers with the same 20 places on every map.
+5. **Answer:** where the best-matching maps had their leaks.
+
+Steps 2 and 3 could swap. The maps never use the gas readings.
+
+## Two sets of points, easy to mix up
+
+| | 576 spots | 20 stops |
+|---|---|---|
+| What | Places the leak **might be** | Places the sensor **really goes** |
+| Where | Only in the computer | On the site |
+| What happens | We imagine a leak | We measure gas |
+
+## Why this finds the leak
+
+![The real readings matched against two imagined maps](figures/37-match-the-maps.svg)
+
+- We can only calculate one way: **leak → gas**. A reading of 2.7 doesn't say where the gas came from.
+- So we try every place. **We made each map, so we know where its leak is.** Find the map that matches and read its leak off.
+- It is a **lookup table of 576 maps**, searched with 20 readings. It only works for one wind; a new wind needs a new table (about 5 s on the Mac GPU).
+- **Why 576:** a 24 × 24 grid. The true leak is never more than 1.8% of the site width from a guess, and the target is 5%.
+- **How strong is the leak?** Also unknown, so each spot is tried at 16 strengths. A stronger leak gives the same map scaled up, so this needs no extra solver runs.
+
+## Trust: how a guess wins or loses
+
+Every guess starts with equal trust. After each reading:
+
+`new trust = old trust × how well the guess fits`, then rescale so it all adds up to 1.
+
+"How well it fits" is the miss, measured in normal sensor errors (10% of the predicted gas + 0.5):
+
+| Miss | Keeps about |
+|---|---|
+| none | 100% |
+| 1× the normal error | 61% |
+| 2× | 14% |
+| 3× | 1% |
+
+At stop 6 the sensor read 8.9. Spot A said 8.8, a tiny miss, so it kept nearly everything. Spot B said 0.0, about 18 normal errors away, so it was finished. This is **soft** elimination: one noisy reading can't throw out the right spot.
+
+**One reading is not enough.** After stop 1 (2.7), a bigger leak at B fitted too. Stop 6 ruled it out. The real maps are in [notebook 01](../../notebooks/01-leak-finder.ipynb), section 2.
+
+## Maths → code
+
+| Maths | Code in `finder.py` | Shape |
+|---|---|---|
+| gas map for each guess, strength 1 | `self._unit_maps = run(...)` | `(576, 64, 64)` |
+| what each guess says here | `unit[:, None] * self.strengths` | `(576, 16)` |
+| normal error σ | `noise_rel * pred + noise_floor` | `(576, 16)` |
+| log trust − ½(miss / σ)² − log σ | `update_log_trust` | `(576, 16)` |
+| rescale to add up to 1 | `softmax` in `estimate` | `(576, 16)` |
+| answer: average spot, weighted by trust | `per_spot @ self.xs` | one number |
+
+- **Logs**, because multiplying many small numbers would round to zero. Multiplying becomes adding.
+- **− log σ stays**, because σ is different for each guess and does not cancel.
+
+## What happened
+
+Seeds 42 to 71, 30 worlds. Found = within 5% of the site width.
+
+| Test | Result |
+|---|---|
+| 20 even readings | 22 of 30, then 18 of 30 with fresh noise |
+| Highest reading wins (simplest rival) | 2 of 30 |
+| Readings needed to find 80% | about 30 (24 of 30) |
+| 90% ranges with 20 readings | held the truth 54 of 60, then 52 of 60 |
+| 90% ranges with 30 or 42 readings | 42 of 60: **too sure of itself** |
+
+[Notebook 01](../../notebooks/01-leak-finder.ipynb) has the first result, [notebook 02](../../notebooks/02-finder-stress-test.ipynb) the stress test.
+
+## Limits
+
+- The same solver makes the pretend site and the maps, so this is optimistic.
+- Steady wind, one leak, open ground.
+- The mast wind is treated as exact. That is probably part of why the ranges get too narrow, but not all of it.
+- If two far-apart places both fit, the average can land between them, where neither is.
+
+## Idea saved for day 7: guess the wind too
+
+Today the finder believes the mast completely. It could treat the mast as "about right" instead (not decided yet):
+
+- Mast says 30°? Also try, say, 25° and 35°, with 576 maps **for each wind**.
+- Each guess becomes a pair: "the leak is **here** and the wind is **this**". Pairs that fit gain trust, as now.
+- If different winds put the leak in slightly different places and both fit, both stay. So the range gets wider, and more honest.
+- **Cost:** 3 winds = 3 × 576 = 1,728 maps, about 15 s instead of 5 (worked out, not timed). Many winds get slow, which is where a neural operator might help.
+
+## What changes later
+
+| Piece | Part it changes |
+|---|---|
+| PINN, neural operator | How a map gets made |
+| Guided readings | Where the sensor goes next |
+| Hybrid | Which guesses get tried |
+
+Compare and trust stay the same. The number to beat is **30 even readings**.
+
+## Interview lines (draft)
+
+- "It's grid-based Bayesian source inversion: precompute the forward model for every candidate, then each measurement is a cheap likelihood update."
+- "Strength enters linearly, so I marginalise over it for free instead of solving again."
+- "Coverage dropped to 70% as I added data. The model error I was ignoring starts to dominate once the noise averages out; wind explained part of it."
+
+## Who did what
+
+Ayush chose the design (grid, strengths, noise belief, even readings first) and asked for the highest-reading comparison. Claude wrote the code and ran the tests.
+
+## Predictions
+
+| Question | Ayush's guess | What happened | Why |
+|---|---|---|---|
+| | | | |

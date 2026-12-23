@@ -31,8 +31,8 @@ Also plot the share of scenarios within 5% after each reading. If a strategy nev
 
 ## Sensitivity checks
 
-- **Failed readings:** run the classical finder with 0%, 10% (default) and 20% of readings missing. The 10% is an assumption (no published rate found, 22 Dec); if the result moves a lot, report it.
-- **Wrong noise belief:** real sensor noise stays at 10% + 0.5; the finder believes ½× or 2× that. Run once with the noise fixed at the belief, once with the noise size as an unknown, to see whether learning it helps.
+- **Failed readings:** run the classical finder with 0%, 10% (default) and 20% of readings missing. The 10% is an assumption (no published rate found, 22 Dec); if the result moves a lot, report it. **Done 23 Dec** ([notebook 02](../notebooks/02-finder-stress-test.ipynb)): 23, 18 and 17 of 30 found.
+- **Wrong noise belief:** real sensor noise stays at 10% + 0.5; the finder believes ½× or 2× that. Run once with the noise fixed at the belief, once with the noise size as an unknown, to see whether learning it helps. **First half done 23 Dec** (same notebook): 19, 18 and 17 of 30 found at ½×, 1× and 2×; learning the noise size is not built yet.
 
 ## Fair comparisons
 
@@ -72,7 +72,7 @@ Each reading costs a fixed amount plus the distance from the last one. Report re
 
 - Trained models: 3 seeds (42, 43, 44) where time allows; say so when it is only 1 (42).
 - Give a 95% range from resampling scenarios, not just an average.
-- Record the config, seed and commit for every reported number.
+- Record the config, seed and commit for every reported number, in a notebook listed in `notebooks/README.md`.
 - Report losses to the classical method, failed runs and known limits.
 
 ## Traps to avoid

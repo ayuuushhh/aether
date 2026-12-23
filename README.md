@@ -11,7 +11,7 @@
   <img alt="Status" src="https://img.shields.io/badge/status-in%20development-111316?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/python-3.12-111316?style=flat-square&logo=python&logoColor=white">
   <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.x-111316?style=flat-square&logo=pytorch&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-17%20passing-111316?style=flat-square">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-54%20passing-111316?style=flat-square">
   <img alt="Ruff" src="https://img.shields.io/badge/code%20style-ruff-111316?style=flat-square">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-111316?style=flat-square"></a>
   <!-- CI BADGE PLACEHOLDER: add once a GitHub Actions workflow exists -->
@@ -44,7 +44,7 @@ Batched PyTorch solver for wind and mixing on a 64 × 64 site. Within 1% of an e
 </td>
 <td width="33%" valign="top">
 
-<sub>INFER · NEXT</sub><br>
+<sub>INFER · BASELINE BUILT</sub><br>
 **Source estimate**<br>
 A probability map of the source location from a few noisy, sometimes missing readings.
 
@@ -91,9 +91,9 @@ flowchart LR
     classDef built fill:#111316,stroke:#111316,color:#FFFFFF
     classDef next fill:#FFFFFF,stroke:#E4501A,color:#111316,stroke-width:2px
     classDef planned fill:#FFFFFF,stroke:#9AA0A6,color:#5F6368,stroke-dasharray:4 3
-    class SIM built
-    class PLAT,EST next
-    class POL,FC,INV,LLM planned
+    class SIM,PLAT,EST built
+    class INV next
+    class POL,FC,LLM planned
     style hidden fill:transparent,stroke:#9AA0A6,stroke-dasharray:2 2
 ```
 
@@ -129,7 +129,8 @@ Write-ups: [mixing](docs/journal/05-diffusion-solver.md) · [wind](docs/journal/
 git clone https://github.com/ayuuushhh/aether.git && cd aether
 conda env create -f environment.yml
 conda activate aether
-pytest                                # 17 tests
+pytest                                # 54 tests
+python -m aether.evaluate --scenarios 5   # find 5 hidden leaks
 ```
 
 ```python
@@ -150,11 +151,11 @@ print(c.shape, f"peak {c.max():.3f}")            # torch.Size([1, 64, 64]) peak 
 
 ## Progress
 
-**Day 2 of 14 · ~8 of 82 hours.** Live state, decisions and the daily log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+**Day 3 of 14.** Live state, decisions and the daily log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 | Build | Scope | Hours | Status |
 |---|---|---:|---|
-| B1 | Simulator, source inference, first service | 12 | **In progress** · solver complete and verified |
+| B1 | Simulator, source inference, first service | 12 | **In progress** · solver and Bayesian source finder built; service next |
 | B2 | Shared encoder | 4 | Planned |
 | B3 | Fusion, hybrid source finder | 6 | Planned |
 | B4 | Field generator: diffusion, flow matching | 6 | Planned |
@@ -216,10 +217,13 @@ Full list: [`docs/PRODUCT.md`](docs/PRODUCT.md#done-means-all-of-these-are-true)
 | Smearing: smooth bump carried 40 cells | Upwind **64%** off → limited **13.5%** | 1D, one profile |
 | Positivity in diagonal wind | Unsplit: min −0.40 · split: **never negative** | One initial shape |
 | Time step at 80% vs 100% of the limit | Same accuracy (0.73% vs 0.72%); 80% kept as margin | 110% diverges |
+| Bayesian source finder, 20 even readings, within 5% of site width | **18 to 22 of 30** (two noise draws); picking the highest reading: 2 of 30 | 30 development scenarios, steady wind, same equations make and solve the data |
+| Readings needed to find 80% of leaks | About **30** on an even grid (24 of 30) | Same as above |
+| Do its 90% intervals hold the truth? | 52 to 54 of 60 with 20 readings, but **42 of 60** with 30: overconfident | Wind error is probably part of the cause |
 
 <p align="center"><img src="docs/journal/figures/31-smearing-fix.svg" alt="Upwind smears a moving bump; the limited correction keeps its shape" width="600"></p>
 
-Earlier feasibility checks, each with its limits: [`docs/PROGRESS.md`](docs/PROGRESS.md#evidence-so-far).
+Notebooks with every plot and mistake: [`notebooks/`](notebooks/README.md). Earlier feasibility checks, each with its limits: [`docs/PROGRESS.md`](docs/PROGRESS.md#evidence-so-far).
 
 <br>
 
@@ -239,6 +243,9 @@ Each concept gets a plain-English page: diagrams, worked numbers, the tests, and
 | 05 | [Solver: mixing](docs/journal/05-diffusion-solver.md) | Flux, borders and edges |
 | 06 | [Solver: wind](docs/journal/06-wind-solver.md) | Upwind, smearing, the limited correction |
 | 07 | [Solver: time stepping](docs/journal/07-time-stepping.md) | Stability and dimensional splitting |
+| 08 | [The leak](docs/journal/08-leak-source.md) | Adding a source, shared between cells |
+| 09 | [Scenarios and sensors](docs/journal/09-scenarios-and-sensors.md) | The pretend world and what a method may see |
+| 10 | [Bayesian leak finder](docs/journal/10-bayesian-leak-finder.md) | Matching readings to 576 imagined leaks |
 
 Fixed vocabulary: [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 
@@ -252,13 +259,20 @@ Fixed vocabulary: [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 aether/
 ├── src/aether/
 │   ├── solver.py        gas solver: mixing, wind, time stepping
+│   ├── scenarios.py     hidden worlds, one per seed
+│   ├── sensors.py       the only way a method sees the world
+│   ├── finder.py        Bayesian source finder
+│   ├── evaluate.py      scoring against the hidden truth
+│   ├── sweep.py         stress test for the finder
 │   └── seed.py          one base seed for everything: 42
+├── notebooks/           one per experiment: question, answer, limits
 ├── tests/               written before the code where the answer is known
 ├── scripts/             figure generation (README banner)
 ├── docs/
 │   ├── PRODUCT.md       definition of done, the demo
 │   ├── PLAN.md          schedule, fixed interfaces, cut order
 │   ├── PROGRESS.md      live state, decisions, evidence, daily log
+│   ├── ARCHITECTURE.md  each piece, its interface, its real-world version
 │   ├── EVALUATION.md    scenario sets, metrics, fairness rules
 │   ├── LLM_LAYER.md     ontology, tools, agent, RAG (draft)
 │   ├── CURRICULUM.md    29 concepts: depth, status, authorship
