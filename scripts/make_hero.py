@@ -1,5 +1,6 @@
-"""Draw the README picture (light and dark): one leak, 20 readings, the finder's answer.
+"""Draw the README picture (light and dark): the real gas, 20 readings, the gas AETHER works out.
 
+All three panels share one colour scale, so the same colour is the same amount of gas.
 Same world and readings as section 1 of notebooks/01-leak-finder.ipynb (seed 43).
 Run: python scripts/make_hero.py
 """
@@ -13,91 +14,113 @@ from aether.evaluate import evenly_spread, score
 from aether.finder import BayesFinder
 from aether.scenarios import make_scenario, simulate
 from aether.sensors import SimSensors
+from aether.style import INK
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "assets"
 SEED = 43
-W, H, SIDE, TOP = 1280, 500, 368, 68
+W, H, SIDE, TOP = 1280, 484, 368, 72
 LEFT = (44, 456, 868)  # left edge of each panel
+TARGET = 0.05 * SIDE  # ring radius: an estimate inside it counts as found
+GAS_TOP = 20  # gas at or above this gets the last colour; only cells beside the leak reach it
+# Background to strongest gas. Brightness only ever goes one way, so it also reads in greyscale
+HEAT = {
+    "dark": ("#0B0D10", "#4A1710", "#B32A17", "#FF6A2B", "#FFC23A"),
+    "light": ("#FAFAF8", "#FFE3B8", "#FFB04A", "#F2682A", "#B3200F"),
+}
 
 
-def dot(x: float, y: float, r: float, fill: str, opacity: float = 1) -> str:
-    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{fill}" fill-opacity="{opacity:.2f}"/>'
+def heat(v: float, name: str) -> str:
+    """Colour for v in 0 to 1 along the theme's gas scale. Dots and cells both use it as is."""
+    v = 0.2 + 0.8 * v if v > 0.06 else 0  # start above the background, so weak gas still shows
+    stops = [[int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in HEAT[name]]
+    t = min(max(v, 0), 1) * (len(stops) - 1)
+    k = min(int(t), len(stops) - 2)
+    a, b = stops[k], stops[k + 1]
+    return "#" + "".join(f"{round(p + (q - p) * (t - k)):02X}" for p, q in zip(a, b, strict=True))
 
 
-def text(
-    x: float, y: float, s: str, fill: str, size: int = 14, font: str = SANS, extra: str = ""
-) -> str:
-    return f'<text x="{x:.1f}" y="{y:.1f}" font-family="{font}" font-size="{size}" fill="{fill}" {extra}>{s}</text>'
+def level(gas: float) -> float:
+    """Gas amount to 0..1. The power lifts weak gas, which would otherwise vanish."""
+    return min(max(gas, 0) / GAS_TOP, 1) ** 0.45
 
 
-def cross(x: float, y: float, r: float, colour: str, width: float) -> str:
-    return f'<path d="M{x - r:.1f} {y:.1f}H{x + r:.1f}M{x:.1f} {y - r:.1f}V{y + r:.1f}" stroke="{colour}" stroke-width="{width}"/>'
+def dot(x: float, y: float, r: float, fill: str) -> str:
+    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{fill}"/>'
 
 
-def ring(x: float, y: float, colour: str) -> str:
+def text(x: float, y: float, s: str, fill: str, size: int = 18, extra: str = "") -> str:
+    return f'<text x="{x:.1f}" y="{y:.1f}" font-family="{SANS}" font-size="{size}" fill="{fill}" {extra}>{s}</text>'
+
+
+def ring(x: float, y: float, colour: str, r: float) -> str:
+    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="none" stroke="{colour}" stroke-width="2.5"/>'
+
+
+def callout(x: float, y: float, dy: float, s: str, colour: str, gap: float) -> str:
+    """A name beside a marker, joined by a thin line."""
+    x0, x1 = x + gap, x + 62
     return (
-        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="none" stroke="{colour}" stroke-width="2"/>'
+        f'<path d="M{x0:.1f} {y:.1f}L{x1 - 14:.1f} {y + dy:.1f}H{x1:.1f}" fill="none" stroke="{colour}"/>'
+        + text(x1 + 8, y + dy + 6, s, colour)
     )
 
 
-def svg(th: dict, world, truth, readings, finder, answer, error: float) -> str:
-    ink, muted, accent = th["ink"], th["muted"], th["accent"]
+def frame(x: float, y: float, w: float, h: float, colour: str) -> str:
+    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="none" stroke="{colour}"/>'
+
+
+def gas_panel(gas: torch.Tensor, left: float, name: str) -> list[str]:
+    n = gas.shape[-1]
+    step = SIDE / n
     out = []
+    for j in range(n):
+        for i in range(n):
+            v = level(gas[j, i].item())
+            if v > 0.06:
+                x, y = left + (i + 0.5) * step, TOP + (j + 0.5) * step
+                out.append(dot(x, y, 0.9 + 1.9 * v, heat(v, name)))
+    return out
+
+
+def svg(name: str, world, truth, readings, rebuilt, answer) -> str:
+    th = THEMES[name]
+    ink = th["ink"]
 
     def at(panel: int, x: float, y: float) -> tuple[float, float]:
         return LEFT[panel] + x * SIDE, TOP + y * SIDE
 
-    titles = ("Ground truth", "Sensor readings", "Source estimate")
+    out = []
+    titles = ("The real leak, hidden from AETHER", "What the sensor reads", "What AETHER works out")
     for x, title in zip(LEFT, titles, strict=True):
-        out.append(text(x, 46, title, ink, 18, extra='font-weight="500"'))
+        out.append(text(x, 46, title, ink, 20, 'font-weight="500"'))
 
-    n = truth.shape[-1]
-    shade = (truth / truth.max()).clamp(min=0) ** 0.45
-    for j in range(n):
-        for i in range(n):
-            v = shade[j, i].item()
-            if v > 0.04:
-                out.append(
-                    dot(*at(0, (i + 0.5) / n, (j + 0.5) / n), 0.5 + 1.9 * v, ink, 0.2 + 0.8 * v)
-                )
-    out.append(ring(*at(0, world.leak_x, world.leak_y), accent))
+    out += gas_panel(truth, LEFT[0], name)
+    out += gas_panel(rebuilt, LEFT[2], name)
 
-    top = max(r for *_, r in readings if r is not None)
     cw, ch = SIDE / 5, SIDE / 4  # each reading fills its share of the site
     for x, y, r in readings:
         px, py = at(1, x, y)
-        # below 1, so weak readings still show; noise can go under zero, drawn as zero
-        v = 0 if r is None else 0.92 * (max(r, 0) / top) ** 0.7
+        v = 0 if r is None else level(r)
         out.append(
             f'<rect x="{px - cw / 2:.1f}" y="{py - ch / 2:.1f}" width="{cw:.1f}" height="{ch:.1f}" '
-            f'fill="{ink}" fill-opacity="{v:.2f}" stroke="{th["rule"]}"/>'
+            f'fill="{heat(v, name)}" stroke="{th["rule"]}"/>'
         )
-        label = "No data" if r is None else f"{round(r, 1) + 0:.1f}"
-        colour = muted if r is None else th["bg"] if v > 0.5 else ink
-        size = 12 if r is None else 14
-        out.append(text(px, py + 5, label, colour, size, extra='text-anchor="middle"'))
+        label = "failed" if r is None else f"{round(r, 1) + 0:.1f}".replace("-", "−")
+        colour = th["muted"] if r is None else INK if v > 0.6 else ink  # dark on bright
+        out.append(text(px, py + 6, label, colour, 16, 'text-anchor="middle"'))
 
-    trust = torch.softmax(finder.log_trust.flatten(), 0).reshape(finder.log_trust.shape).sum(1)
-    for x, y, v in zip(finder.xs, finder.ys, (trust / trust.max()) ** 0.45, strict=True):
-        px, py = at(2, x.item(), y.item())
-        out.append(dot(px, py, 0.8 + 3.4 * v.item(), ink, 0.18 + 0.6 * v.item()))
-    out.append(cross(*at(2, answer.x, answer.y), 15, ink, 1.4))
-    out.append(ring(*at(2, world.leak_x, world.leak_y), accent))
+    leak, found = at(0, world.leak_x, world.leak_y), at(2, answer.x, answer.y)
+    out += [ring(*leak, ink, TARGET), callout(*leak, 0, "Real leak", ink, TARGET)]
+    leak3 = at(2, world.leak_x, world.leak_y)
+    out += [ring(*leak3, ink, TARGET), callout(*leak3, 34, "Real leak", ink, TARGET)]
+    out += [dot(*found, 7.5, th["bg"]), dot(*found, 5, ink)]  # dark halo lifts it off the gas
+    out.append(callout(*found, -34, "AETHER's estimate", ink, 8))
+    out += [frame(x, TOP, SIDE, SIDE, th["rule"]) for x in LEFT]
 
-    for x in LEFT:
-        out.append(
-            f'<rect x="{x}" y="{TOP}" width="{SIDE}" height="{SIDE}" fill="none" stroke="{th["rule"]}"/>'
-        )
-
-    y = TOP + SIDE + 34
-    failed = sum(r is None for *_, r in readings)
-    out += [ring(54, y - 5, accent), text(74, y, "True source, withheld from the estimator", muted)]
-    out.append(text(LEFT[1], y, f"{len(readings)} point measurements, {failed} failed", muted))
-    out.append(cross(LEFT[2] + 9, y - 5, 9, ink, 1.4))
-    out.append(
-        text(LEFT[2] + 28, y, f"Estimated source, {error:.1%} of site width from true", muted)
+    label = (
+        "Three views of one simulated site: the real gas and leak, 20 sensor readings, "
+        "and the gas and leak AETHER works out from those readings."
     )
-    label = "Three views of one simulated site: the hidden gas map, 20 sensor readings, and the finder's belief about the leak."
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">
 <rect width="{W}" height="{H}" fill="{th["bg"]}"/>
 {"".join(out)}
@@ -105,17 +128,30 @@ def svg(th: dict, world, truth, readings, finder, answer, error: float) -> str:
 '''
 
 
-if __name__ == "__main__":
+def investigate():
+    """The seed-43 investigation: world, readings and the finder after all 20."""
     world = make_scenario(SEED)
     sensors = SimSensors(world)
     finder = BayesFinder(sensors.mast_wind())
     readings = [(x, y, sensors.gas(x, y)) for x, y in evenly_spread()]
     for reading in readings:
         finder.update(*reading)
+    return world, readings, finder
+
+
+def rebuilt_gas(finder: BayesFinder) -> torch.Tensor:
+    """The finder's gas map: every guess's map, averaged by how much it is trusted. (64, 64)"""
+    trust = torch.softmax(finder.log_trust.flatten(), 0).reshape(finder.log_trust.shape)
+    return torch.einsum("s,shw->hw", trust @ finder.strengths, finder._unit_maps)
+
+
+if __name__ == "__main__":
+    world, readings, finder = investigate()
     answer = finder.estimate()
-    error = score(world, answer).error
-    print(f"seed {SEED}: error {error:.3f}, {sum(r is None for *_, r in readings)} failed readings")
-    for name, th in THEMES.items():
+    failed = sum(r is None for *_, r in readings)
+    print(f"seed {SEED}: error {score(world, answer).error:.3f}, {failed} failed readings")
+    truth, rebuilt = simulate(world), rebuilt_gas(finder)
+    for name in THEMES:
         path = OUT / f"finder-{name}.svg"
-        path.write_text(svg(th, world, simulate(world).squeeze(), readings, finder, answer, error))
+        path.write_text(svg(name, world, truth, readings, rebuilt, answer))
         print("wrote", path)

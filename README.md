@@ -7,68 +7,23 @@
   <img alt="AETHER" src="docs/assets/banner-light.svg" width="100%">
 </picture>
 
-<p align="center">
-  <img alt="Status" src="https://img.shields.io/badge/status-in%20development-111316?style=flat-square">
-  <img alt="Python" src="https://img.shields.io/badge/python-3.12-111316?style=flat-square&logo=python&logoColor=white">
-  <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.x-111316?style=flat-square&logo=pytorch&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-54%20passing-111316?style=flat-square">
-  <img alt="Ruff" src="https://img.shields.io/badge/code%20style-ruff-111316?style=flat-square">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-111316?style=flat-square"></a>
-  <!-- CI BADGE PLACEHOLDER: add once a GitHub Actions workflow exists -->
-</p>
+A gas leak is hard to find: the gas is invisible, the wind carries it away, and you can only measure a few spots. **AETHER works backwards from a few noisy readings to where the leak is, says how sure it is, and will choose where to measure next.** It is built to be the decision-making brain for a drone or robot.
 
-<p align="center">
-  <a href="#how-it-works">System</a> ·
-  <a href="#quickstart">Quickstart</a> ·
-  <a href="#progress">Progress</a> ·
-  <a href="#results-so-far">Results</a> ·
-  <a href="docs/journal/README.md">Learning journal</a> ·
-  <a href="docs/PRODUCT.md">Product</a> ·
-  <a href="docs/PLAN.md">Plan</a>
-</p>
-
-
-> [!NOTE]
-> **Research prototype, simulation only.** A two-week build (21 Dec 2026 to 3 Jan 2027). It does not find real gas leaks and is not drone-ready. Every number below comes from a test or a recorded result, stated with its limits.
-
-<br>
+It is a research prototype and runs in simulation only. It does not find real gas leaks and is not drone-ready.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/finder-dark.svg">
-  <img alt="Three views of one simulated site: the hidden gas map, 20 sensor readings, and the finder's belief about where the leak is" src="docs/assets/finder-light.svg" width="100%">
+  <img alt="Three views of one simulated site: the real gas and leak, 20 sensor readings, and the gas and leak AETHER works out from those readings" src="docs/assets/finder-light.svg" width="100%">
 </picture>
 
-<sub>One simulated site where the estimate succeeds. Across 30 sites with 20 readings each, 18 to 22 sources were located within 5% of the site width.</sub>
+<sub>One simulated site where the estimate succeeds. The same colour means the same amount of gas in all three views. The circle is 5% of the site width around the real leak: an estimate inside it counts as found. This one is 3.3% of the width off. Across 30 sites with 20 readings each, 18 to 22 leaks were found.</sub>
 
-<br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/product-dark.svg">
+  <img alt="What AETHER does. Built: it knows how gas moves, given a leak and the wind. First version built: it works backwards to the leak by testing 576 spots against the readings, and shows how sure it is. Planned: it will choose where to look next, the reading that teaches it most for the least travel." src="docs/assets/product-light.svg" width="100%">
+</picture>
 
-<table>
-<tr>
-<td width="33%" valign="top">
-
-<sub>SIMULATE · BUILT</sub><br>
-**Gas transport solver**<br>
-Batched PyTorch solver for wind and mixing on a 64 × 64 site. Within 1% of an exact solution.
-
-</td>
-<td width="33%" valign="top">
-
-<sub>INFER · BASELINE BUILT</sub><br>
-**Source estimate**<br>
-A probability map of the source location from a few noisy, sometimes missing readings.
-
-</td>
-<td width="33%" valign="top">
-
-<sub>DECIDE · PLANNED</sub><br>
-**Measurement planning**<br>
-Where to measure next, accounting for travel distance and when to stop.
-
-</td>
-</tr>
-</table>
-
-An LLM operator layer turns plain-English requests into typed tool calls and explains results with sources. It never solves the physics, invents uncertainty or picks measurements, and the system runs identically with it switched off.
+**Ask in plain English (planned).** A language model will turn your request into commands and explain the results with sources. It never does the physics, makes up numbers or picks measurements, and AETHER works the same with it switched off.
 
 **Headline question.** When the wind keeps changing and is measured at only one point, can a learned model find the source in fewer readings than the classical method? The answer is open; a clear negative, with reasons, counts as a result.
 
@@ -154,7 +109,7 @@ print(c.shape, f"peak {c.max():.3f}")            # torch.Size([1, 64, 64]) peak 
 
 ## Progress
 
-**Day 3 of 14.** Live state, decisions and the daily log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+**Day 3 of 14** (21 December 2026 to 3 January 2027). Live state, decisions and the daily log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 | Build | Scope | Hours | Status |
 |---|---|---:|---|
