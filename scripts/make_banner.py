@@ -10,14 +10,18 @@ from pathlib import Path
 import torch
 
 from aether.solver import safe_dt, step
+from aether.style import INK, MUTED, PAPER, RULE, SIGNAL
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "assets"
 W, H = 1280, 400
 THEMES = {
-    "dark": {"bg": "#0B0D10", "ink": "#E8EAED", "muted": "#7D838C", "rule": "#262A30", "accent": "#FF6A2B"},
-    "light": {"bg": "#FAFAF8", "ink": "#111316", "muted": "#6B7078", "rule": "#E1E3E6", "accent": "#E4501A"},
+    "dark": {"bg": "#0B0D10", "ink": "#E8EAED", "muted": "#7D838C", "rule": "#262A30", "accent": "#FF6A2B", "bar_end": "#FFC23A"},
+    "light": {"bg": PAPER, "ink": INK, "muted": MUTED, "rule": RULE, "accent": SIGNAL, "bar_end": "#FFA01F"},
 }
 SANS = "'Inter','Helvetica Neue',Helvetica,Arial,sans-serif"
+# The lambda is a shape, not text, so its width never depends on the reader's fonts
+L0, L1 = 63.6, 101.8  # left and right foot; the bar below uses the same two numbers
+LAMBDA = f"M{L0} 176L78.95 136H86.4L{L1} 176H94.3L82.7 142.9L70.85 176Z"
 MONO = "'SF Mono','JetBrains Mono',Menlo,Consolas,monospace"
 
 
@@ -62,10 +66,11 @@ def svg(field: torch.Tensor, th: dict) -> str:
 <line x1="{sx:.1f}" y1="{sy + 9:.1f}" x2="{sx:.1f}" y2="{sy + 13:.1f}" stroke="{th["accent"]}" stroke-width="1.2"/>
 <text x="{sx - 4:.1f}" y="{sy - 22:.1f}" font-family="{MONO}" font-size="10" letter-spacing="1.5" fill="{th["accent"]}">SOURCE</text>
 <defs><linearGradient id="heat" x1="0" x2="1" y1="0" y2="0">
-<stop offset="0" stop-color="#E0301E"/><stop offset="0.5" stop-color="#FF6A2B"/><stop offset="1" stop-color="#FFC23A"/>
+<stop offset="0" stop-color="#E0301E"/><stop offset="0.5" stop-color="#FF6A2B"/><stop offset="1" stop-color="{th["bar_end"]}"/>
 </linearGradient></defs>
-<text x="64" y="176" font-family="{SANS}" font-size="56" font-weight="500" letter-spacing="18" fill="{th["ink"]}">ΛETHER</text>
-<rect x="63.5" y="198" width="38.5" height="2" fill="url(#heat)"/>
+<path d="{LAMBDA}" fill="{th["ink"]}"/>
+<text x="119.35" y="176" font-family="{SANS}" font-size="56" font-weight="500" letter-spacing="18" fill="{th["ink"]}">ETHER</text>
+<rect x="{L0}" y="198" width="{L1 - L0:.1f}" height="2" fill="url(#heat)"/>
 <text x="62.25" y="234" font-family="{SANS}" font-size="17" fill="{th["muted"]}">Leak source localisation under uncertainty.</text>
 <text x="64" y="{H - 30}" font-family="{MONO}" font-size="11" letter-spacing="2" fill="{th["muted"]}">RESEARCH PROTOTYPE  ·  SIMULATION ONLY</text>
 <text x="{x0}" y="{H - 30}" font-family="{MONO}" font-size="10" letter-spacing="1.5" fill="{th["muted"]}">SOLVER OUTPUT · 64 × 64 · t = 2.0</text>
