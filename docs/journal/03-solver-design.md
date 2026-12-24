@@ -1,6 +1,6 @@
 # 03 · Solver design
 
-Agreed Monday 21 December 2026; decisions also in `docs/PROGRESS.md`. Code comes on day 2. Drafted by Claude from our chat; rewrite in your own words.
+Agreed Monday 21 December 2026; decisions also in `docs/PROGRESS.md`. Code comes on day 2.
 
 ![Solver loop](figures/14-solver-loop.svg)
 
@@ -29,7 +29,7 @@ We only store each cell's average, so the border level is a guess:
 
 Limited (van Leer): `border = up + ab ÷ (a + b)`, with `a = 10 − 12`, `b = 4 − 10`. Zero correction if `a` and `b` have opposite signs.
 
-Throwaway test, reading about 0.4 downwind vs the exact answer (Claude, not in the repo):
+Throwaway test, reading about 0.4 downwind vs the exact answer (not in the repo):
 
 | Method | Wind along grid | Wind diagonal |
 |---|---|---|
@@ -73,5 +73,4 @@ All-in-one-cell gives flat steps: no hint which way to move a guess. Sharing giv
 
 ---
 
-- **Who writes what (planned):** Claude: setup, saving, plots. Together: wind flow, mixing flow, update line, with Ayush on the key lines.
 - **Interview line (draft):** "A finite-volume solver with a van Leer limiter: it conserves gas exactly and avoids the fake spreading that plain upwind adds when wind is diagonal."

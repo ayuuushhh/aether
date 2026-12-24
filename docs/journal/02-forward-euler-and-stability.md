@@ -1,6 +1,6 @@
 # 02 · Forward Euler and blow-up
 
-Lesson 1, Monday 21 December 2026. B1 groundwork. Drafted by Claude from our chat; rewrite in your own words.
+Lesson 1, Monday 21 December 2026. B1 groundwork.
 
 **One line:** cut space into cells, then step every cell forward in time with "new = old + Δt × rate now". Too big a step and it blows up.
 
@@ -56,7 +56,7 @@ Each step multiplies the distance from the right answer by `1 − 0.5 Δt`. It m
 
 $$\Delta t \le \frac{1}{\dfrac{u}{\Delta x} + \dfrac{4D}{\Delta x^2}} = \frac{1}{32 + 65.5} \approx 0.0103$$
 
-Throwaway test, 64 × 64, leak strength 1, plain upwind (Claude, not in the repo):
+Throwaway test, 64 × 64, leak strength 1, plain upwind (not in the repo):
 
 | `Δt` | Result |
 |---|---|

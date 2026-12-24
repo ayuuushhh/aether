@@ -13,6 +13,5 @@ Copy to `docs/journal/<number>-<concept>.md`. Keep it to about a page, in Ayush'
 - **What I learned:**
 - **Limits:** when it fails, what we did not test
 - **Alternatives, and why not:**
-- **Who wrote what:**
 - **Interview line:** how I would explain this in 30 seconds
 - **Status (0–4):**

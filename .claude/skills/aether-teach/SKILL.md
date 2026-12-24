@@ -69,7 +69,7 @@ Ayush wants to get good at directing Claude Code. Teach one feature when the wor
   ```
 
 - **Curriculum status** (`docs/CURRICULUM.md`) rises only with evidence: `1` after phases 1 to 5, `2` when code exists and tests pass, `3` after the baseline comparison is recorded, `4` only after Ayush explains it, finds it in the code and names its limits.
-- **End of concept** (after phase 9): write or finish the concept's journal page. Redraw the chat diagrams as SVGs in `docs/journal/figures/` (copy the style from an existing figure, check with `xmllint --noout`). Add the ropes line. Mark text "Drafted by Claude from our chat; rewrite in your own words." Never touch "Ayush's notes".
+- **End of concept** (after phase 9): write or finish the concept's journal page. Redraw the chat diagrams as SVGs in `docs/journal/figures/` (copy the style from an existing figure, check with `xmllint --noout`). Add the ropes line. No authorship credits on the page; the README covers that. Never touch "Ayush's notes".
 
 ## Hard rules from the project
 

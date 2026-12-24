@@ -1,7 +1,6 @@
 # The ropes
 
 How real companies build the system around code like ours: platform, services, data, infra and AI engineering. One line each, newest last.
-Drafted by Claude from our chat; rewrite in your own words.
 
 | Day | Rope | The idea | Where it shows up in AETHER |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # 11 · The service and its linked records
 
-Built Wednesday 23 December 2026, finished just after midnight. Drafted by Claude from our chat; rewrite in your own words.
+Built Wednesday 23 December 2026, finished just after midnight.
 
 **One line:** the leak finder now runs as a small service, and every answer it saves points to the readings it used.
 
@@ -62,10 +62,6 @@ db.execute("INSERT INTO links VALUES (?, ?, ?)", (from_id, link, to_id))
 
 - "Every answer carries its provenance: which readings and which model produced it, recorded as it happens rather than reconstructed later."
 - "I used a links table in SQLite, not a graph database, because our questions follow one or two links, not long chains."
-
-## Who did what
-
-Ayush chose the simplest service, asked what each part was for, and agreed the links table. Claude proposed the design, wrote the code and ran the tests.
 
 ## Predictions
 

@@ -1,6 +1,6 @@
 # 10 · The Bayesian leak finder
 
-Built Tuesday 22 December 2026, understood and reviewed Wednesday 23 December. Drafted by Claude from our chat; rewrite in your own words.
+Built Tuesday 22 December 2026, understood and reviewed Wednesday 23 December.
 
 **One line:** imagine a leak in every possible place, work out the gas each would give, and keep the places that agree with the real readings.
 
@@ -120,10 +120,6 @@ Compare and trust stay the same. The number to beat is **about 36 to 42 even rea
 - "It's grid-based Bayesian source inversion: precompute the forward model for every candidate, then each measurement is a cheap likelihood update."
 - "Strength enters linearly, so I marginalise over it for free instead of solving again."
 - "Coverage dropped to 70% as I added data. The model error I was ignoring starts to dominate once the noise averages out; wind explained part of it."
-
-## Who did what
-
-Ayush chose the design (grid, strengths, noise belief, even readings first) and asked for the highest-reading comparison. Claude wrote the code and ran the tests.
 
 ## Predictions
 

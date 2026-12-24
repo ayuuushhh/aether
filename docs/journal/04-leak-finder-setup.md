@@ -1,6 +1,6 @@
 # 04 · The test setup and the leak finder (idea only)
 
-Talked through Monday 21 December 2026. Concept 16 (inverse problems) is still status 0: the Bayesian maths comes on day 2. Drafted by Claude from our chat; rewrite in your own words.
+Talked through Monday 21 December 2026. Concept 16 (inverse problems) is still status 0: the Bayesian maths comes on day 2.
 
 **One line:** we have no real data, so we make a pretend site; the leak finder only gets sensor readings and finds the leak by checking many guesses with the same solver.
 

@@ -1,6 +1,6 @@
 # 08 · Solver part 4: the leak
 
-Day 2, Tuesday 22 December 2026. Drafted by Claude from our chat; rewrite in your own words.
+Day 2, Tuesday 22 December 2026.
 
 ## The problem
 
@@ -24,7 +24,7 @@ Divide by `Δx²` because `c` is gas per area: the total is `c.sum() * dx²`. Th
 | `S = q × share / Δx²` | `S.index_put((b, j0+dj, i0+di), q*w, accumulate=True)` | `(B, H, W)` |
 | `∂c/∂t` gains `+ S` | `rate = diffusion_rate(...) + source` | `(B, H, W)` |
 
-## Design calls (Claude's defaults, open to change)
+## Design calls (defaults, open to change)
 
 - **The solver never sees leak positions.** `leak_source(x, y, strength, shape, dx)` builds `S` once; `step` and `run` take `source=None`. Two leaks are two fields added; the leak finder builds many guesses without touching the solver.
 - **A leak within half a cell of an edge is clamped** to the outer centres, so no gas lands off the grid. The slope is zero there; scenarios keep leaks inside anyway.

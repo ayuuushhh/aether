@@ -1,6 +1,6 @@
 # 01 · Advection–diffusion: how gas moves
 
-Lesson 1, Monday 21 December 2026. B1 groundwork, not a numbered curriculum concept. Drafted by Claude from our chat; rewrite in your own words.
+Lesson 1, Monday 21 December 2026. B1 groundwork, not a numbered curriculum concept.
 
 **One line:** the leak adds gas, the wind carries it, mixing spreads it out.
 

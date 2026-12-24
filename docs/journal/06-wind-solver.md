@@ -1,6 +1,6 @@
 # 06 · Solver part 2: wind (advection)
 
-Day 2, Tuesday 22 December 2026. Code: `src/aether/solver.py` (`wind_rate`), tests: `tests/test_solver.py`. Drafted by Claude from our chat; rewrite in your own words. Updated as we go.
+Day 2, Tuesday 22 December 2026. Code: `src/aether/solver.py` (`wind_rate`), tests: `tests/test_solver.py`. Updated as we go.
 
 ## The rule
 
@@ -27,8 +27,6 @@ Chosen by Ayush. `ux` has shape `(B, H, W+1)`, one value per left–right border
 - Wind measured at points or cell centres is averaged onto borders once, outside the solver.
 
 ## The code
-
-Written by Claude (Ayush asked for it), reviewed together. The interview rep was dropped on 22 December.
 
 ```python
 ux = torch.as_tensor(ux, dtype=c.dtype, device=c.device)  # a plain number becomes a tensor
@@ -75,7 +73,7 @@ C = wind × Δt / Δx, the share of a cell the wind crosses in one step. No meth
 
 ## The limited correction in code
 
-Written by Claude, 22 December. The cell stores one number; the guess of how gas is spread inside it (the **reconstruction**) lives only long enough to pick the border value.
+The cell stores one number; the guess of how gas is spread inside it (the **reconstruction**) lives only long enough to pick the border value.
 
 ```python
 a, b = up - upup, down - up                                   # step into and out of the upwind cell
@@ -111,7 +109,7 @@ gas:                    10                9.1         8.5
 
 Where Claude's explanation got in the way: about 15 replies, each adding a new angle or number (blends, weights, a, b, u) instead of rebuilding one example; reading the slice right to left. Ayush: about 60% clear at the end of day 2.
 
-## Code review (done together)
+## Code review
 
 Most important first: (1) the padding and in − out lines were copied from mixing, so in − out moved into a shared `_net_inflow(flux_x, flux_y, dx)`; each term now only computes its fluxes. (2) Upwind smears gas (the 23.5% diagonal shortfall); the limited correction is next. (3) The safe time step `Δt ≤ Δx/|u|` is enforced by the time-step function, not here. (4) The Mac GPU has no float64: exact checks on the CPU, fast runs in float32. (5) Inflow edges bring clean air: fine for one leak on open ground. (6) Editor formatter wraps at 88, `pyproject.toml` says 100.
 

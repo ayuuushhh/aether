@@ -1,6 +1,6 @@
 # 07 · Solver part 3: time stepping
 
-Day 2, Tuesday 22 December 2026. Drafted by Claude from our chat; rewrite in your own words. Updated as we go.
+Day 2, Tuesday 22 December 2026. Updated as we go.
 
 ## The rule from lesson 1
 
@@ -41,7 +41,7 @@ With `u = 0.5` right, `D = 0.004`, `Δx = 1/64`: wind `0.0313`, mixing `0.0153`,
 
 ## The code
 
-Written by Claude, 22 December. Three functions in `src/aether/solver.py`:
+Three functions in `src/aether/solver.py`:
 
 ```python
 dt = 0.8 * min(dx / speed_x, dx / speed_y, dx**2 / (4 * D))   # safe_dt; a missing wind or D sets no limit

@@ -1,6 +1,6 @@
 # 05 · Solver part 1: mixing (diffusion)
 
-Day 2, Tuesday 22 December 2026. Code: `src/aether/solver.py` (`diffusion_rate`), tests: `tests/test_solver.py`. Written by Claude, checked together. Drafted by Claude from our chat; rewrite in your own words.
+Day 2, Tuesday 22 December 2026. Code: `src/aether/solver.py` (`diffusion_rate`), tests: `tests/test_solver.py`.
 
 ## What we are doing
 

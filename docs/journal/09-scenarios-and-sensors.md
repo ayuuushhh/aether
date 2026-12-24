@@ -1,6 +1,6 @@
 # 09 · The pretend world: scenarios and sensors
 
-Day 2, Tuesday 22 December 2026. Drafted by Claude from our chat; rewrite in your own words.
+Day 2, Tuesday 22 December 2026.
 
 ## What we are doing
 
