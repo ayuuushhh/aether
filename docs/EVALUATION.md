@@ -13,7 +13,8 @@ Every method must be treated fairly:
 - Write down our prediction before running the comparison.
 - Choose the reading spots the same way for all of them first, so we compare the estimates and not the routes.
 
-**Headline number:** the readings needed for 80% of held-out scenarios to be within 5%.
+**Headline number, sample efficiency:** the readings needed for 80% of held-out scenarios to be within 5%. Fewer is better. Agreed 24 December 2026.
+Show beside it: the share found with the same 20 readings, and the distance flown (from day 10).
 Also plot the share of scenarios within 5% after each reading. If a strategy never reaches 80% inside the budget, report that; do not drop the failed runs.
 
 ## Scenario sets

@@ -87,6 +87,7 @@
 | 2026-12-24 | The README is a product landing page, written as someone presenting AETHER to a customer: benefit, proof, then the limit once. Planned parts keep the word "planned". Outsiders see "the Aether agent", not "LLM layer". Equations sit on their own line. Progress tables stay in `PLAN.md` and this file. Asked for by Ayush. Evidence: none, a choice about wording |
 | 2026-12-24 | The brand lives in the repo: rules in `docs/BRAND.md`, drawing kit in `scripts/brand.py`, `scripts/make_all.py` redraws every picture, `tests/test_brand.py` fails if a picture drifts or goes out of date, and the `aether-brand` skill makes Claude follow it. Asked for by Ayush. Evidence: none, a choice about how to work |
 | 2026-12-24 | Public results use 300 sites in five independent runs of 60 (seeds 72 to 371) on square grids, with each run shown. Seeds 42 to 371 are now development sites, so the sets made on day 4 must not use them. Asked for by Ayush; the design is Claude's. Evidence: [notebook 02, section 8](../notebooks/02-finder-stress-test.ipynb) |
+| 2026-12-24 | Success is measured by **sample efficiency**: the readings needed to find 80% of held-out leaks within 5% of the site width; fewer is better. Shown beside it: leaks found with the same 20 readings, and distance flown (from day 10). Why: accuracy comes first, failed runs still count, and it is a known machine learning term, so people relate to it. The even grid's number to beat is about 36 to 42. Agreed by Ayush. Evidence: [notebook 02, section 8](../notebooks/02-finder-stress-test.ipynb) |
 
 **Proposed by Claude, not agreed**
 
@@ -95,7 +96,6 @@
 | Final product | `docs/PRODUCT.md`: the 8-step demo, what is in the app, and the "done" checklist | Tells us what we are building towards |
 | Web page | Not scheduled yet. First simple page on day 3, chat box on day 8, tidy up on day 13; Claude writes it | The plan lists a dashboard but gives it no slot |
 | LLM layer design | `docs/LLM_LAYER.md`, first draft, including a versioned ontology that grows as we build | Settled piece by piece on days 3, 8, 11 and 12 |
-| Headline number | Readings needed for 80% of held-out scenarios to be within 5% | One clear number that still counts failed runs |
 | Test data | Made on a finer grid or with slightly different physics | Avoids results that look too good |
 | Finder too sure of itself (look at on day 7) | Guess the wind too: try several winds around the mast reading, 576 maps for each, and let trust choose leak and wind together. Then rerun the range check in [notebook 02](../notebooks/02-finder-stress-test.ipynb) | Wind error is probably part of the cause. Saved as an idea, 23 Dec; Ayush decides on the day |
 
