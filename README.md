@@ -3,9 +3,9 @@
   <img alt="AETHER: leak source localisation under uncertainty" src="docs/assets/banner-light.svg" width="100%">
 </picture>
 
-## Find the source. Know how sure you are.
+## Gas leak localisation from sparse sensor readings
 
-AETHER takes a handful of noisy gas readings and returns the location of the leak, with a measure of confidence in the answer. It is being built as the decision layer for drones and mobile sensors: read the evidence, locate the source, choose where to measure next.
+AETHER estimates the location of a gas leak from a small number of noisy readings and reports the uncertainty in that estimate. It is being developed as the decision layer for drones and mobile sensors, including the choice of where to measure next.
 
 AETHER is a research prototype. Every result here comes from simulation; it has not been tested on real gas or flown on a drone.
 
@@ -14,7 +14,7 @@ AETHER is a research prototype. Every result here comes from simulation; it has 
   <img alt="One simulated site: the true gas field and source, 25 sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation-light.svg" width="100%">
 </picture>
 
-**From 25 readings to a source.** AETHER sees only the readings in the middle panel and one wind measurement. From those it rebuilds the gas field and places the source 2.9% of the site width from the truth, inside the 5% target. This site was chosen as the middle result of the first 30 tested, not the best one. Across 300 sites, the median error from 25 readings is 3.7%.
+**Example: 25 readings.** AETHER sees only the readings in the middle panel and one wind measurement. From those it rebuilds the gas field and places the source 2.9% of the site width from the truth, inside the 5% target. This site was chosen as the middle result of the first 30 tested, not the best one. Across 300 sites, the median error from 25 readings is 3.7%.
 
 <br>
 
@@ -119,11 +119,11 @@ Code: [`solver.py`](src/aether/solver.py) and [`finder.py`](src/aether/finder.py
 
 **Tested on 300 simulated sites.** The line shows all 300; the faint dots are five independent runs of 60 sites, each with its own sources, wind and sensor noise. A reading is one gas measurement at one spot; 25 readings means 25 spots on an even 5 × 5 grid across the site.
 
-- **More evidence, better answers.** AETHER locates 67% of sources from 25 readings and 87% from 49. Located means within 5% of the site width.
-- **Built for imperfect sensors.** One reading in ten fails, and the wind measurement is about 5% and 5° off.
-- **Where we are improving.** The 90% ranges should contain the source 90% of the time. They do so 83% of the time at 9 readings and 63% at 49, because the ranges narrow faster than the estimate improves. AETHER is currently more confident than it should be.
+- **Accuracy.** AETHER locates 67% of sources from 25 readings and 87% from 49. Located means within 5% of the site width.
+- **Sensor conditions.** One reading in ten fails, and the wind measurement is about 5% and 5° off.
+- **Uncertainty.** The 90% ranges should contain the source 90% of the time. They do so 83% of the time at 9 readings and 63% at 49, because the ranges narrow faster than the estimate improves. AETHER is currently more confident than it should be.
 
-**This is the baseline to beat.** Here the sensor follows a fixed, even grid, and reaching 80% takes about 36 to 42 readings. Measurement planning (planned) will choose each next spot from what the readings so far have shown, aiming for the same accuracy with fewer.
+**Baseline.** In these tests the sensor follows a fixed, even grid, and reaching 80% takes about 36 to 42 readings. Measurement planning (planned) will choose each next spot from what the readings so far have shown, aiming for the same accuracy with fewer.
 
 | Transport model check | Result |
 |---|---|

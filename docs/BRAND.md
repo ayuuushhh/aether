@@ -38,15 +38,18 @@ How AETHER looks and sounds, written so the next picture or page matches the las
 
 ## Voice
 
-Write as someone presenting AETHER to a customer: what it does for them, then the proof.
+Write as an engineer briefing a customer: what it does, then the evidence. Professional, never like an advert.
 
 | Instead of | Write |
 |---|---|
 | A language model will translate requests into typed tool calls | Ask in plain English. The Aether agent runs the investigation and shows its evidence |
+| Find the source. Know how sure you are. | Gas leak localisation from sparse sensor readings |
+| **More evidence, better answers.** | **Accuracy.** |
 | It is solved as bookkeeping on cell borders | Gas is conserved exactly: what leaves one cell enters the next |
 | This is unresolved. A negative result is a valid outcome | The question we are testing next |
 
-- **Lead with the benefit,** in the present tense, with short sentences and active verbs.
+- **No slogans.** Headings and bold labels name the subject. No paired punchy sentences, no commands to the reader.
+- **Lead with what it does,** in the present tense, with short sentences and active verbs.
 - **Mark what isn't built.** Present tense is fine for a planned feature only when "planned" or "in development" sits beside it.
 - **Every claim has a number, and every number has a source** in a notebook or a test.
 - **Say the limits once, plainly.** Simulation only, not tested on real gas. No apology, no burying.
