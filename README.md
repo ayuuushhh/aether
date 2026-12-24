@@ -117,13 +117,13 @@ Code: [`solver.py`](src/aether/solver.py) and [`finder.py`](src/aether/finder.py
   <img alt="9 readings: 21% of sources located, 83% of 90% ranges contain the source; 16 readings: 53% of sources located, 80% of 90% ranges contain the source; 25 readings: 67% of sources located, 70% of 90% ranges contain the source; 36 readings: 79% of sources located, 67% of 90% ranges contain the source; 49 readings: 87% of sources located, 63% of 90% ranges contain the source" src="docs/assets/results-light.svg" width="100%">
 </picture>
 
-**Tested on 300 simulated sites.** The line shows all 300; the faint dots are five independent runs of 60 sites, each with its own sources, wind and sensor noise.
+**Tested on 300 simulated sites.** The line shows all 300; the faint dots are five independent runs of 60 sites, each with its own sources, wind and sensor noise. A reading is one gas measurement at one spot; 25 readings means 25 spots on an even 5 × 5 grid across the site.
 
 - **More evidence, better answers.** AETHER locates 67% of sources from 25 readings and 87% from 49. Located means within 5% of the site width.
 - **Built for imperfect sensors.** One reading in ten fails, and the wind measurement is about 5% and 5° off.
-- **Where we are improving.** The 90% ranges should contain the source 90% of the time. They do so 83% of the time at 9 readings and 63% at 49, so AETHER is currently more confident than it should be.
+- **Where we are improving.** The 90% ranges should contain the source 90% of the time. They do so 83% of the time at 9 readings and 63% at 49, because the ranges narrow faster than the estimate improves. AETHER is currently more confident than it should be.
 
-These are evenly spaced readings. Measurement planning is designed to reach the same accuracy with fewer.
+**This is the baseline to beat.** Here the sensor follows a fixed, even grid, and reaching 80% takes about 36 to 42 readings. Measurement planning (planned) will choose each next spot from what the readings so far have shown, aiming for the same accuracy with fewer.
 
 | Transport model check | Result |
 |---|---|

@@ -94,7 +94,7 @@ def svg(name: str, runs: dict[int, dict[str, list[float]]]) -> str:
     out = panel(
         LEFT[0],
         name,
-        "Finding the source",
+        "Baseline: evenly spaced readings",
         "Sources located (%)",
         located,
         0.8,
@@ -104,7 +104,7 @@ def svg(name: str, runs: dict[int, dict[str, list[float]]]) -> str:
     out += panel(
         LEFT[1],
         name,
-        "Confidence in the answer",
+        "How often the 90% range is right",
         "90% ranges containing the source (%)",
         held,
         0.9,
