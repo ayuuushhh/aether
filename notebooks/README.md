@@ -6,6 +6,7 @@ Every experiment in AETHER, newest last. Each notebook opens with its question a
 |---|---|---|---|
 | [01](01-leak-finder.ipynb) | Can a classical Bayesian method find a leak from 20 evenly spread readings? | 22 of 30 found within 5% of the site width (18 on a second try with fresh noise, see 02); small wind errors did not change that. Picking the highest reading found only 2 | 22 Dec 2026 |
 | [02](02-finder-stress-test.ipynb) | How many readings does the finder need, and what breaks it? | About 25 to 30 to find 80% of leaks (25 on a square grid found 24 and 25 of 30). More failures or a wrong noise belief cost only a few leaks, but with 30 or more readings it is too sure of itself | 23 Dec 2026 |
+| [03](03-baseline-service.ipynb) | Does the service give the same answer as the finder, and is keeping the maps worth it? | Same answer, 5 of 5. A new wind takes about 5 s, the same wind again under 0.1 s | 23 Dec 2026 |
 
 Raw results are in [`results/`](results/). To run a notebook, use the `aether` environment (`environment.yml`).
 

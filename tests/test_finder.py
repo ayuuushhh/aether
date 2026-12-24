@@ -1,6 +1,5 @@
 """Tests for the Bayesian leak finder, written before the code (test-first)."""
 
-from copy import copy
 from dataclasses import replace
 from statistics import NormalDist
 
@@ -28,9 +27,7 @@ def solved(scenario):
 
 @pytest.fixture
 def finder(solved):
-    fresh = copy(solved)  # shares the gas maps (slow to solve), starts with no readings
-    fresh.log_trust = torch.zeros_like(solved.log_trust)
-    return fresh
+    return solved.fresh()
 
 
 def test_two_updates_match_multiplying_the_bell_curves():
@@ -73,6 +70,15 @@ def test_failed_reading_changes_nothing(finder):
     before = finder.log_trust.clone()
     finder.update(0.5, 0.5, None)
     assert torch.equal(finder.log_trust, before)
+
+
+def test_fresh_forgets_the_readings_and_leaves_the_original_alone(finder):
+    finder.update(0.5, 0.6, 9.0)
+    learned = finder.log_trust.clone()
+    new = finder.fresh()
+    assert torch.equal(new.log_trust, torch.zeros_like(learned))
+    new.update(0.2, 0.2, 5.0)
+    assert torch.equal(finder.log_trust, learned)
 
 
 def test_estimate_is_the_trust_weighted_mean_and_spread(finder):

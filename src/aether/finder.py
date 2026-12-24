@@ -4,6 +4,7 @@ The finder never sees a Scenario. It gets the mast wind and gas readings, nothin
 """
 
 import math
+from copy import copy
 from dataclasses import dataclass
 
 import torch
@@ -85,6 +86,12 @@ class BayesFinder:
         )
         self._unit_maps = maps.cpu().double()  # gas for a strength-1 leak, (spots, GRID, GRID)
         self.log_trust = torch.zeros(len(self.xs), n_strengths, dtype=torch.float64)
+
+    def fresh(self) -> "BayesFinder":
+        """Same gas maps, no readings yet. Skips the slow solve when the wind is the same."""
+        new = copy(self)
+        new.log_trust = torch.zeros_like(self.log_trust)
+        return new
 
     def predict(self, x: float, y: float) -> torch.Tensor:
         """Gas every guess says a sensor at (x, y) should read, shape (spots, strengths)."""

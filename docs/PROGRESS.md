@@ -3,11 +3,11 @@
 ## Now
 
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
-- **Phase:** day 3 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios, simulated sensors, Bayesian leak finder and scoring built (54 tests). Ayush accepted the basic finder on 23 December. Run it: `python -m aether.evaluate --scenarios 5`.
+- **Phase:** day 3 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios, simulated sensors, Bayesian leak finder, scoring and the baseline service built (69 tests). Ayush accepted the basic finder on 23 December. Run it: `python -m aether.evaluate --scenarios 5`, or start the service with `python -m aether.service`.
 - **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed). The leak finder work after that and on 23 Dec is **not counted yet**: ask Ayush
-- **In lesson:** none open. The Bayesian leak finder is done: [page 10](journal/10-bayesian-leak-finder.md); its rope (slow once, then fast) is written but not talked through. **Next step:** day 3. Ayush's 5-line brief for the baseline service, then gradients through the solver.
+- **In lesson:** none open. The Bayesian leak finder is done: [page 10](journal/10-bayesian-leak-finder.md); its rope (slow once, then fast) is written but not talked through. **Next step:** Ayush reviews the baseline service, then the ontology and storage design (the links that finish Checkpoint A) and gradients through the solver.
 - **Open problem:** with 25 or more readings the finder's 90% ranges are too narrow (44 to 45 of 60 held the truth at 25, 42 of 60 at 30). Wind error is probably part of it ([notebook 02](../notebooks/02-finder-stress-test.ipynb)). Not decided what to do; an idea is saved for day 7 under "Proposed".
-- **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and PINN still to come on 22 December. Now left: baseline service, gradients, PINN.
+- **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and PINN still to come on 22 December. Now left: gradients, PINN.
 
 ## Hours by build
 
@@ -81,6 +81,8 @@
 | 2026-12-23 | README pictures show gas on one red-to-amber scale, the same in every panel, and the third panel shows the finder's own gas map with its estimate beside the real leak. A picture replaces the table of what AETHER does. Why: people must see at a glance that the leak was found, and the product description matters most. Rules in `docs/DESIGN.md`. Asked for by Ayush. Evidence: none, a choice about looks (colour rule replaced later on 2026-12-23) |
 | 2026-12-23 | Gas is always black and white. The orange gradient is an accent that follows AETHER from evidence to decision: detected readings, likely sources, the estimate, the next measurement. README wording is plain and professional, with no slogans. Why: orange on all the gas stopped it standing out. Rules in `docs/DESIGN.md`. Chosen by Ayush. Evidence: none, a choice about looks |
 | 2026-12-23 | The README picture uses 25 readings on a 5 × 5 grid, so each reading is a square patch of the site, and shows the 15th best of 30 sites (seed 60), not a hand-picked success. Code defaults stay at 20 readings. Square cells asked for by Ayush; the choice of site is Claude's. Evidence: [notebook 02](../notebooks/02-finder-stress-test.ipynb), section 7 |
+| 2026-12-23 | Baseline service: one request holds the wind and all the readings, and gets one answer. FastAPI, reachable only from this Mac, each request and answer saved as one row in SQLite. Adding readings one at a time waits until day 9 needs it. Why: the simplest version that reaches Checkpoint A, with B1 already tight. Built without a written brief: Ayush asked to move on and agreed the simplest route. Evidence: none, a judgement about scope |
+| 2026-12-23 | The service keeps the gas maps for the last 8 winds and reuses them only when the wind is exactly the same. It accepts wind speeds 0.2 to 0.8 and warns from 25 readings that the 90% ranges are too narrow. Why: a new wind costs about 5 s, a repeat under 0.1 s. Chosen by Claude while building, for Ayush to review. Evidence: [notebook 03](../notebooks/03-baseline-service.ipynb), [notebook 02](../notebooks/02-finder-stress-test.ipynb) |
 
 **Proposed by Claude, not agreed**
 
@@ -151,6 +153,8 @@ Same gas noise in both rows. **Simplest rival:** answering with the highest read
 **Meaning:** about 30 even readings reach our 80% goal; that is the number for guided readings to beat. The 22 of 30 above was on the lucky side: say 18 to 22. With 30 or more readings the finder is too sure of itself; the exact wind lifts 42 to 49 and 50, so wind error is probably part of the cause, not all. **Limits:** 30 worlds, so 3 or 4 leaks either way is luck; steady wind; same equations on both sides.
 
 **2026-12-23, 25 readings on a square 5 × 5 grid ([notebook 02, section 7](../notebooks/02-finder-stress-test.ipynb), seeds 42 to 71, mast wind).** Found 24 and 25 of 30 in two noise draws; 90% ranges held the truth 45 and 44 of 60 times. **Meaning:** the 80% goal needs about 25 to 30 even readings, so 25 is the number for guided readings to beat, and the overconfidence starts by 25. **Limits:** as above; 24 against 25 against 30 readings is within luck.
+
+**2026-12-23, baseline service ([notebook 03](../notebooks/03-baseline-service.ipynb), seeds 42 to 46).** The service gave the same answer as the finder 5 of 5 times. New wind: 4.9 to 5.2 s; same wind again: 28 to 64 ms. **Limits:** 5 worlds, one Mac, one request at a time; maps are reused only for exactly the same wind.
 
 ## Session log
 
