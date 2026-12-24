@@ -15,9 +15,9 @@ PARTS = (
     (1, 0, "Sensors", ("Noisy gas readings and", "one wind measurement"), True),
     (2, 0, "Source inference", ("Source position, strength", "and uncertainty"), True),
     (3, 0, "Measurement planning", ("Position of the next", "measurement"), False),
-    (1, 1, "Aether agent", ("Plain-English questions,", "answers with evidence"), False),
+    (1, 1, "Aether agent", ("Natural-language queries,", "answers with evidence"), False),
     (2, 1, "Investigation record", ("Readings, estimates and", "the links between them"), True),
-    (3, 1, "Forecast", ("Gas over the next minutes",), False),
+    (3, 1, "Forecast", ("Short-horizon gas field",), False),
 )
 
 

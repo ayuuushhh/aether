@@ -38,15 +38,17 @@ How AETHER looks and sounds, written so the next picture or page matches the las
 
 ## Voice
 
-Write as an engineer briefing a customer: what it does, then the evidence. Professional, never like an advert.
+Write like the abstract and methods of a technical paper: precise terms, full sentences, evidence. Never like an advert. The reader is an engineer or researcher. (The journal stays in plain English.)
+
+Use the field's own words: inverse problem, forward model, posterior, credible interval, coverage, calibration, sample efficiency, localise. Give a term its meaning in the same sentence when a reader could mistake it, and never use one that overstates what was done.
 
 | Instead of | Write |
 |---|---|
-| A language model will translate requests into typed tool calls | Ask in plain English. The Aether agent runs the investigation and shows its evidence |
+| Ask in plain English and get an answer | The Aether agent is a natural-language interface to the solver and inference engine |
 | Find the source. Know how sure you are. | Gas leak localisation from sparse sensor readings |
-| **More evidence, better answers.** | **Accuracy.** |
-| It is solved as bookkeeping on cell borders | Gas is conserved exactly: what leaves one cell enters the next |
-| This is unresolved. A negative result is a valid outcome | The question we are testing next |
+| **More evidence, better answers.** | **Localisation.** |
+| It is solved as bookkeeping on cell borders | The flux leaving one cell enters its neighbour, so transport conserves mass exactly in the interior |
+| This is unresolved. A negative result is a valid outcome | Open research question |
 
 - **No slogans.** Headings and bold labels name the subject. No paired punchy sentences, no commands to the reader.
 - **Lead with what it does,** in the present tense, with short sentences and active verbs.

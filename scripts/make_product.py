@@ -16,17 +16,29 @@ H, TOP, ART = 496, 44, 216
 CARDS = (
     (
         "Transport model",
-        ("Predicts where gas travels under wind", "and mixing, for hundreds of possible", "sources at once."),
-        "Within 1% of an exact solution",
+        (
+            "Finite-volume advection-diffusion",
+            "solver, batched over hundreds of",
+            "candidate sources.",
+        ),
+        "Under 1% error on an exact solution",
     ),
     (
         "Source inference",
-        ("Turns a few noisy readings into a source", "location, with a measure of confidence."),
-        "Tested on 300 simulated sites",
+        (
+            "Bayesian inversion of sparse, noisy",
+            "readings: a posterior over source",
+            "position and strength.",
+        ),
+        "Evaluated on 300 simulated sites",
     ),
     (
         "Measurement planning",
-        ("Chooses where to measure next, trading", "what it would learn against the distance", "to get there."),
+        (
+            "Sequential choice of measurement",
+            "locations, trading information gained",
+            "against travel distance.",
+        ),
         "Planned",
     ),
 )
@@ -71,7 +83,9 @@ def route_art(left: float, name: str) -> list[str]:
     options = [(262, 60), (306, 168), (228, 186)]
     pts = [(left + x, TOP + y) for x, y in stops]
     ops = [(left + x, TOP + y) for x, y in options]
-    out = [f'<path d="M{" L".join(f"{x} {y}" for x, y in pts)}" fill="none" stroke="{ink}" stroke-width="1.5"/>']
+    out = [
+        f'<path d="M{" L".join(f"{x} {y}" for x, y in pts)}" fill="none" stroke="{ink}" stroke-width="1.5"/>'
+    ]
     (x0, y0), (x1, y1) = pts[-1], ops[0]
     stop = 1 - 14 / math.dist(pts[-1], ops[0])  # ends at the crosshair's ring, not its centre
     out.append(

@@ -94,25 +94,25 @@ def svg(name: str, runs: dict[int, dict[str, list[float]]]) -> str:
     out = panel(
         LEFT[0],
         name,
-        "Baseline: evenly spaced readings",
-        "Sources located (%)",
+        "Baseline: uniform sampling grid",
+        "Sources localised (%)",
         located,
         0.8,
-        "Goal, 80%",
+        "Target, 80%",
         BELOW_RIGHT,
     )
     out += panel(
         LEFT[1],
         name,
-        "How often the 90% range is right",
-        "90% ranges containing the source (%)",
+        "Coverage of 90% credible intervals",
+        "Empirical coverage (%)",
         held,
         0.9,
-        "Ideal, 90%",
+        "Nominal, 90%",
         ABOVE_RIGHT,
     )
     label = "; ".join(
-        f"{n} readings: {mean(located[n]):.0%} of sources located, {mean(held[n]):.0%} of 90% ranges contain the source"
+        f"{n} readings: {mean(located[n]):.0%} of sources localised, {mean(held[n]):.0%} coverage of 90% credible intervals"
         for n in runs
     )
     return page(name, H, label, out)
