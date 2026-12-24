@@ -36,7 +36,7 @@ AETHER is a research prototype in active development; this page describes its cu
   <img alt="System architecture. Built: the simulator, whose true source is withheld from inference; the sensors; source inference; and the investigation record. Planned: measurement planning, which sends the next position back to the sensors; the forecast; and the Aether agent" src="docs/assets/architecture-light.svg" width="100%">
 </picture>
 
-Solid outlines denote implemented components; dashed outlines denote planned ones. Components communicate through fixed interfaces, designed so that recorded data or a live platform can replace the simulator without changes to inference. The true source state is withheld from inference throughout.
+Components communicate through fixed interfaces, designed so that recorded data or a live platform can replace the simulator without changes to inference. The true source state is withheld from inference throughout.
 
 <br>
 

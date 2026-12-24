@@ -55,3 +55,25 @@ def test_fast_pictures_are_up_to_date(theme):
     }
     for name, svg in drawn.items():
         assert (brand.OUT / f"{name}-{theme}.svg").read_text() == svg, "run scripts/make_all.py"
+
+
+@pytest.mark.parametrize("key", [*make_blueprints.BLUEPRINTS, "architecture"])
+def test_every_diagram_has_a_key(key):
+    svg = (brand.OUT / f"{key}-light.svg").read_text()
+    body, _, legend = svg.partition('<g id="key">')
+    assert "Built" in legend
+    assert ("stroke-dasharray" in body) == ("Planned" in legend)
+    assert (brand.THEMES["light"]["accent"] in body) == ("What AETHER concludes" in legend)
+
+
+@pytest.mark.parametrize("key", ["context", "components", "deployment"])
+def test_c4_boxes_state_their_type(key):
+    svg = (brand.OUT / f"{key}-light.svg").read_text().partition('<g id="key">')[0]
+    boxes = svg.count(f'fill="{brand.THEMES["light"]["bg"]}" stroke-width="1.5"')
+    assert boxes == len(re.findall(r">\[[^\]]+\]</text>", svg)) > 0
+
+
+def test_modules_named_in_diagrams_exist():
+    modules = {f.name for f in (ROOT / "src/aether").glob("*.py")}
+    for path in PICTURES:
+        assert set(re.findall(r"\b\w+\.py\b", path.read_text())) <= modules, path.name

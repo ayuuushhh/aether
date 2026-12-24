@@ -11,8 +11,22 @@ from aether.style import INK, MUTED, PAPER, RULE, SIGNAL
 OUT = Path(__file__).resolve().parents[1] / "docs" / "assets"
 W = 1280  # every README picture is this wide, so text is the same size in all of them
 THEMES = {
-    "dark": {"bg": "#0B0D10", "ink": "#E8EAED", "muted": "#7D838C", "rule": "#262A30", "accent": "#FF6A2B", "bar_end": "#FFC23A"},
-    "light": {"bg": PAPER, "ink": INK, "muted": MUTED, "rule": RULE, "accent": SIGNAL, "bar_end": "#FFA01F"},
+    "dark": {
+        "bg": "#0B0D10",
+        "ink": "#E8EAED",
+        "muted": "#7D838C",
+        "rule": "#262A30",
+        "accent": "#FF6A2B",
+        "bar_end": "#FFC23A",
+    },
+    "light": {
+        "bg": PAPER,
+        "ink": INK,
+        "muted": MUTED,
+        "rule": RULE,
+        "accent": SIGNAL,
+        "bar_end": "#FFA01F",
+    },
 }
 SANS = "'Inter','Helvetica Neue',Helvetica,Arial,sans-serif"
 # Background to strongest. Brightness only ever goes one way, so it also reads in greyscale
@@ -66,14 +80,16 @@ def limit(x: float, y: float, r: float, colour: str) -> str:
     )
 
 
-def crosshair(
-    x: float, y: float, name: str, colour: str = "accent", scale: float = 1
-) -> str:
+def crosshair(x: float, y: float, name: str, colour: str = "accent", scale: float = 1) -> str:
     """One located point: "ink" for the true source, "accent" for what AETHER estimates or picks.
 
     The banner's source marker, a little larger: thin ring, open centre, four short ticks.
     """
-    r, near, far = 9 * scale, 12 * scale, 19 * scale  # ring radius, then where each tick starts and ends
+    r, near, far = (
+        9 * scale,
+        12 * scale,
+        19 * scale,
+    )  # ring radius, then where each tick starts and ends
     ticks = "".join(
         f"M{x + a * near:.1f} {y + b * near:.1f}L{x + a * far:.1f} {y + b * far:.1f}"
         for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -127,16 +143,31 @@ def arrow(points: list[tuple[float, float]], colour: str, built: bool, both: boo
 
 
 def box(
-    x: float, y: float, w: float, h: float, title: str, lines: tuple[str, ...], name: str,
-    built: bool = True, colour: str = "ink",
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    title: str,
+    lines: tuple[str, ...],
+    name: str,
+    built: bool = True,
+    colour: str = "ink",
+    kind: str = "",
 ) -> str:
-    """One component: a title and what it holds or does. Dashed if it is only planned."""
+    """One component: a title and what it holds or does. Dashed if it is only planned.
+
+    kind: the C4 element type, shown in square brackets under the title.
+    """
     th = THEMES[name]
-    outline = f'stroke="{th[colour]}"' if built else f'stroke="{th["muted"]}" stroke-dasharray="5 5"'
+    first = 80 if kind else 60
+    outline = (
+        f'stroke="{th[colour]}"' if built else f'stroke="{th["muted"]}" stroke-dasharray="5 5"'
+    )
     return (
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{th["bg"]}" stroke-width="1.5" {outline}/>'
         + text(x + 16, y + 32, title, th["ink"], 19, 'font-weight="500"')
-        + "".join(text(x + 16, y + 60 + 23 * k, s, th["ink"], 16) for k, s in enumerate(lines))
+        + (text(x + 16, y + 54, f"[{kind}]", th["ink"], 15) if kind else "")
+        + "".join(text(x + 16, y + first + 23 * k, s, th["ink"], 16) for k, s in enumerate(lines))
     )
 
 
@@ -149,7 +180,9 @@ def zone(x: float, y: float, w: float, h: float, title: str, name: str) -> str:
     )
 
 
-def label(x: float, y: float, s: str, name: str, anchor: str = "middle", colour: str = "ink") -> str:
+def label(
+    x: float, y: float, s: str, name: str, anchor: str = "middle", colour: str = "ink"
+) -> str:
     """Text on or beside a line, with a background-coloured halo so the line never strikes it."""
     th = THEMES[name]
     halo = f'text-anchor="{anchor}" stroke="{th["bg"]}" stroke-width="5" paint-order="stroke"'
@@ -159,3 +192,83 @@ def label(x: float, y: float, s: str, name: str, anchor: str = "middle", colour:
 def sub(symbol: str, index: str) -> str:
     """A symbol with a subscript, for use inside text()."""
     return f'{symbol}<tspan dy="5" font-size="15">{index}</tspan>'
+
+
+def crow(x: float, y: float, dx: int, dy: int, count: str, colour: str) -> str:
+    """Crow's foot mark where a line meets a table at (x, y); (dx, dy) points away from the table.
+
+    count: "one" (exactly one), "one+" (one or more) or "0/1" (zero or one).
+    """
+
+    def tick(d: float) -> str:
+        return f"M{x + d * dx - 7 * dy} {y + d * dy - 7 * dx}L{x + d * dx + 7 * dy} {y + d * dy + 7 * dx}"
+
+    path = {"one": tick(9) + tick(15), "one+": tick(19), "0/1": tick(9)}[count]
+    if count == "one+":
+        tip = f"{x + 13 * dx} {y + 13 * dy}"
+        path += f"M{tip}L{x - 7 * dy} {y - 7 * dx}M{tip}L{x + 7 * dy} {y + 7 * dx}"
+    out = f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="1.5"/>'
+    if count == "0/1":
+        out += f'<circle cx="{x + 20 * dx}" cy="{y + 20 * dy}" r="5" fill="none" stroke="{colour}" stroke-width="1.5"/>'
+    return out
+
+
+def relation(points: list[tuple[float, float]], start: str, end: str, colour: str) -> str:
+    """A line between two tables with a crow's foot mark at each end."""
+    line = "L".join(f"{x} {y}" for x, y in points)
+    out = f'<path d="M{line}" fill="none" stroke="{colour}" stroke-width="1.5"/>'
+    for (x, y), (x1, y1), count in ((points[0], points[1], start), (points[-1], points[-2], end)):
+        out += crow(x, y, (x1 > x) - (x1 < x), (y1 > y) - (y1 < y), count, colour)
+    return out
+
+
+CROW = {"one": "Exactly one", "one+": "One or more", "0/1": "Zero or one"}
+
+
+def diagram(
+    name: str,
+    bottom: float,
+    description: str,
+    body: list[str],
+    arrows: str = "",
+    returns: bool = False,
+    crows: tuple[str, ...] = (),
+) -> str:
+    """A finished diagram with its key. Dashed and orange are listed only if the drawing uses them.
+
+    bottom: lowest point of the drawing. arrows: what a plain arrow means here.
+    """
+    th = THEMES[name]
+    drawn, y = "".join(body), bottom + 44
+
+    def outline(x: float, dash: str = "") -> str:
+        return f'<rect x="{x}" y="{y - 9}" width="34" height="18" fill="none" stroke="{th["muted" if dash else "ink"]}" stroke-width="1.5" {dash}/>'
+
+    def line(x: float, colour: str) -> str:
+        return arrow([(x, y), (x + 34, y)], th[colour], True)
+
+    entries = [(outline, "Built")]
+    if "stroke-dasharray" in drawn:
+        entries.append((lambda x: outline(x, 'stroke-dasharray="5 5"'), "Planned"))
+    if arrows:
+        entries.append((lambda x: line(x, "ink"), arrows))
+    if returns:
+        entries.append((lambda x: line(x, "muted"), "Return"))
+    if th["accent"] in drawn:
+        entries.append((lambda x: line(x, "accent"), "What AETHER concludes"))
+    for count in crows:
+        # the table edge, then its mark
+        entries.append(
+            (
+                lambda x, count=count: (
+                    f'<path d="M{x} {y - 9}v18M{x} {y}h34" stroke="{th["ink"]}" stroke-width="1.5"/>'
+                    + crow(x, y, 1, 0, count, th["ink"])
+                ),
+                CROW[count],
+            )
+        )
+    x, items = 44, []
+    for draw, meaning in entries:
+        items.append(draw(x) + text(x + 46, y + 6, meaning, th["ink"], 16))
+        x += 46 + 8 * len(meaning) + 36
+    return page(name, bottom + 76, description, [*body, f'<g id="key">{"".join(items)}</g>'])

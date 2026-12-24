@@ -4,9 +4,9 @@ Solid outline = built, dashed = planned. When a part gets built, change its flag
 Run: python scripts/make_architecture.py
 """
 
-from brand import OUT, THEMES, arrow, page, text
+from brand import OUT, THEMES, arrow, diagram, text
 
-H, BOX_W, BOX_H = 480, 244, 128
+BOX_W, BOX_H = 244, 128
 COLS = (44, 360, 676, 992)
 ROWS = (92, 308)
 # column, row, title, what it holds or gives, built yet?
@@ -53,7 +53,7 @@ def svg(name: str) -> str:
     label = "System architecture. " + " ".join(
         f"{t} ({'built' if b else 'planned'}): {' '.join(ls)}." for _, _, t, ls, b in PARTS
     )
-    return page(name, H, label, out)
+    return diagram(name, ROWS[1] + BOX_H, label, out, "Data flow")
 
 
 if __name__ == "__main__":

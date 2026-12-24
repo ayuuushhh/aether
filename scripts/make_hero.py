@@ -23,10 +23,12 @@ from brand import (
 )
 
 from aether.evaluate import evenly_spread, score
-from aether.finder import BayesFinder
-from aether.scenarios import make_scenario, simulate
+from aether.finder import BayesFinder, Estimate
+from aether.scenarios import Scenario, make_scenario, simulate
 from aether.sensors import SimSensors
 from aether.style import INK
+
+Reading = tuple[float, float, float | None]  # x, y, gas; None is a failed reading
 
 SEED = 60  # the 15th best of 30 sites at 25 readings: a middling case, not a picked one
 N = 5  # readings per side: equal both ways, so each stands for a square patch of the site
@@ -90,7 +92,14 @@ def gas_panel(gas: torch.Tensor, left: float, name: str) -> list[str]:
     return out
 
 
-def svg(name: str, world, truth, readings, rebuilt, answer) -> str:
+def svg(
+    name: str,
+    world: Scenario,
+    truth: torch.Tensor,
+    readings: list[Reading],
+    rebuilt: torch.Tensor,
+    answer: Estimate,
+) -> str:
     th = THEMES[name]
     ink = th["ink"]
 
@@ -120,7 +129,10 @@ def svg(name: str, world, truth, readings, rebuilt, answer) -> str:
         out.append(text(px, py + 6, label, colour, 16, 'text-anchor="middle"'))
 
     leak, found = at(0, world.leak_x, world.leak_y), at(2, answer.x, answer.y)
-    out += [crosshair(*leak, name, "ink", ON_MAP), callout(*leak, "True source", ink, 1 if world.leak_x < 0.5 else -1)]
+    out += [
+        crosshair(*leak, name, "ink", ON_MAP),
+        callout(*leak, "True source", ink, 1 if world.leak_x < 0.5 else -1),
+    ]
     out += close_up(name, at(2, world.leak_x, world.leak_y), found)
     out += [frame(x, TOP, SIDE, SIDE, th["rule"]) for x in LEFT]
 
@@ -131,7 +143,7 @@ def svg(name: str, world, truth, readings, rebuilt, answer) -> str:
     return page(name, H, label, out)
 
 
-def investigate():
+def investigate() -> tuple[Scenario, list[Reading], BayesFinder]:
     """The investigation shown: world, readings and the finder after every reading."""
     world = make_scenario(SEED)
     sensors = SimSensors(world)

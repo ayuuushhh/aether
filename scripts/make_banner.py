@@ -38,7 +38,9 @@ def svg(field: torch.Tensor, name: str) -> str:
         for i in range(64):
             v = (field[j, i].item() / cmax) ** 0.45
             if v < 0.04:
-                dots.append(f'<circle cx="{x0 + i * px:.1f}" cy="{y0 + j * py:.1f}" r="0.6" fill="{th["rule"]}"/>')
+                dots.append(
+                    f'<circle cx="{x0 + i * px:.1f}" cy="{y0 + j * py:.1f}" r="0.6" fill="{th["rule"]}"/>'
+                )
                 continue
             dots.append(
                 f'<circle cx="{x0 + i * px:.1f}" cy="{y0 + j * py:.1f}" r="{0.8 + 2.2 * v:.2f}" '

@@ -7,7 +7,7 @@
 | **Structure** | C4 views (context, component, deployment) with runtime and data views, following the arc42 outline |
 | **Related** | [Product requirements](PRODUCT.md), [evaluation protocol](EVALUATION.md), [agent design](LLM_LAYER.md), [decision log](PROGRESS.md#decisions) |
 
-**Notation.** A solid outline is implemented and a dashed outline is planned. Orange marks what AETHER concludes: an estimate or the next measurement position. Shapes are written `(batch, rows, columns)`.
+**Notation.** Every diagram carries a key. C4 element types appear in square brackets. Shapes are written `(batch, rows, columns)`.
 
 **Contents.** [1 Drivers](#1-architectural-drivers) · [2 Context](#2-system-context) · [3 Components](#3-component-view) · [4 Numerical core](#4-numerical-core) · [5 Inference](#5-inference-pipeline) · [6 Runtime](#6-runtime-view) · [7 Data](#7-data-model) · [8 Interfaces](#8-interfaces) · [9 Deployment](#9-deployment) · [10 Cross-cutting concerns](#10-cross-cutting-concerns) · [11 Failure modes](#11-failure-modes) · [12 Decisions](#12-design-decisions) · [13 Limitations](#13-limitations-and-technical-debt) · [14 Production](#14-path-to-production)
 
@@ -148,7 +148,7 @@ Source: [notebook 03](../notebooks/03-baseline-service.ipynb), one machine, one 
   <img alt="Entity-relationship diagram: investigations, readings, estimates and models, joined by part_of, uses and made_by rows in a links table" src="assets/data-model-light.svg" width="100%">
 </picture>
 
-**Figure 6.** SQLite schema. Every arrow is a row in `links`, not a foreign key.
+**Figure 6.** SQLite schema in crow's foot notation. Every relationship is a row in `links`, not a foreign key: a reading is `part_of` an investigation, and an estimate `uses` readings. A failed reading has no `uses` link, so a reading supports zero or one estimate.
 
 Values are stored in typed tables, and relationships in one generic table. A new relationship is therefore a new permitted value rather than a schema migration. `ontology.py` is the single definition of what is permitted, and each investigation stores the version it was written under.
 
@@ -219,6 +219,7 @@ python -m aether.service    # http://127.0.0.1:8000/docs
 | **Calibration warning** | The service attaches a warning from 25 readings, where the intervals are known to be too narrow |
 | **Security** | Loopback only, no authentication. Exposure beyond the host would need authentication, rate limits and a review |
 | **Testing** | Tests are written first where the answer is known: hand-computed cases, conserved quantities, an analytical solution |
+| **Consistency** | Code style, diagrams, document structure, names and headline results are checked by `test_brand.py`, `test_docs.py` and `test_consistency.py` |
 | **Observability** | Uvicorn access logs only. Metrics and tracing are not implemented |
 
 ## 11. Failure modes
