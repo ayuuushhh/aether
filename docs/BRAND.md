@@ -60,7 +60,7 @@ Use the field's own words: inverse problem, forward model, posterior, credible i
 
 - **No slogans.** Headings and bold labels name the subject. No paired punchy sentences, no commands to the reader.
 - **Lead with what it does,** in the present tense, with short sentences and active verbs.
-- **Say what it yields, then how.** A capability is named for what the user gets (guided search), and its text names the part that does it (measurement planning). A method on its own says nothing about its use.
+- **Say what it yields, then how.** A capability is named for what the user gets (guided search), and its text opens with the result in plain words, then names the method (sequential Bayesian experimental design). Say "leak" for what AETHER finds; "source" is the term in the maths.
 - **Mark what isn't built.** Present tense is fine for a planned feature only when "planned" or "in development" sits beside it.
 - **Every claim has a number, and every number has a source** in a notebook or a test. The README capabilities picture is the one exception: its figures are in Methods and Results.
 - **Say the limits once, plainly.** Simulation only, not tested on real gas. No apology, no burying.

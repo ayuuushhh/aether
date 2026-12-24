@@ -11,38 +11,41 @@ from brand import THEMES, accent, dot, frame, heat, label, page, sampled, save, 
 from make_banner import plume
 from make_hero import LEFT, SIDE, investigate
 
-H, TOP, ART = 526, 44, 216
-# what AETHER can do, which part does it and what that yields, and what has been shown so far
+H, TOP, ART = 553, 44, 216
+# what AETHER can do, what that yields and by which method, and what has been shown so far
 CARDS = (
     (
         "Plume prediction",
         (
-            "The transport model computes the gas",
-            "field any candidate source would",
-            "produce in the measured wind, using a",
-            "conservative finite-volume solver.",
+            "Predicts the gas concentration field for",
+            "a given leak and wind by solving the",
+            "advection-diffusion equation with a",
+            "conservative finite-volume scheme and",
+            "van Leer flux limiting.",
         ),
         "Verified against an analytical solution",
     ),
     (
-        "Source localisation",
+        "Leak localisation",
         (
-            "Bayesian inference recovers the source",
-            "position and strength from sparse,",
-            "noisy readings, and quantifies the",
-            "uncertainty in its position.",
+            "Infers leak position and strength from",
+            "sparse, noisy readings by Bayesian",
+            "inversion of the transport model, giving",
+            "a joint posterior and credible intervals",
+            "on position.",
         ),
         "Evaluated on simulated sites",
     ),
     (
         "Guided search",
         (
-            "Measurement planning sends each",
-            "reading where it should narrow down",
-            "the source most, weighed against",
-            "travel, to locate it in fewer readings.",
+            "Chooses where to measure next by",
+            "sequential Bayesian experimental",
+            "design, reducing expected posterior",
+            "uncertainty to localise the leak in fewer",
+            "readings than an evenly spaced survey.",
         ),
-        "Central research aim, planned",
+        "Planned: the central research aim",
     ),
 )
 # the sketched search: readings taken, in order, from the panel's top left corner
