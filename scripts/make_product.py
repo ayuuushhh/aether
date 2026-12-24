@@ -12,37 +12,37 @@ from make_banner import plume
 from make_hero import LEFT, SIDE, investigate
 
 H, TOP, ART = 526, 44, 216
-# title, description, and what has been shown so far
+# what AETHER can do, which part does it and what that yields, and what has been shown so far
 CARDS = (
     (
-        "Transport model",
+        "Plume prediction",
         (
-            "Conservative finite-volume solver for",
-            "advection-diffusion, with flux-limited",
-            "transport. Predicts the plume from",
-            "any candidate source.",
+            "The transport model computes the gas",
+            "field any candidate source would",
+            "produce in the measured wind, using a",
+            "conservative finite-volume solver.",
         ),
         "Verified against an analytical solution",
     ),
     (
-        "Source inference",
+        "Source localisation",
         (
-            "Bayesian inversion of sparse, noisy",
-            "readings. Returns a posterior over",
-            "source position and strength, with",
-            "credible intervals on position.",
+            "Bayesian inference recovers the source",
+            "position and strength from sparse,",
+            "noisy readings, and quantifies the",
+            "uncertainty in its position.",
         ),
         "Evaluated on simulated sites",
     ),
     (
-        "Measurement planning",
+        "Guided search",
         (
-            "Sequential experimental design: each",
-            "reading is placed to reduce posterior",
-            "uncertainty, weighed against the",
-            "distance travelled to take it.",
+            "Measurement planning sends each",
+            "reading where it should narrow down",
+            "the source most, weighed against",
+            "travel, to locate it in fewer readings.",
         ),
-        "Planned",
+        "Central research aim, planned",
     ),
 )
 # the sketched search: readings taken, in order, from the panel's top left corner
