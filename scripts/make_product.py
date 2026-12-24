@@ -7,41 +7,46 @@ says so. Run: python scripts/make_product.py
 import math
 
 import torch
-from brand import THEMES, accent, crosshair, dot, frame, heat, page, save, text
+from brand import THEMES, accent, dot, frame, heat, label, page, sampled, save, sight, text
 from make_banner import plume
 from make_hero import LEFT, SIDE, investigate
 
-H, TOP, ART = 496, 44, 216
+H, TOP, ART = 526, 44, 216
 # title, description, and what has been shown so far
 CARDS = (
     (
         "Transport model",
         (
-            "Finite-volume advection-diffusion",
-            "solver, batched over hundreds of",
-            "candidate sources.",
+            "Conservative finite-volume solver for",
+            "advection-diffusion, with flux-limited",
+            "transport. Predicts the plume from",
+            "any candidate source.",
         ),
-        "Under 1% error on an exact solution",
+        "Verified against an analytical solution",
     ),
     (
         "Source inference",
         (
             "Bayesian inversion of sparse, noisy",
-            "readings: a posterior over source",
-            "position and strength.",
+            "readings. Returns a posterior over",
+            "source position and strength, with",
+            "credible intervals on position.",
         ),
-        "Evaluated on 300 simulated sites",
+        "Evaluated on simulated sites",
     ),
     (
         "Measurement planning",
         (
-            "Sequential choice of measurement",
-            "locations, trading information gained",
-            "against travel distance.",
+            "Sequential experimental design: each",
+            "reading is placed to reduce posterior",
+            "uncertainty, weighed against the",
+            "distance travelled to take it.",
         ),
         "Planned",
     ),
 )
+# the sketched search: readings taken, in order, from the panel's top left corner
+STOPS = ((22, 158), (44, 112), (82, 128), (100, 78), (134, 62), (150, 104), (172, 118))
 
 
 def plume_art(left: float, name: str) -> list[str]:
@@ -78,25 +83,51 @@ def trust_art(left: float, name: str) -> list[str]:
     return out
 
 
-def route_art(left: float, name: str) -> list[str]:
-    ink, muted = THEMES[name]["ink"], THEMES[name]["muted"]
-    stops = [(54, 160), (118, 92), (186, 132)]
-    options = [(262, 60), (306, 168), (228, 186)]
-    pts = [(left + x, TOP + y) for x, y in stops]
-    ops = [(left + x, TOP + y) for x, y in options]
-    out = [
-        f'<path d="M{" L".join(f"{x} {y}" for x, y in pts)}" fill="none" stroke="{ink}" stroke-width="1.5"/>'
-    ]
-    (x0, y0), (x1, y1) = pts[-1], ops[0]
-    stop = 1 - 14 / math.dist(pts[-1], ops[0])  # ends at the crosshair's ring, not its centre
-    out.append(
-        f'<path d="M{x0} {y0}L{x0 + (x1 - x0) * stop:.1f} {y0 + (y1 - y0) * stop:.1f}" '
-        'stroke="url(#accent)" stroke-width="1.6" stroke-dasharray="5 5"/>'
+def curve(points: list[tuple[float, float]], k: int) -> str:
+    """Path from point k to k + 1, bent gently towards the points either side."""
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = points[k - 1 : k + 3]
+    bend = 0.1
+    return (
+        f"C{bx + (cx - ax) * bend:.1f} {by + (cy - ay) * bend:.1f} "
+        f"{cx - (dx - bx) * bend:.1f} {cy - (dy - by) * bend:.1f} {cx:.1f} {cy:.1f}"
     )
-    out += [dot(x, y, 5, ink) for x, y in pts]
-    out += [dot(x, y, 3, muted) for x, y in ops[1:]]
-    out.append(crosshair(*ops[0], name))
-    out.append(text(ops[0][0] + 28, ops[0][1] + 6, "Next", ink))
+
+
+def route_art(left: float, name: str) -> list[str]:
+    th = THEMES[name]
+    step, radius = SIDE / 48, 34  # half the spacing of the background dots
+    x0, y0 = 33 * step, 12 * step  # centre of the cloud and the sight
+    tilt = -0.3
+    out = []
+    for j in range(1, int(ART / step) + 1):
+        for i in range(1, 49):
+            x, y = i * step, j * step
+            dx, dy = x - x0, y - y0
+            along = dx * math.cos(tilt) + dy * math.sin(tilt)
+            across = dy * math.cos(tilt) - dx * math.sin(tilt)
+            v = 0.95 * math.exp(-((along / 17) ** 2) / 2 - (across / 13) ** 2 / 2)
+            r = math.hypot(dx, dy)
+            behind_label = abs(dx) < 54 and abs(dy - radius - 27) < 12
+            if v > 0.05 and abs(r - radius) >= 5:
+                out.append(dot(left + x, TOP + y, 0.7 + 2.5 * v, heat(v, name)))
+            elif v <= 0.05 and i % 2 and j % 2 and r >= radius + 14 and not behind_label:
+                out.append(dot(left + x, TOP + y, 1.1, th["muted"]))
+    stops = [(left + x, TOP + y) for x, y in STOPS]
+    (ax, ay), (nx, ny) = stops[-1], (left + x0, TOP + y0)
+    reach = 1 - (radius + 13) / math.dist(stops[-1], (nx, ny))  # stops short of the sight
+    end = (ax + (nx - ax) * reach, ay + (ny - ay) * reach)
+    points = [stops[0], *stops, end, (nx, ny)]
+    taken = "".join(curve(points, k) for k in range(1, len(stops)))
+    out.append(
+        f'<path d="M{stops[0][0]} {stops[0][1]}{taken}" fill="none" stroke="{th["ink"]}" stroke-width="1.5"/>'
+    )
+    out.append(
+        f'<path d="M{ax} {ay}{curve(points, len(stops))}" fill="none" '
+        'stroke="url(#accent)" stroke-width="1.6" stroke-dasharray="4 4"/>'
+    )
+    out += [sampled(x, y, name) for x, y in stops]
+    out.append(sight(nx, ny, radius, name))
+    out.append(label(nx, ny + radius + 32, "Next reading", name))
     return out
 
 
@@ -111,11 +142,11 @@ def svg(name: str) -> str:
         y = TOP + ART + 44
         out.append(text(left, y, title, th["ink"], 23, 'font-weight="500"'))
         out += [text(left, y + 34 + 27 * k, s, th["ink"], 19) for k, s in enumerate(lines)]
-        y = H - 62
+        y = H - 64
         out.append(f'<rect x="{left}" y="{y}" width="38" height="2" fill="url(#accent)"/>')
-        out.append(text(left, y + 26, shown, th["ink"], 17))
-    label = " ".join(f"{t}: {' '.join(ls)} {s}." for t, ls, s in CARDS)
-    return page(name, H, label, out, accent(name) + "\n")
+        out.append(text(left, y + 28, shown, th["ink"], 18, 'font-weight="500"'))
+    summary = " ".join(f"{t}: {' '.join(ls)} {s}." for t, ls, s in CARDS)
+    return page(name, H, summary, out, accent(name) + "\n")
 
 
 if __name__ == "__main__":

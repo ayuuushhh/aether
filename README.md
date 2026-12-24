@@ -14,7 +14,7 @@ AETHER is a research prototype in active development; this page describes its cu
 
 ## Capabilities
 
-<img alt="Transport model: Finite-volume advection-diffusion solver, batched over hundreds of candidate sources. Under 1% error on an exact solution. Source inference: Bayesian inversion of sparse, noisy readings: a posterior over source position and strength. Evaluated on 300 simulated sites. Measurement planning: Sequential choice of measurement locations, trading information gained against travel distance. Planned." src="docs/assets/system.svg" width="100%">
+<img alt="Transport model: Conservative finite-volume solver for advection-diffusion, with flux-limited transport. Predicts the plume from any candidate source. Verified against an analytical solution. Source inference: Bayesian inversion of sparse, noisy readings. Returns a posterior over source position and strength, with credible intervals on position. Evaluated on simulated sites. Measurement planning: Sequential experimental design: each reading is placed to reduce posterior uncertainty, weighed against the distance travelled to take it. Planned." src="docs/assets/system.svg" width="100%">
 
 **The Aether agent** (planned) is a natural-language interface to the system. It translates a request such as *"Localise the leak in Zone B within 20 readings"* into calls to the solver and inference engine, and returns the estimate with its supporting measurements. All quantities originate in the physical and statistical models; the language model generates none, and the system operates fully without it.
 

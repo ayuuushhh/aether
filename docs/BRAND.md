@@ -30,6 +30,7 @@ How AETHER looks and sounds, written so the next picture or page matches the las
 - Flat, square, thin lines, generous space. No shadows, rounded cards, icons or emoji.
 - **Gas** is a dot matrix: a bigger, stronger dot means more gas.
 - **A located point** is the thin crosshair. Ink for the true source, orange for the estimate and the next measurement.
+- **The sight**, `sight()` in the kit, is the same crosshair opened up to frame a cloud of likely sources. Orange, for the next measurement only. It never covers the cloud.
 - **A measuring point** is a small open orange circle, `sampled()` in the kit. Circles and grid cells in one picture always show the same readings.
 - **A distance or limit** is a thin dashed circle or line.
 - **Solid outline** means built. **Dashed** means planned.

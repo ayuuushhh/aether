@@ -141,6 +141,19 @@ def crosshair(x: float, y: float, name: str, colour: str = "accent", scale: floa
     return dot(x, y, r, th["bg"], 0.8) + halo + line + dot(x, y, 1.6 * scale, th[colour])
 
 
+def sight(x: float, y: float, r: float, name: str) -> str:
+    """The crosshair opened up to frame a cloud of likely sources, leaving the cloud uncovered."""
+    colour = THEMES[name]["accent"]
+    ticks = "".join(
+        f"M{x + a * (r - 7):.1f} {y + b * (r - 7):.1f}L{x + a * (r + 9):.1f} {y + b * (r + 9):.1f}"
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
+    )
+    return (
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="none" stroke="{colour}" stroke-width="1.8"/>'
+        f'<path d="{ticks}" stroke="{colour}" stroke-width="1.8"/>'
+    )
+
+
 def brackets(x: float, y: float, half: float, colour: str) -> str:
     """Four open corners of a square around (x, y)."""
     arm = 8
