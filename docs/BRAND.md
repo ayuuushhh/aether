@@ -57,6 +57,13 @@ Write as someone presenting AETHER to a customer: what it does for them, then th
 
 Show the equation where it earns trust, on its own line in a `math` block, never squeezed into a sentence. Say in words what it does. It must match the code; name the function.
 
+GitHub hands equations to the reader's browser, and Chrome on a Mac has no maths font for tall brackets. So:
+
+- Start each `math` block with `\LARGE`.
+- Avoid `\left(` and `\right)` around fractions: give the fraction its own symbol and its own line instead.
+- Type bold letters directly (𝐱, 𝐮); GitHub drops `\mathbf`.
+- Look at the pushed page. A local preview can look better than GitHub does.
+
 ## Making pictures
 
 Pictures are drawn by code and never edited by hand, so the same code and data always give the same picture.

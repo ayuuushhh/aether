@@ -46,48 +46,64 @@ AETHER combines a conservative transport solver with Bayesian inference. Both ar
 
 ### Gas transport
 
-Gas concentration $c$ is carried by the wind $\mathbf{u}$, spreads at rate $D$ and is fed by the source $S$:
+Gas concentration $c$ is carried by the wind $𝐮$, spreads at rate $D$ and is fed by the source $S$:
 
 ```math
-\frac{\partial c}{\partial t} \;=\; -\,\nabla \cdot \left( \mathbf{u}\, c \right) \;+\; D\, \nabla^2 c \;+\; S
+\LARGE
+\frac{\partial c}{\partial t} \;=\; -\,\nabla \cdot ( 𝐮\, c ) \;+\; D\, \nabla^2 c \;+\; S
 ```
 
 The solver tracks the gas crossing every border between cells. What leaves one cell enters the next, so moving gas never creates or destroys any. Along one direction:
 
 ```math
-c_i^{\,n+1} \;=\; c_i^{\,n} \;-\; \frac{\Delta t}{\Delta x} \left( F_{i+\frac{1}{2}} - F_{i-\frac{1}{2}} \right)
+\LARGE
+c_i^{\,n+1} \;=\; c_i^{\,n} \;-\; \frac{\Delta t}{\Delta x} ( F_{i+1/2} - F_{i-1/2} )
 ```
 
 A van Leer limited flux keeps plumes sharp. For wind blowing towards increasing $i$:
 
 ```math
-F_{i+\frac{1}{2}} \;=\; u \left[\, c_i \;+\; \left( 1 - \frac{u\, \Delta t}{\Delta x} \right) \frac{a\, b}{a + b} \,\right],
-\qquad
-a = c_i - c_{i-1},
-\quad
-b = c_{i+1} - c_i
+\LARGE
+F_{i+1/2} \;=\; u\, c_i \;+\; u\, ( 1 - C )\, \frac{a\, b}{a + b}
 ```
 
-The correction applies only where $a$ and $b$ have the same sign. Elsewhere it is zero, which stops false peaks and gas below zero.
+Here $a = c_i - c_{i-1}$ and $b = c_{i+1} - c_i$ are the steps on either side of the cell, and $C$ is how many cells the gas moves in one time step:
+
+```math
+\LARGE
+C \;=\; \frac{u\, \Delta t}{\Delta x}
+```
+
+The second term applies only where $a$ and $b$ have the same sign. Elsewhere it is zero, which stops false peaks and gas below zero.
 
 ### Source inference
 
-Each candidate source has a position $\mathbf{x}_s$ and a strength $q$. AETHER weighs 9,216 candidates, 576 positions at 16 strengths, against every reading $y_k$:
+Each candidate source has a position $𝐱_s$ and a strength $q$. AETHER weighs 9,216 candidates, 576 positions at 16 strengths, against every reading $y_k$:
 
 ```math
-p\left( \mathbf{x}_s,\, q \mid y_{1:n} \right) \;\propto\; p\left( \mathbf{x}_s,\, q \right) \, \prod_{k=1}^{n} \frac{1}{\sigma_k} \exp\left[ -\frac{1}{2} \left( \frac{y_k - q\, m_k(\mathbf{x}_s)}{\sigma_k} \right)^{2} \right]
+\LARGE
+p( 𝐱_s, q \mid y_{1:n} ) \;\propto\; p( 𝐱_s, q )\, \prod_{k=1}^{n} \frac{1}{\sigma_k}\, e^{-z_k^2 / 2}
 ```
 
-Here $m_k(\mathbf{x}_s)$ is the gas the transport model predicts at reading $k$ for a source of strength one. The expected sensor error grows with the signal:
+Here $z_k$ is how far reading $k$ is from the prediction, counted in sensor errors:
 
 ```math
-\sigma_k \;=\; 0.1\, q\, m_k(\mathbf{x}_s) \;+\; 0.5
+\LARGE
+z_k \;=\; \frac{y_k - q\, m_k(𝐱_s)}{\sigma_k}
+```
+
+$m_k(𝐱_s)$ is the gas the transport model predicts at reading $k$ for a source of strength one. The expected sensor error $\sigma_k$ grows with the signal:
+
+```math
+\LARGE
+\sigma_k \;=\; 0.1\, q\, m_k(𝐱_s) \;+\; 0.5
 ```
 
 The answer is the probability-weighted mean position, reported with the range that holds 90% of the probability:
 
 ```math
-\hat{\mathbf{x}}_s \;=\; \sum_{\mathbf{x}_s,\, q} \mathbf{x}_s \; p\left( \mathbf{x}_s,\, q \mid y_{1:n} \right)
+\LARGE
+\hat{𝐱}_s \;=\; \sum_{𝐱_s,\, q} 𝐱_s \; p( 𝐱_s, q \mid y_{1:n} )
 ```
 
 Code: [`solver.py`](src/aether/solver.py) and [`finder.py`](src/aether/finder.py). Step by step: [transport](docs/journal/06-wind-solver.md) and [inference](docs/journal/10-bayesian-leak-finder.md).
