@@ -31,35 +31,12 @@ Research prototype, evaluated in simulation only. It does not find real gas leak
 
 ## How it works
 
-```mermaid
-flowchart LR
-    subgraph hidden["Hidden truth · evaluation only"]
-        SIM["Simulator<br/>scenario → gas over time"]
-    end
-    PLAT["Sensors<br/>gas reading at a spot"]
-    EST["Estimator<br/>readings → source + uncertainty"]
-    POL["Policy<br/>next measurement"]
-    FC["Forecaster<br/>gas over the next minutes"]
-    INV[("Investigation<br/>readings, decisions, results")]
-    LLM["LLM operator<br/>typed tools only"]
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
+  <img alt="System architecture. Built: the simulator, whose true source is withheld from inference; the sensors; source inference; and the investigation record. Planned: measurement planning, which sends the next position back to the sensors; the forecast; and the operator interface" src="docs/assets/architecture-light.svg" width="100%">
+</picture>
 
-    SIM -- "noisy reading only" --> PLAT
-    PLAT --> EST --> POL --> PLAT
-    EST --> FC
-    EST --> INV
-    POL --> INV
-    LLM <--> INV
-
-    classDef built fill:#111316,stroke:#111316,color:#FFFFFF
-    classDef next fill:#FFFFFF,stroke:#E4501A,color:#111316,stroke-width:2px
-    classDef planned fill:#FFFFFF,stroke:#9AA0A6,color:#5F6368,stroke-dasharray:4 3
-    class SIM,PLAT,EST built
-    class INV next
-    class POL,FC,LLM planned
-    style hidden fill:transparent,stroke:#9AA0A6,stroke-dasharray:2 2
-```
-
-<sub>Solid: built. Orange outline: next. Dashed: planned. Each box is a fixed interface, so the simulator can be replaced by recorded data or a drone without touching the rest.</sub>
+Solid outlines are built and dashed ones are planned. Each part has a fixed interface, so recorded data or a drone could replace the simulator without changing the rest. [Architecture](docs/ARCHITECTURE.md) lists what each part takes in and gives out.
 
 <details>
 <summary><b>Inside the solver</b></summary>
@@ -110,11 +87,21 @@ print(c.shape, f"peak {c.max():.3f}")            # torch.Size([1, 64, 64]) peak 
 
 ## Progress
 
-**Day 3 of 14** (21 December 2026 to 3 January 2027). Live state, decisions and the daily log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+End of day 3 of 14 (21 December 2026 to 3 January 2027).
+
+- **Built:** transport model, simulated sensors, Bayesian source inference, and a local service that links each estimate to the readings behind it.
+- **Next:** gradients through the solver, then a physics-informed neural network.
+- **Planned:** forecasting, sensor fusion, measurement planning and the operator interface.
+
+Current state, decisions and the daily log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+
+<details>
+<summary><b>Builds and schedule</b></summary>
+<br>
 
 | Build | Scope | Hours | Status |
 |---|---|---:|---|
-| B1 | Simulator, source inference, first service | 12 | **In progress** · solver, Bayesian source finder and baseline service built, each answer linked to its readings; gradients and PINN next |
+| B1 | Simulator, source inference, first service | 12 | **In progress** |
 | B2 | Shared encoder | 4 | Planned |
 | B3 | Fusion, hybrid source finder | 6 | Planned |
 | B4 | Field generator: diffusion, flow matching | 6 | Planned |
@@ -122,10 +109,6 @@ print(c.shape, f"peak {c.max():.3f}")            # torch.Size([1, 64, 64]) peak 
 | B6 | Sensing policy with travel cost | 11 | Planned |
 | B7 | Distil, quantise, serve | 5 | Planned |
 | B8 | LLM operator: agent, tools, ontology, RAG | 18 | Planned |
-
-<details>
-<summary><b>Schedule</b></summary>
-<br>
 
 ```mermaid
 gantt
@@ -151,7 +134,7 @@ gantt
 <summary><b>Checkpoints and definition of done</b></summary>
 <br>
 
-- [ ] **Checkpoint A** · day 3 · one request in, a source estimate with uncertainty out, saved with its links
+- [x] **Checkpoint A** · day 3 · one request in, a source estimate with uncertainty out, saved with its links
 - [ ] **Checkpoint B** · day 8 · first answer to the headline question; the agent runs one investigation
 - [ ] **Checkpoint C** · day 12 · identical results with the LLM swapped out; eval scores recorded
 - [x] Solver passes its checks against known answers
@@ -168,17 +151,27 @@ Full list: [`docs/PRODUCT.md`](docs/PRODUCT.md#done-means-all-of-these-are-true)
 
 ## Results so far
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-dark.svg">
+  <img alt="Sources located within 5% of the site width, by number of readings: 23% at 6, 20% at 12, 60% at 20, 83% at 25, 80% at 30, 90% at 42. 90% ranges that contain the true source: 83, 85, 87, 73, 70 and 70%" src="docs/assets/results-light.svg" width="100%">
+</picture>
+
+- **Accuracy:** about 25 to 30 evenly spaced readings locate 80% of sources. Choosing the highest reading, the simplest alternative, located 2 of 30 with 20 readings.
+- **Uncertainty:** from 25 readings upward the ranges are too narrow, so the method is overconfident. Error in the measured wind probably explains part of this. It is an open problem.
+- **Limits:** 30 simulated sites per point, so differences of three or four sites may be chance. Steady wind, and the same equations generate the data and interpret it, which favours the method.
+
+<details>
+<summary><b>Transport model checks</b></summary>
+<br>
+
 | Check | Result | Limits |
 |---|---|---|
 | Round blob, wind and mixing, vs exact solution | **0.73%** error, wind aligned · **0.95%**, diagonal | Steady wind, no source term |
 | Smearing: smooth bump carried 40 cells | Upwind **64%** off → limited **13.5%** | 1D, one profile |
 | Positivity in diagonal wind | Unsplit: min −0.40 · split: **never negative** | One initial shape |
 | Time step at 80% vs 100% of the limit | Same accuracy (0.73% vs 0.72%); 80% kept as margin | 110% diverges |
-| Bayesian source finder, 20 even readings, within 5% of site width | **18 to 22 of 30** (two noise draws); picking the highest reading: 2 of 30 | 30 development scenarios, steady wind, same equations make and solve the data |
-| Readings needed to find 80% of leaks | About **25 to 30** on an even grid (25 readings: 24 and 25 of 30; 30 readings: 24 of 30) | Same as above |
-| Do its 90% intervals hold the truth? | 52 to 54 of 60 with 20 readings, but 44 to 45 with 25 and **42 of 60** with 30: overconfident | Wind error is probably part of the cause |
 
-<p align="center"><img src="docs/journal/figures/31-smearing-fix.svg" alt="Upwind smears a moving bump; the limited correction keeps its shape" width="600"></p>
+</details>
 
 Notebooks with every plot and mistake: [`notebooks/`](notebooks/README.md). Earlier feasibility checks, each with its limits: [`docs/PROGRESS.md`](docs/PROGRESS.md#evidence-so-far).
 
@@ -208,6 +201,9 @@ aether/
 │   ├── sensors.py       the only way a method sees the world
 │   ├── finder.py        Bayesian source finder
 │   ├── evaluate.py      scoring against the hidden truth
+│   ├── service.py       the source finder as a local API
+│   ├── store.py         saves readings, estimates and their links
+│   ├── ontology.py      which records and links are allowed
 │   ├── sweep.py         stress test for the finder
 │   ├── style.py         colours and plot style
 │   └── seed.py          one base seed for everything: 42

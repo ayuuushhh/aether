@@ -23,4 +23,4 @@ Dark mode: background `#0B0D10`, ink `#E8EAED`, signal `#FF6A2B`.
 - **README pictures carry no small grey captions.** Name a marker beside it, in ink, large enough to read; the rest goes in the README text under the picture. Hidden truth is still labelled in its panel title.
 - **Words:** say what was measured and its limit. No sales talk. Name parts by their function ("Source inference"), not with a slogan ("It works backwards to the leak"). Plain, declarative sentences.
 
-**In code:** `from aether.style import use_style`, then `use_style()` before plotting. Gas and trust maps use `INK_MAP`, imagined gas uses `SIGNAL_MAP`. README pictures come from `scripts/make_banner.py`, `scripts/make_hero.py` and `scripts/make_product.py`.
+**In code:** `from aether.style import use_style`, then `use_style()` before plotting. Gas and trust maps use `INK_MAP`, imagined gas uses `SIGNAL_MAP`. README pictures come from the `scripts/make_*.py` files; in the architecture picture, solid means built and dashed means planned.
