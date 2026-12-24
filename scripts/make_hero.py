@@ -36,7 +36,7 @@ N = 7  # readings per side: equal both ways, so each stands for a square patch o
 H, SIDE, TOP = 484, 368, 72
 LEFT = (44, 456, 868)  # left edge of each panel
 TARGET = 0.05 * SIDE  # an estimate this close to the true source counts as found
-GAS_TOP = 20  # gas at or above this is drawn at full strength; only cells beside the leak reach it
+GAS_TOP = 60  # gas at or above this is drawn at full strength; only cells beside the leak reach it
 
 
 def level(gas: float) -> float:
