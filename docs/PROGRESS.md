@@ -4,8 +4,8 @@
 
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
 - **Phase:** end of day 3 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios, simulated sensors, Bayesian leak finder, scoring, the baseline service and the links from each answer to its readings built (82 tests). **Checkpoint A reached** in the day 3 session, just after midnight on 24 December. Ayush accepted the basic finder on 23 December. Run it: `python -m aether.evaluate --scenarios 5`, or start the service with `python -m aether.service`.
-- **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed). The leak finder work after that and on 23 Dec is **not confirmed** (Ayush is not sure, 24 Dec), so the real total is higher
-- **In lesson:** linking each answer to its readings (ontology and storage), built, waiting for Ayush's review; journal page not written yet. The Bayesian leak finder is done: [page 10](journal/10-bayesian-leak-finder.md); its rope (slow once, then fast) is written but not talked through. **Next step:** Ayush reviews the service and the links, then gradients through the solver.
+- **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed). The leak finder, service and links work after that, up to about 01:15 on 24 Dec, is **not confirmed** (Ayush is not sure), so the real total is higher
+- **In lesson:** none open. The service and its links are done: [page 11](journal/11-service-and-links.md). The Bayesian leak finder is done: [page 10](journal/10-bayesian-leak-finder.md); its rope (slow once, then fast) is written but not talked through. **Next step:** gradients through the solver (the last day 3 piece), then day 4. Ayush has not reviewed the service's own choices yet: maps kept for 8 winds, speeds 0.2 to 0.8, the warning from 25 readings.
 - **Open problem:** with 25 or more readings the finder's 90% ranges are too narrow (44 to 45 of 60 held the truth at 25, 42 of 60 at 30). Wind error is probably part of it ([notebook 02](../notebooks/02-finder-stress-test.ipynb)). Not decided what to do; an idea is saved for day 7 under "Proposed".
 - **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and PINN still to come on 22 December. Now left: gradients, PINN.
 
@@ -166,17 +166,20 @@ Same gas noise in both rows. **Simplest rival:** answering with the highest read
 
 | 2026-12-22 | ~8 (with lesson 1, split not confirmed) | Project setup (env, pyproject, gitignore), `aether-session` and `aether-teach` skills, repo rules (Claude writes code, test first, seed 42, glossary, comments, no check questions); solver: mixing, limited wind with (1 − C), two-pass time stepping that swaps order, `safe_dt`, `run`; 17 tests; journal pages 05–07 | Leak, scenarios, `Platform`, Bayesian leak finder; then day 3 |
 | 2026-12-22 to 23 | not confirmed | Leak, scenarios, `Sensors`, Bayesian leak finder, scoring; notebooks 01 and 02; experiment rule and its hook; "Ayush directs, Claude writes"; 54 tests; journal pages 08–10, `docs/ARCHITECTURE.md` | Day 3: brief for the baseline service, gradients through the solver |
+| 2026-12-23 to 24 | not confirmed | Baseline service and notebook 03; each answer linked to its readings (`ontology.py`, `store.py`); Checkpoint A; 82 tests; journal page 11 | Gradients through the solver, then day 4: PINN, gusts and obstacles, training data |
 
 ## Journal
 
 Our shared student notes, newest day first. Short, plain English, one entry per day. Claude drafts the first three parts; "Ayush's notes" is his own words, and Claude never fills it in or edits it. Full pages on single concepts go in `docs/journal/`.
 
-### Day 3, Wednesday 23 December 2026: the leak finder clicks
+### Day 3, Wednesday 23 December 2026: the leak finder clicks, then becomes a service
 
 **What we did**
 - Went through the Bayesian leak finder again, from the start, until it made sense. Ayush accepted it as the baseline.
 - Stress-tested it (notebook 02): number of readings, failed readings, wrong noise belief, exact wind.
 - Wrote journal page 10 and started `docs/ARCHITECTURE.md`.
+- Second session, past midnight: put the finder behind a small service that saves every answer (notebook 03).
+- Linked each saved answer to the readings it used, which completes Checkpoint A. 82 tests pass. Page 11.
 
 **How it happened**
 - Boxes called A and B, and a table of scores, made no sense to Ayush. Pictures of the actual site did.
@@ -185,6 +188,11 @@ Our shared student notes, newest day first. Short, plain English, one entry per 
 - Claude wrongly said spot B lost trust at stop 1. A bigger leak at B also fits 2.7; it was stop 6 that ruled B out.
 - Ayush had asked how we picked 20 readings. We hadn't tested it. Testing it showed 30 is the honest number, and that our 22 of 30 was a bit lucky.
 - Claude predicted 17 leaks found with 12 readings. It was 6.
+- Claude over-explained small things until they got confusing. Ayush said so; simple questions now get simple answers.
+- Bars of trust didn't land. Dots on a map of the site did, drawn from the saved example.
+- Ayush put it in one line himself: compare 20 real readings with the same 20 places on all 576 maps, and use trust to see which match.
+- Ayush asked what happens when several maps fit. That question is the idea behind guided readings on day 9.
+- Claude first said the links would show which reading ruled out a spot. They don't; they only say which readings were used.
 
 **Key learning points**
 - **We made the maps, so we know where their leaks are.** Match a map to the real readings and read off its leak.
@@ -193,6 +201,10 @@ Our shared student notes, newest day first. Short, plain English, one entry per 
 - **Trust = how small the miss is, in normal sensor errors.** Miss by 1: keep 61%. Miss by 3: keep 1%.
 - **More data can make a slightly wrong model too confident.** At 42 readings the 90% ranges held the truth 70% of the time.
 - **Run it twice before quoting it.** Same worlds, fresh noise: 22 became 18.
+- **Several maps can fit.** Give the average and the 90% range, then measure where the leftover maps disagree.
+- **Strength is how much gas the leak adds per second.** Double it and every value on the map doubles.
+- **`aether.db` is a whole database in one file.** `sqlite3` reads and writes it; no server needed.
+- **Ontology = the rulebook, knowledge graph = the facts.** "An estimate can use a reading" against "estimate 1 used reading 3".
 
 **Still fuzzy / to come back to**
 - Why else the ranges get too narrow. Suspects: the wind, and the spacing of the guesses.

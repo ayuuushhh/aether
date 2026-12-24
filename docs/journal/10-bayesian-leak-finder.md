@@ -53,6 +53,14 @@ At stop 6 the sensor read 8.9. Spot A said 8.8, a tiny miss, so it kept nearly e
 
 **One reading is not enough.** After stop 1 (2.7), a bigger leak at B fitted too. Stop 6 ruled it out. The real maps are in [notebook 01](../../notebooks/01-leak-finder.ipynb), section 2.
 
+## When several maps fit
+
+Neighbouring spots have almost the same map, so several often fit about equally well. Then the finder gives their average and a 90% range. To narrow it down, measure where the leftover maps **disagree**:
+
+![At the cross, map A expects almost no gas and map B expects a lot](figures/40-where-maps-disagree.svg)
+
+A high reading at the cross backs B; almost nothing backs A. Today the 20 stops are fixed before we start. Choosing the next stop this way is day 9.
+
 ## Maths → code
 
 | Maths | Code in `finder.py` | Shape |
