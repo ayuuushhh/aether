@@ -7,7 +7,7 @@
 
 AETHER solves an inverse problem: given sparse, noisy concentration readings and a single wind measurement, infer the position and strength of an unknown gas source and quantify the uncertainty in that estimate. It couples a conservative advection-diffusion solver with Bayesian inference, and is being developed as the perception and decision layer for autonomous mobile sensing.
 
-The system is a research prototype. All results are from simulation, with no validation on field data or flight hardware.
+AETHER is a research prototype in active development; this page describes its current state. All results are from simulation, with no validation on field data or flight hardware.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/localisation-dark.svg">
