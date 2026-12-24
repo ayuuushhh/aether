@@ -8,7 +8,7 @@ AETHER is a research prototype in active development; this page describes its cu
 
 <img alt="One simulated site: the true gas field and source with 49 measuring points marked, the sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation.svg" width="100%">
 
-**Reconstruction from 49 readings.** Orange circles mark the measuring points, on an evenly spaced grid; a dash is a failed reading. Inference receives only the readings in the centre panel and one wind measurement. The posterior mean lies 2.1% of the site width from the true source, within the 5% tolerance. The case shown ranks 15th of the first 30 evaluated; over 300 sites, the median localisation error at 49 readings is 2.4%. This evenly spaced survey is the baseline that measurement planning, not yet built, has to improve on.
+**Reconstruction from 49 readings.** Orange circles mark the measuring points, on an evenly spaced grid; each cell in the centre panel is centred on its measuring point, and a dash is a failed reading. Inference receives only the readings in the centre panel and one wind measurement. The posterior mean lies 2.1% of the site width from the true source, within the 5% tolerance. The case shown ranks 15th of the first 30 evaluated; over 300 sites, the median localisation error at 49 readings is 2.4%. This evenly spaced survey is the baseline that measurement planning, not yet built, has to improve on.
 
 <br>
 

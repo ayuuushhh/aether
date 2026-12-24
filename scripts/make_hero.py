@@ -32,7 +32,8 @@ from aether.style import INK
 Reading = tuple[float, float, float | None]  # x, y, gas; None is a failed reading
 
 SEED = 44  # the 15th best of 30 sites at 49 readings: a middling case, not a picked one
-N = 7  # readings per side: equal both ways, so each stands for a square patch of the site
+N = 7  # readings per side
+CELL = 36  # smaller than the spacing: a reading holds at its point, not across the whole gap
 H, SIDE, TOP = 484, 368, 72
 LEFT = (44, 456, 868)  # left edge of each panel
 TARGET = 0.05 * SIDE  # an estimate this close to the true source counts as found
@@ -118,13 +119,12 @@ def svg(
     out += [sampled(*at(0, x, y), name) for x, y, _ in readings]
 
     strongest = max(r for *_, r in readings if r is not None)
-    cell = SIDE / N
     for x, y, r in readings:
         px, py = at(1, x, y)
         # close to linear, so readings that are mostly noise stay near the background
         v = 0 if r is None else (max(r, 0) / strongest) ** 0.8
         out.append(
-            f'<rect x="{px - cell / 2:.1f}" y="{py - cell / 2:.1f}" width="{cell:.1f}" height="{cell:.1f}" '
+            f'<rect x="{px - CELL / 2:.1f}" y="{py - CELL / 2:.1f}" width="{CELL}" height="{CELL}" '
             f'fill="{heat(v, name)}" stroke="{th["rule"]}"/>'
         )
         value = "–" if r is None else f"{round(r, 1) + 0:.1f}".replace("-", "−")
