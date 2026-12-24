@@ -3,13 +3,14 @@
 ## Now
 
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
-- **Phase:** end of day 3 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios, simulated sensors, Bayesian leak finder, scoring, the baseline service and the links from each answer to its readings are built. **Checkpoint A reached** in the day 3 session, just after midnight on 24 December. Ayush accepted the basic finder on 23 December. Run it: `python -m aether.evaluate --scenarios 5`, or start the service with `python -m aether.service`.
-- **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed). The leak finder, service and links work after that, up to about 01:15 on 24 Dec, is **not confirmed** (Ayush is not sure), so the real total is higher
+- **Phase:** end of day 3 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios, simulated sensors, Bayesian leak finder, scoring, the baseline service and the links from each answer to its readings are built. **Checkpoint A reached** in the day 3 session, just after midnight on 24 December. Ayush accepted the basic finder on 23 December. Run it: `python -m aether.evaluate --scenarios 5`, or start the service with `python -m aether.service`. The README, brand guide, engineering documents and consistency tests were also brought to standard on 24 December; no new science since the 300-site results.
+- **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed). Everything after that is **not confirmed**: the leak finder, service and links work up to about 01:15 on 24 Dec (Ayush is not sure), then the documentation and README session, whose commits run from 01:30 to 05:06 on 24 Dec. The real total is higher
 - **In lesson:** none open. The service and its links are done: [page 11](journal/11-service-and-links.md). The Bayesian leak finder is done: [page 10](journal/10-bayesian-leak-finder.md); its rope (slow once, then fast) is written but not talked through. Ayush has not reviewed the service's own choices yet: maps kept for 8 winds, speeds 0.2 to 0.8, the warning from 25 readings.
 - **Next, in this order** (set by Ayush, 24 December):
   1. **Score the leak strength.** `score` in `src/aether/evaluate.py` only marks position, so we don't know how accurate the strength estimate is. Agree the measure first (suggested: error as a share of the true strength), write the test, rerun the 300 sites (seeds 72 to 371), and record it in [notebook 02](../notebooks/02-finder-stress-test.ipynb). Then update the "not scored" notes in `ARCHITECTURE.md`, `PRODUCT.md` (F1) and `EVALUATION.md`.
   2. **Gradients through the solver**, the last day 3 piece.
   3. **PINN** and the rest of day 4, only after 1 and 2.
+- **Schedule risk:** items 1 and 2 are carried into day 4 (6 h planned), which already holds the PINN, gusts and obstacles, training data and the neural operator. Decide at the start of day 4 what shrinks.
 - **Open problem:** the finder's 90% ranges are too narrow, and more so with more readings: over 300 sites they held the truth 80% of the time at 16 readings, 70% at 25 and 63% at 49. Wind error is probably part of it ([notebook 02](../notebooks/02-finder-stress-test.ipynb)). Not decided what to do; an idea is saved for day 7 under "Proposed".
 - **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and PINN still to come on 22 December. Now left: strength scoring, gradients, PINN.
 
@@ -25,7 +26,7 @@
 | B6 Sensing policy | 11 | 0 |
 | B7 Shrink and serve | 5 | 0 |
 | B8 LLM layer | 18 | 0 |
-| Write-up | 7 | 0 |
+| Write-up | 7 | not confirmed (README and documents, 24 Dec) |
 | Buffer | 4 | 0 |
 
 ## Decisions
@@ -190,10 +191,10 @@ Same gas noise in both rows. **Simplest rival:** answering with the highest read
 |---|---|---|---|
 | 2026-12-21 | not counted | Reviewed the spec, ran the feasibility check, created `CLAUDE.md`, the coverage matrix and this log; agreed `docs/PLAN.md`; raised the LLM layer to 18 h; drafted `docs/LLM_LAYER.md` and `docs/EVALUATION.md` | Lesson 1, then the solver |
 | 2026-12-21 | in the ~8 h below | Lesson 1: advection–diffusion, forward Euler, blow-up limit; agreed the five solver design choices; talked through the test setup and grid-search leak finder; journal pages 01–04 with diagrams | Day 2: code the solver |
-
 | 2026-12-22 | ~8 (with lesson 1, split not confirmed) | Project setup (env, pyproject, gitignore), `aether-session` and `aether-teach` skills, repo rules (Claude writes code, test first, seed 42, glossary, comments, no check questions); solver: mixing, limited wind with (1 − C), two-pass time stepping that swaps order, `safe_dt`, `run`; 17 tests; journal pages 05–07 | Leak, scenarios, `Platform`, Bayesian leak finder; then day 3 |
 | 2026-12-22 to 23 | not confirmed | Leak, scenarios, `Sensors`, Bayesian leak finder, scoring; notebooks 01 and 02; experiment rule and its hook; "Ayush directs, Claude writes"; 54 tests; journal pages 08–10, `docs/ARCHITECTURE.md` | Day 3: brief for the baseline service, gradients through the solver |
 | 2026-12-23 to 24 | not confirmed | Baseline service and notebook 03; each answer linked to its readings (`ontology.py`, `store.py`); Checkpoint A; 82 tests; journal page 11 | Gradients through the solver, then day 4: PINN, gusts and obstacles, training data |
+| 2026-12-24, still day 3 | not confirmed | 300-site results; sample efficiency agreed as the measure of success; README rewritten with new pictures; brand guide and drawing kit; formal architecture, product, evaluation and agent documents; one maths standard; consistency tests; pictures follow light and dark; licence changed to PolyForm Noncommercial; 307 tests | Score the leak strength, then gradients through the solver, then PINN |
 
 ## Journal
 
@@ -207,6 +208,9 @@ Our shared student notes, newest day first. Short, plain English, one entry per 
 - Wrote journal page 10 and started `docs/ARCHITECTURE.md`.
 - Second session, past midnight: put the finder behind a small service that saves every answer (notebook 03).
 - Linked each saved answer to the readings it used, which completes Checkpoint A. 82 tests pass. Page 11.
+- Third session, still the same night: tested 300 new sites, and agreed sample efficiency as how we measure success.
+- Turned the repo into something to show people: README, pictures, brand guide, engineering documents, one maths standard. 307 tests pass, many of them checking that the parts agree.
+- Changed the licence to PolyForm Noncommercial.
 
 **How it happened**
 - Boxes called A and B, and a table of scores, made no sense to Ayush. Pictures of the actual site did.
@@ -220,6 +224,11 @@ Our shared student notes, newest day first. Short, plain English, one entry per 
 - Ayush put it in one line himself: compare 20 real readings with the same 20 places on all 576 maps, and use trust to see which match.
 - Ayush asked what happens when several maps fit. That question is the idea behind guided readings on day 9.
 - Claude first said the links would show which reading ruled out a spot. They don't; they only say which readings were used.
+- Ayush asked why confidence drops with more readings. The chart was worded badly: the ranges shrink faster than the error does, so they miss the truth more often.
+- Ayush noticed that "more readings is better" works against the point of AETHER. That led to sample efficiency: fewer readings for the same result.
+- Ayush saw dark pictures on a light GitHub page. Claude first said to refresh, which was wrong; the pictures were following the Mac, not the page.
+- The guided search panel took about ten drafts. Two orange clouds looked like two leaks found, and three stops looked like a circle. Ayush caught both.
+- The captions went from all method, to all benefit, to both: result first, then the method.
 
 **Key learning points**
 - **We made the maps, so we know where their leaks are.** Match a map to the real readings and read off its leak.
@@ -232,9 +241,15 @@ Our shared student notes, newest day first. Short, plain English, one entry per 
 - **Strength is how much gas the leak adds per second.** Double it and every value on the map doubles.
 - **`aether.db` is a whole database in one file.** `sqlite3` reads and writes it; no server needed.
 - **Ontology = the rulebook, knowledge graph = the facts.** "An estimate can use a reading" against "estimate 1 used reading 3".
+- **Sample efficiency = readings needed to find 80% of leaks.** The even grid needs about 36 to 42. Guided search has to beat that, and it isn't built yet.
+- **A 90% range should hold the truth 90% of the time.** Ours held it 83% of the time at 9 readings and 63% at 49.
+- **Small samples flatter.** On 30 sites, 25 readings looked like enough; on 300 it found 67%.
+- **Public code is not free-for-all code.** The licence decides what others may do with it.
+- **Say what it gives you, then how it works.** A method's name alone tells a new reader nothing.
 
 **Still fuzzy / to come back to**
 - Why else the ranges get too narrow. Suspects: the wind, and the spacing of the guesses.
+- How accurate the strength estimate is. We report it but have never scored it; that is the next job.
 - From day 1, still open: double the wind, same leak. Does a downwind sensor read higher, lower or the same?
 
 **Ayush's notes**
