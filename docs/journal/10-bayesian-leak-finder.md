@@ -36,13 +36,34 @@ Steps 2 and 3 could swap. The maps never use the gas readings.
 
 ## Trust: how a guess wins or loses
 
-Every guess starts with equal trust. After each reading:
+Every guess starts with equal trust. After reading $k$, the new trust is the old trust times how well the guess fits, rescaled so it all adds up to 1:
 
-`new trust = old trust × how well the guess fits`, then rescale so it all adds up to 1.
+```math
+\LARGE
+p_k(\theta) \;\propto\; p_{k-1}(\theta)\, L_k(\theta)
+```
 
-"How well it fits" is the miss, measured in normal sensor errors (10% of the predicted gas + 0.5):
+Here $\theta = (𝐱_s, q)$ is one guess: a leak position and a strength. $p_k(\theta)$ is its trust after reading $y_k$, and $L_k(\theta)$ is how well it fits:
 
-| Miss | Keeps about |
+```math
+\LARGE
+L_k(\theta) \;=\; \frac{1}{\sigma_k}\, e^{-z_k^2 / 2}, \qquad z_k \;=\; \frac{y_k - \mu_k}{\sigma_k}
+```
+
+- $\mu_k = q m_k(𝐱_s)$ is the gas the guess predicts at that stop: its strength-1 map $m_k$, scaled by $q$.
+- $\sigma_k = 0.1 \mu_k + 0.5$ is the normal sensor error.
+- $z_k$ is the miss, measured in normal sensor errors.
+
+The answer is the average position, weighted by the final trust $p_n$:
+
+```math
+\LARGE
+\hat{𝐱}_s \;=\; \sum_{\theta} 𝐱_s\, p_n(\theta)
+```
+
+What a miss costs, from the $e^{-z^2/2}$ part:
+
+| Miss, $z$ | Keeps about |
 |---|---|
 | none | 100% |
 | 1× the normal error | 61% |
@@ -65,15 +86,15 @@ A high reading at the cross backs B; almost nothing backs A. Today the 20 stops 
 
 | Maths | Code in `finder.py` | Shape |
 |---|---|---|
-| gas map for each guess, strength 1 | `self._unit_maps = run(...)` | `(576, 64, 64)` |
-| what each guess says here | `unit[:, None] * self.strengths` | `(576, 16)` |
-| normal error σ | `noise_rel * pred + noise_floor` | `(576, 16)` |
-| log trust − ½(miss / σ)² − log σ | `update_log_trust` | `(576, 16)` |
-| rescale to add up to 1 | `softmax` in `estimate` | `(576, 16)` |
-| answer: average spot, weighted by trust | `per_spot @ self.xs` | one number |
+| gas map for each guess at strength 1, $m$ | `self._unit_maps = run(...)` | `(576, 64, 64)` |
+| what each guess says here, $\mu_k = q m_k$ | `unit[:, None] * self.strengths` | `(576, 16)` |
+| normal error, $\sigma_k$ | `noise_rel * pred + noise_floor` | `(576, 16)` |
+| $\log p_k = \log p_{k-1} - z_k^2 / 2 - \log \sigma_k$ | `update_log_trust` | `(576, 16)` |
+| rescale so $\sum p = 1$ | `softmax` in `estimate` | `(576, 16)` |
+| answer: average spot, $\hat{𝐱}_s$ | `per_spot @ self.xs` | one number |
 
 - **Logs**, because multiplying many small numbers would round to zero. Multiplying becomes adding.
-- **− log σ stays**, because σ is different for each guess and does not cancel.
+- **The $\log \sigma_k$ term stays**, because $\sigma_k$ is different for each guess and does not cancel.
 
 ## What happened
 

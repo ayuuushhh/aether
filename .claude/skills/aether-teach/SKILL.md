@@ -28,8 +28,8 @@ Run these phases in order. Skip a phase only when Ayush shows he already knows i
 
    | Maths | Code | Shape |
    |---|---|---|
-   | `∂c/∂t` | `rate = adv + diff + src` | `(B, 64, 64)` |
-   | `u·∇c` (upwind) | `flux = u * c_up` | `(B, 64, 65)` |
+   | $\partial c / \partial t$ | `rate = adv + diff + src` | `(B, 64, 64)` |
+   | $𝐮 \cdot \nabla c$ (upwind) | `flux = u * c_up` | `(B, 64, 65)` |
 
    Also say which way gradients flow, when they matter.
 5. **Architecture.** Where this piece sits in the system, its inputs and outputs (its interface), what could replace it later, and how it scales (batch size, memory, device, run time). Name the industry-standard approach and one alternative, with when each wins.
@@ -47,7 +47,7 @@ One per concept: take the piece we just built and show how a real company would 
 - **AETHER's gap.** What we would change to get there, and what we skip on purpose in two weeks.
 - **A picture**: our piece in the middle, the real system around it.
 - Pick from `references/ropes.md` (by build), or from a real moment in the session.
-- Add the piece to `docs/ARCHITECTURE.md` (create it on first use): one box per piece, its interface, and its real-world version. It becomes the architecture deliverable on day 14.
+- Update `docs/ARCHITECTURE.md`: the diagrams it changes (`scripts/make_blueprints.py`), the component table, interfaces, failure modes, and its row in "Path to production". Follow "Engineering documents" in `docs/BRAND.md`.
 - Log it in `docs/journal/00-ropes.md`: one line, plus a link to the concept page.
 
 Teach it; don't build infrastructure for it unless the plan already has it (B7 serving, B8 MCP and tracing). Installing anything needs Ayush's OK.
@@ -69,7 +69,7 @@ Ayush wants to get good at directing Claude Code. Teach one feature when the wor
   ```
 
 - **Curriculum status** (`docs/CURRICULUM.md`) rises only with evidence: `1` after phases 1 to 5, `2` when code exists and tests pass, `3` after the baseline comparison is recorded, `4` only after Ayush explains it, finds it in the code and names its limits.
-- **End of concept** (after phase 9): write or finish the concept's journal page. Redraw the chat diagrams as SVGs in `docs/journal/figures/` (copy the style from an existing figure, check with `xmllint --noout`). Add the ropes line. No authorship credits on the page; the README covers that. Never touch "Ayush's notes".
+- **End of concept** (after phase 9): write or finish the concept's journal page. Redraw the chat diagrams as SVGs in `docs/journal/figures/` (copy the style from an existing figure, check with `xmllint --noout`). Add the ropes line. No authorship credits on the page; the README covers that. Maths follows "Maths" in `docs/BRAND.md`, with symbols from `docs/GLOSSARY.md`; run `pytest tests/test_docs.py`. Never touch "Ayush's notes".
 
 ## Hard rules from the project
 

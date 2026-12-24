@@ -4,7 +4,7 @@ Copy to `docs/journal/<number>-<concept>.md`. Keep it to about a page, in Ayush'
 
 - **Problem:** what breaks without this?
 - **Idea in one or two lines:**
-- **Maths / algorithm:**
+- **Maths / algorithm:** display equations in a `math` block, symbols from the [notation table](../GLOSSARY.md#notation); rules in [`BRAND.md`](../BRAND.md#maths)
 - **Shapes:** inputs and outputs
 - **What we built:** link to the code
 - **Where it fits in AETHER:**

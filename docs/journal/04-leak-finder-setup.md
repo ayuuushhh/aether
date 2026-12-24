@@ -26,18 +26,25 @@ Talked through Monday 21 December 2026. Concept 16 (inverse problems) is still s
 
 ![Guessed leak spots on every second cell](figures/24-guess-pins.svg)
 
-- A pin every 2nd cell: `32 × 32 = 1,024` guesses, 3.1% apart (finer than the 5% target).
+- A pin every 2nd cell: $32 \times 32 = 1024$ guesses, 3.1% apart (finer than the 5% target).
 - Each pin gets its own layer: a full 64 × 64 map. Stack `(1024, 64, 64)`.
-- Strength: run with `q = 1`, then scale (double the leak = double the gas).
+- Strength: run with $q = 1$, then scale (double the leak = double the gas).
 
 ## Compare at the sensor cells
 
 ![Guesses compared with readings](figures/22-compare-guesses.svg)
 
-```text
-Guess A:  (3.9 − 4.0)² + (0.4 − 0.3)² = 0.02    likely
-Guess B:  (0.0 − 4.0)² + (3.5 − 0.3)² = 26.24   unlikely
+The score is the sum of squared misses, so smaller is better. For readings $y_k$ and what a guess predicts, $\mu_k$:
+
+```math
+\LARGE
+E \;=\; \sum_k ( \mu_k - y_k )^2
 ```
+
+| Guess | Sum of squared misses | Verdict |
+|---|---|---|
+| A | $(3.9 - 4.0)^2 + (0.4 - 0.3)^2 = 0.02$ | likely |
+| B | $(0.0 - 4.0)^2 + (3.5 - 0.3)^2 = 26.24$ | unlikely |
 
 ## One reading leaves a line of good guesses
 

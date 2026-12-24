@@ -17,4 +17,4 @@ One plain-English page per concept: diagrams, worked numbers, the tests, and wha
 | 10 | [Bayesian leak finder](10-bayesian-leak-finder.md) | Matching readings to 576 imagined leaks |
 | 11 | [The service and its links](11-service-and-links.md) | An API, a one-file database, and the evidence behind each answer |
 
-New pages start from [`TEMPLATE.md`](TEMPLATE.md). Words with one fixed meaning are in [`GLOSSARY.md`](../GLOSSARY.md).
+New pages start from [`TEMPLATE.md`](TEMPLATE.md). Words and symbols with one fixed meaning are in [`GLOSSARY.md`](../GLOSSARY.md).

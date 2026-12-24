@@ -13,7 +13,7 @@ A border is the imaginary line between two cells. Gas passes freely; we count ho
 ![Two cells: choice 1 and choice 2](figures/16-two-buckets.svg)
 
 - **Choice 1:** what leaves one cell arrives in the next. No gas lost or made by mistake.
-- **Choice 2:** how much crosses: `wind × gas level at the border`.
+- **Choice 2:** how much crosses: wind times the gas level at the border, $F = u c_{\text{border}}$.
 
 ## Choice 2: gas level at the border → **limited**
 
@@ -27,7 +27,14 @@ We only store each cell's average, so the border level is a guess:
 | Central | 7 | average of the two cells |
 | **Limited** | **8.5** | upwind, nudged along the trend; no nudge at a peak or dip |
 
-Limited (van Leer): `border = up + ab ÷ (a + b)`, with `a = 10 − 12`, `b = 4 − 10`. Zero correction if `a` and `b` have opposite signs.
+Limited (van Leer), where $c_{\text{up}}$ is the cell the wind comes from:
+
+```math
+\LARGE
+c_{\text{border}} \;=\; c_{\text{up}} \;+\; \frac{a\, b}{a + b}
+```
+
+Here $a = 10 - 12 = -2$ and $b = 4 - 10 = -6$, so the border level is $10 - 1.5 = 8.5$. The correction is zero if $a$ and $b$ have opposite signs.
 
 Throwaway test, reading about 0.4 downwind vs the exact answer (not in the repo):
 
@@ -41,13 +48,13 @@ Upwind adds fake spreading when wind is diagonal. Central can go negative in str
 
 ## Choice 3: time step → 80% of the limit
 
-Worked out from the strongest wind. Rule of thumb; compare 80% vs 100% on day 2. Limited makes the wind part count double: about `0.0077` instead of `0.010`.
+Worked out from the strongest wind. Rule of thumb; compare 80% vs 100% on day 2. Limited makes the wind part count double: about $0.0077$ instead of $0.010$.
 
 ## Choice 4: share the leak between its 4 nearest cells
 
 ![Leak shared between 4 cells](figures/18-leak-sharing.svg)
 
-`0.7 × 0.6 = 42%` and so on; shares add to 100%.
+$0.7 \times 0.6 = 0.42$, or 42%, and so on; shares add to 100%.
 
 ```python
 i = int(x / dx - 0.5)  # left cell
@@ -62,7 +69,7 @@ All-in-one-cell gives flat steps: no hint which way to move a guess. Sharing giv
 
 ![Many leaks stacked](figures/20-many-leaks-batch.svg)
 
-`c` is `(B, 64, 64)`: one layer per leak. Same code for 1 or 1,000 leaks. PyTorch gives gradients on day 3. Use double precision for exact-answer checks.
+$c$ is `(B, 64, 64)`: one layer per leak. Same code for 1 or 1,000 leaks. PyTorch gives gradients on day 3. Use double precision for exact-answer checks.
 
 ## Edges and checks
 
