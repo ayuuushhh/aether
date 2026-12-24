@@ -183,6 +183,6 @@ print(f"90% range across: {leak.x_range[0]:.2f} to {leak.x_range[1]:.2f}")  # 0.
 | [Plan](docs/PLAN.md) and [progress](docs/PROGRESS.md) | Schedule, design decisions and daily log |
 | [Brand guide](docs/BRAND.md) | Visual identity and writing style |
 
-AETHER is directed and reviewed by Ayush Kumar and written with Claude Code. [Who did what](docs/CURRICULUM.md) is recorded for each concept.
+AETHER is directed and reviewed by Ayush Kumar and written with Claude Code.
 
 Released under the [MIT License](LICENSE).

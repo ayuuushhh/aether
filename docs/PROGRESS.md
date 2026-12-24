@@ -89,6 +89,7 @@
 | 2026-12-24 | Public results use 300 sites in five independent runs of 60 (seeds 72 to 371) on square grids, with each run shown. Seeds 42 to 371 are now development sites, so the sets made on day 4 must not use them. Asked for by Ayush; the design is Claude's. Evidence: [notebook 02, section 8](../notebooks/02-finder-stress-test.ipynb) |
 | 2026-12-24 | Success is measured by **sample efficiency**: the readings needed to find 80% of held-out leaks within 5% of the site width; fewer is better. Shown beside it: leaks found with the same 20 readings, and distance flown (from day 10). Why: accuracy comes first, failed runs still count, and it is a known machine learning term, so people relate to it. The even grid's number to beat is about 36 to 42. Agreed by Ayush. Evidence: [notebook 02, section 8](../notebooks/02-finder-stress-test.ipynb) |
 | 2026-12-24 | README and its pictures use advanced technical language, like a paper's abstract and methods, with no slogans. Replaces the landing-page voice agreed earlier the same day; the journal stays in plain English. Rules in `docs/BRAND.md`. Asked for by Ayush. Evidence: none, a choice about wording |
+| 2026-12-24 | The "Written by" column is removed from `docs/CURRICULUM.md`. Authorship is stated once, in the README. Why: the matrix tracks coverage and evidence, and the comparison distracted from both. Asked for by Ayush. Evidence: none, a choice about wording |
 
 **Proposed by Claude, not agreed**
 

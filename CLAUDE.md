@@ -65,7 +65,7 @@ Decided 2026-12-22 (replaces the interview reps): **Ayush directs, Claude writes
 - Teach a Claude Code feature when the work needs it (plan mode, `CLAUDE.md`, skills, hooks, subagents, reviewing diffs), one at a time.
 - When something breaks: show what went wrong, then why.
 - Keep briefs short and add no infrastructure outside the plan; the 82 h total stays.
-- Note in the matrix who did what (`Ayush`, `Claude`, `Together`, `Library`), so the portfolio stays honest: directing and reviewing is not the same as writing.
+- Authorship is stated once, in the README: directed and reviewed by Ayush, written with Claude Code. No per-concept comparison in the matrix. Keep that line true, and never claim Ayush hand-wrote code he directed.
 
 ## LLM layer
 
