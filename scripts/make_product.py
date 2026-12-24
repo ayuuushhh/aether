@@ -61,7 +61,8 @@ def plume_art(left: float, name: str) -> list[str]:
 
 
 def trust_art(left: float, name: str) -> list[str]:
-    _, _, finder = investigate()
+    # 25 readings leave a visible spread; at 49 it shrinks to a single dot
+    _, _, finder = investigate(seed=60, n=5)
     trust = torch.softmax(finder.log_trust.flatten(), 0).reshape(finder.log_trust.shape).sum(1)
     square = (trust / trust.max()).reshape(24, 24) ** 0.45  # (y, x)
     step = SIDE / 24

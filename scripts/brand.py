@@ -100,6 +100,15 @@ def text(x: float, y: float, s: str, fill: str, size: int = 18, extra: str = "")
     return f'<text x="{x:.1f}" y="{y:.1f}" font-family="{SANS}" font-size="{size}" fill="{fill}" {extra}>{s}</text>'
 
 
+def sampled(x: float, y: float, name: str) -> str:
+    """Where one reading was taken: a small open orange circle, so the gas behind stays visible."""
+    th = THEMES[name]
+    return (
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="{th["bg"]}" '
+        f'stroke="{th["accent"]}" stroke-width="1.4"/>'
+    )
+
+
 def limit(x: float, y: float, r: float, colour: str) -> str:
     """The 5% limit: dashed and thin, because it is a distance and not a point."""
     return (
@@ -141,13 +150,6 @@ def brackets(x: float, y: float, half: float, colour: str) -> str:
         for b in (-1, 1)
     )
     return f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="1.6"/>'
-
-
-def callout(x: float, y: float, s: str, colour: str, side: int) -> str:
-    """A name beside a map marker, joined by a thin line. side: 1 = to the right, -1 = left."""
-    line = f'<path d="M{x + side * 15:.1f} {y:.1f}H{x + side * 62:.1f}" stroke="{colour}"/>'
-    anchor = "start" if side == 1 else "end"
-    return line + text(x + side * 70, y + 6, s, colour, extra=f'text-anchor="{anchor}"')
 
 
 def frame(x: float, y: float, w: float, h: float, colour: str) -> str:

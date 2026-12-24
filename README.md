@@ -6,9 +6,9 @@ AETHER solves an inverse problem: given sparse, noisy concentration readings and
 
 AETHER is a research prototype in active development; this page describes its current state. All results are from simulation, with no validation on field data or flight hardware.
 
-<img alt="One simulated site: the true gas field and source, 25 sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation.svg" width="100%">
+<img alt="One simulated site: the true gas field and source with 49 measuring points marked, the sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation.svg" width="100%">
 
-**Reconstruction from 25 readings.** Inference receives only the readings in the centre panel and one wind measurement. The posterior mean lies 2.9% of the site width from the true source, within the 5% tolerance. The case shown is the median of the first 30 evaluated; over 300 sites, the median localisation error at 25 readings is 3.7%.
+**Reconstruction from 49 readings.** Orange circles mark the measuring points, on an evenly spaced grid; a dash is a failed reading. Inference receives only the readings in the centre panel and one wind measurement. The posterior mean lies 2.1% of the site width from the true source, within the 5% tolerance. The case shown ranks 15th of the first 30 evaluated; over 300 sites, the median localisation error at 49 readings is 2.4%. This evenly spaced survey is the baseline that measurement planning, not yet built, has to improve on.
 
 <br>
 

@@ -1,7 +1,7 @@
-"""Draw the README localisation picture (light and dark): truth, 25 readings, reconstruction.
+"""Draw the README localisation picture (light and dark): truth, 49 readings, reconstruction.
 
 Gas is ink, on one scale in both maps. Orange is kept for the evidence and the answer.
-The world and readings are the median case in notebooks/02-finder-stress-test.ipynb, section 7.
+The world and readings are the median case in notebooks/02-finder-stress-test.ipynb, section 9.
 Run: python scripts/make_hero.py
 """
 
@@ -11,13 +11,14 @@ from brand import (
     ON_MAP,
     THEMES,
     brackets,
-    callout,
     crosshair,
     dot,
     frame,
     heat,
+    label,
     limit,
     page,
+    sampled,
     save,
     text,
 )
@@ -30,8 +31,8 @@ from aether.style import INK
 
 Reading = tuple[float, float, float | None]  # x, y, gas; None is a failed reading
 
-SEED = 60  # the 15th best of 30 sites at 25 readings: a middling case, not a picked one
-N = 5  # readings per side: equal both ways, so each stands for a square patch of the site
+SEED = 44  # the 15th best of 30 sites at 49 readings: a middling case, not a picked one
+N = 7  # readings per side: equal both ways, so each stands for a square patch of the site
 H, SIDE, TOP = 484, 368, 72
 LEFT = (44, 456, 868)  # left edge of each panel
 TARGET = 0.05 * SIDE  # an estimate this close to the true source counts as found
@@ -46,7 +47,7 @@ def level(gas: float) -> float:
 def close_up(name: str, true: tuple[float, float], found: tuple[float, float]) -> list[str]:
     """Magnified view around the true source, in the corner of the last panel furthest from it."""
     th = THEMES[name]
-    side, half, gap = 168, 24, 10  # size of the view, and half the width of the map area it shows
+    side, half, gap = 152, 24, 10  # size of the view, and half the width of the map area it shows
     right = true[0] < LEFT[2] + SIDE / 2  # source on the left: view goes on the right
     low = true[1] < TOP + SIDE / 2
     left = LEFT[2] + (SIDE - gap - side if right else gap)
@@ -114,6 +115,8 @@ def svg(
     out += gas_panel(truth, LEFT[0], name)
     out += gas_panel(rebuilt, LEFT[2], name)
 
+    out += [sampled(*at(0, x, y), name) for x, y, _ in readings]
+
     strongest = max(r for *_, r in readings if r is not None)
     cell = SIDE / N
     for x, y, r in readings:
@@ -124,31 +127,31 @@ def svg(
             f'<rect x="{px - cell / 2:.1f}" y="{py - cell / 2:.1f}" width="{cell:.1f}" height="{cell:.1f}" '
             f'fill="{heat(v, name)}" stroke="{th["rule"]}"/>'
         )
-        label = "No data" if r is None else f"{round(r, 1) + 0:.1f}".replace("-", "−")
+        value = "–" if r is None else f"{round(r, 1) + 0:.1f}".replace("-", "−")
         colour = th["muted"] if r is None else INK if v > 0.5 else ink  # dark on bright
-        out.append(text(px, py + 6, label, colour, 16, 'text-anchor="middle"'))
+        out.append(text(px, py + 6, value, colour, 15, 'text-anchor="middle"'))
 
     leak, found = at(0, world.leak_x, world.leak_y), at(2, answer.x, answer.y)
     out += [
         crosshair(*leak, name, "ink", ON_MAP),
-        callout(*leak, "True source", ink, 1 if world.leak_x < 0.5 else -1),
+        label(leak[0], leak[1] - 26, "True source", name),
     ]
     out += close_up(name, at(2, world.leak_x, world.leak_y), found)
     out += [frame(x, TOP, SIDE, SIDE, th["rule"]) for x in LEFT]
 
-    label = (
-        "One simulated site: the true gas field and source, 25 sensor readings, "
+    description = (
+        "One simulated site: the true gas field and source with 49 measuring points marked, the sensor readings, "
         "and the gas field and source reconstructed from those readings."
     )
-    return page(name, H, label, out)
+    return page(name, H, description, out)
 
 
-def investigate() -> tuple[Scenario, list[Reading], BayesFinder]:
+def investigate(seed: int = SEED, n: int = N) -> tuple[Scenario, list[Reading], BayesFinder]:
     """The investigation shown: world, readings and the finder after every reading."""
-    world = make_scenario(SEED)
+    world = make_scenario(seed)
     sensors = SimSensors(world)
     finder = BayesFinder(sensors.mast_wind())
-    readings = [(x, y, sensors.gas(x, y)) for x, y in evenly_spread(N, N)]
+    readings = [(x, y, sensors.gas(x, y)) for x, y in evenly_spread(n, n)]
     for reading in readings:
         finder.update(*reading)
     return world, readings, finder
