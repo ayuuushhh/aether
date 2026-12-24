@@ -34,10 +34,7 @@ A secondary question concerns the accuracy and speed of the source search when a
 
 ## 4. Concept of operations
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/lifecycle-dark.svg">
-  <img alt="Investigation lifecycle: request, measure, infer, then report if certain or out of budget, otherwise plan the next position and measure again. The stopping rule and planning are not built" src="assets/lifecycle-light.svg" width="100%">
-</picture>
+<img alt="Investigation lifecycle: request, measure, infer, then report if certain or out of budget, otherwise plan the next position and measure again. The stopping rule and planning are not built" src="assets/lifecycle.svg" width="100%">
 
 **Figure 1.** Lifecycle of one investigation. Solid elements exist today and operate on a fixed set of readings; dashed elements close the loop.
 

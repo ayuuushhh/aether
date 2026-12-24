@@ -7,7 +7,7 @@ itself has no leak term yet. Run: python scripts/make_banner.py
 import math
 
 import torch
-from brand import OUT, SANS, THEMES, W, accent
+from brand import SANS, THEMES, W, accent, save
 
 from aether.solver import safe_dt, step
 
@@ -63,6 +63,4 @@ def svg(field: torch.Tensor, name: str) -> str:
 
 if __name__ == "__main__":
     field = plume()
-    for name in THEMES:
-        (OUT / f"banner-{name}.svg").write_text(svg(field, name))
-        print("wrote", OUT / f"banner-{name}.svg")
+    save("banner", lambda name: svg(field, name))

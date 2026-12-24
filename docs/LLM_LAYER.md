@@ -10,10 +10,7 @@
 
 The agent converts a request into a validated action, and saved results into an answer with evidence. It does not solve the physics, choose a measurement position, produce an uncertainty or have access to ground truth.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/agent-dark.svg">
-  <img alt="Aether agent, planned. The language model asks a dispatcher for tools; the dispatcher checks arguments, records and budget; tools read the investigation record, search documents or start the fixed workflow. No path leads to ground truth" src="assets/agent-light.svg" width="100%">
-</picture>
+<img alt="Aether agent, planned. The language model asks a dispatcher for tools; the dispatcher checks arguments, records and budget; tools read the investigation record, search documents or start the fixed workflow. No path leads to ground truth" src="assets/agent.svg" width="100%">
 
 **Figure 1.** The language model reaches data only through the dispatcher. Ground truth is absent because no path to it exists. Only the investigation record is implemented.
 
@@ -21,10 +18,7 @@ The agent converts a request into a validated action, and saved results into an 
 
 ## 2. Ontology
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/ontology-dark.svg">
-  <img alt="Ontology graph. Implemented: readings and estimates are part of an investigation; an estimate uses readings and is made by a model. Planned: sensors, decisions and documents, with their links" src="assets/ontology-light.svg" width="100%">
-</picture>
+<img alt="Ontology graph. Implemented: readings and estimates are part of an investigation; an estimate uses readings and is made by a model. Planned: sensors, decisions and documents, with their links" src="assets/ontology.svg" width="100%">
 
 **Figure 2.** Record types and links. Version 1 is solid. Site, zone, landmark, obstacle and forecast are planned and have no agreed links yet.
 

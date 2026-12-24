@@ -7,7 +7,7 @@ says so. Run: python scripts/make_product.py
 import math
 
 import torch
-from brand import OUT, THEMES, accent, crosshair, dot, frame, heat, page, text
+from brand import THEMES, accent, crosshair, dot, frame, heat, page, save, text
 from make_banner import plume
 from make_hero import LEFT, SIDE, investigate
 
@@ -118,7 +118,4 @@ def svg(name: str) -> str:
 
 
 if __name__ == "__main__":
-    for name in THEMES:
-        path = OUT / f"system-{name}.svg"
-        path.write_text(svg(name))
-        print("wrote", path)
+    save("system", svg)

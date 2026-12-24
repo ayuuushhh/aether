@@ -4,7 +4,7 @@ Every diagram ends in diagram(), which adds the key. When the code changes, chan
 Run: python scripts/make_blueprints.py
 """
 
-from brand import CROW, OUT, THEMES, W, arrow, box, diagram, dot, label, relation, sub, text, zone
+from brand import CROW, THEMES, arrow, box, diagram, dot, label, relation, save, sub, text, zone
 
 
 def context(name: str) -> str:
@@ -727,6 +727,4 @@ BLUEPRINTS = {
 
 if __name__ == "__main__":
     for key, draw in BLUEPRINTS.items():
-        for name in THEMES:
-            (OUT / f"{key}-{name}.svg").write_text(draw(name))
-    print(f"wrote {len(BLUEPRINTS)} blueprints, {W} wide, light and dark, to {OUT}")
+        save(key, draw)

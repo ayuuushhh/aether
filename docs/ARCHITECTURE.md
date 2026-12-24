@@ -27,19 +27,13 @@ AETHER infers the position and strength of a gas source from sparse, noisy readi
 
 ## 2. System context
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/context-dark.svg">
-  <img alt="System context. An API client sends wind and readings and receives an estimate with its intervals and evidence. A sensing platform supplies gas and mast wind measurements; sending it the next position is planned" src="assets/context-light.svg" width="100%">
-</picture>
+<img alt="System context. An API client sends wind and readings and receives an estimate with its intervals and evidence. A sensing platform supplies gas and mast wind measurements; sending it the next position is planned" src="assets/context.svg" width="100%">
 
 **Figure 1.** System context. The service accepts readings supplied by a client. In evaluation, readings come from a simulated platform through the `Sensors` interface, which recorded data or a vehicle could implement later.
 
 ## 3. Component view
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/components-dark.svg">
-  <img alt="Component diagram in three domains: evaluation, which holds ground truth; inference, which sees observations only; and service, which handles requests and records. All numerical work uses solver.py" src="assets/components-light.svg" width="100%">
-</picture>
+<img alt="Component diagram in three domains: evaluation, which holds ground truth; inference, which sees observations only; and service, which handles requests and records. All numerical work uses solver.py" src="assets/components.svg" width="100%">
 
 **Figure 2.** Modules in [`src/aether`](../src/aether), grouped by what they may observe. The left-hand line carries the true source from `scenarios.py` to the scorer; it never enters the inference domain.
 
@@ -58,10 +52,7 @@ AETHER infers the position and strength of a gas source from sparse, noisy readi
 
 ## 4. Numerical core
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/discretisation-dark.svg">
-  <img alt="Left: a staggered grid cell with concentration at the centre and fluxes on its faces. Right: one time step as three passes, with the two advection passes swapping order each step" src="assets/discretisation-light.svg" width="100%">
-</picture>
+<img alt="Left: a staggered grid cell with concentration at the centre and fluxes on its faces. Right: one time step as three passes, with the two advection passes swapping order each step" src="assets/discretisation.svg" width="100%">
 
 **Figure 3.** Left: concentration is stored at cell centres, and wind and flux on cell faces. Right: one time step.
 
@@ -103,10 +94,7 @@ Derivations: [diffusion](journal/05-diffusion-solver.md), [advection](journal/06
 
 ## 5. Inference pipeline
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/inference-dark.svg">
-  <img alt="Inference data flow with tensor shapes in three stages: precompute 576 unit maps once per wind, update a 576 by 16 log posterior once per reading, and normalise it into an estimate on request" src="assets/inference-light.svg" width="100%">
-</picture>
+<img alt="Inference data flow with tensor shapes in three stages: precompute 576 unit maps once per wind, update a 576 by 16 log posterior once per reading, and normalise it into an estimate on request" src="assets/inference.svg" width="100%">
 
 **Figure 4.** Data flow through `BayesFinder`, with tensor shapes.
 
@@ -130,10 +118,7 @@ Source: [notebook 03](../notebooks/03-baseline-service.ipynb), one machine, one 
 
 ## 6. Runtime view
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/sequence-dark.svg">
-  <img alt="Sequence diagram for POST /investigations: validate, fetch or build gas maps for the wind, update the posterior per reading, estimate, save in one transaction, respond 201" src="assets/sequence-light.svg" width="100%">
-</picture>
+<img alt="Sequence diagram for POST /investigations: validate, fetch or build gas maps for the wind, update the posterior per reading, estimate, save in one transaction, respond 201" src="assets/sequence.svg" width="100%">
 
 **Figure 5.** `POST /investigations`. Grey arrows are returns. The 422 response also covers a request in which every reading failed.
 
@@ -143,10 +128,7 @@ Source: [notebook 03](../notebooks/03-baseline-service.ipynb), one machine, one 
 
 ## 7. Data model
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/data-model-dark.svg">
-  <img alt="Entity-relationship diagram: investigations, readings, estimates and models, joined by part_of, uses and made_by rows in a links table" src="assets/data-model-light.svg" width="100%">
-</picture>
+<img alt="Entity-relationship diagram: investigations, readings, estimates and models, joined by part_of, uses and made_by rows in a links table" src="assets/data-model.svg" width="100%">
 
 **Figure 6.** SQLite schema in crow's foot notation. Every relationship is a row in `links`, not a foreign key: a reading is `part_of` an investigation, and an estimate `uses` readings. A failed reading has no `uses` link, so a reading supports zero or one estimate.
 
@@ -198,10 +180,7 @@ Unknown fields, NaN and infinity are refused. The full OpenAPI schema is served 
 
 ## 9. Deployment
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/deployment-dark.svg">
-  <img alt="Deployment: one local process serves HTTP on 127.0.0.1:8000, solves maps on the Mac GPU, keeps eight winds in memory and writes a single SQLite file" src="assets/deployment-light.svg" width="100%">
-</picture>
+<img alt="Deployment: one local process serves HTTP on 127.0.0.1:8000, solves maps on the Mac GPU, keeps eight winds in memory and writes a single SQLite file" src="assets/deployment.svg" width="100%">
 
 **Figure 7.** Current deployment: one process on one machine, reachable only from that machine.
 

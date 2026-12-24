@@ -6,7 +6,7 @@ Run: python scripts/make_results.py
 
 import csv
 
-from brand import OUT, THEMES, dot, page, text
+from brand import OUT, THEMES, dot, page, save, text
 
 from aether.evaluate import TARGET
 
@@ -120,7 +120,4 @@ def svg(name: str, runs: dict[int, dict[str, list[float]]]) -> str:
 
 if __name__ == "__main__":
     runs = load()
-    for name in THEMES:
-        path = OUT / f"results-{name}.svg"
-        path.write_text(svg(name, runs))
-        print("wrote", path)
+    save("results", lambda name: svg(name, runs))

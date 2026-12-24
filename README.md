@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img alt="AETHER: leak source localisation under uncertainty" src="docs/assets/banner-light.svg" width="100%">
-</picture>
+<img alt="AETHER: leak source localisation under uncertainty" src="docs/assets/banner.svg" width="100%">
 
 ## Gas leak localisation from sparse sensor readings
 
@@ -9,10 +6,7 @@ AETHER solves an inverse problem: given sparse, noisy concentration readings and
 
 AETHER is a research prototype in active development; this page describes its current state. All results are from simulation, with no validation on field data or flight hardware.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/localisation-dark.svg">
-  <img alt="One simulated site: the true gas field and source, 25 sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation-light.svg" width="100%">
-</picture>
+<img alt="One simulated site: the true gas field and source, 25 sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation.svg" width="100%">
 
 **Reconstruction from 25 readings.** Inference receives only the readings in the centre panel and one wind measurement. The posterior mean lies 2.9% of the site width from the true source, within the 5% tolerance. The case shown is the median of the first 30 evaluated; over 300 sites, the median localisation error at 25 readings is 3.7%.
 
@@ -20,10 +14,7 @@ AETHER is a research prototype in active development; this page describes its cu
 
 ## Capabilities
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-dark.svg">
-  <img alt="Transport model: Finite-volume advection-diffusion solver, batched over hundreds of candidate sources. Under 1% error on an exact solution. Source inference: Bayesian inversion of sparse, noisy readings: a posterior over source position and strength. Evaluated on 300 simulated sites. Measurement planning: Sequential choice of measurement locations, trading information gained against travel distance. Planned." src="docs/assets/system-light.svg" width="100%">
-</picture>
+<img alt="Transport model: Finite-volume advection-diffusion solver, batched over hundreds of candidate sources. Under 1% error on an exact solution. Source inference: Bayesian inversion of sparse, noisy readings: a posterior over source position and strength. Evaluated on 300 simulated sites. Measurement planning: Sequential choice of measurement locations, trading information gained against travel distance. Planned." src="docs/assets/system.svg" width="100%">
 
 **The Aether agent** (planned) is a natural-language interface to the system. It translates a request such as *"Localise the leak in Zone B within 20 readings"* into calls to the solver and inference engine, and returns the estimate with its supporting measurements. All quantities originate in the physical and statistical models; the language model generates none, and the system operates fully without it.
 
@@ -31,10 +22,7 @@ AETHER is a research prototype in active development; this page describes its cu
 
 ## System architecture
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
-  <img alt="System architecture. Built: the simulator, whose true source is withheld from inference; the sensors; source inference; and the investigation record. Planned: measurement planning, which sends the next position back to the sensors; the forecast; and the Aether agent" src="docs/assets/architecture-light.svg" width="100%">
-</picture>
+<img alt="System architecture. Built: the simulator, whose true source is withheld from inference; the sensors; source inference; and the investigation record. Planned: measurement planning, which sends the next position back to the sensors; the forecast; and the Aether agent" src="docs/assets/architecture.svg" width="100%">
 
 Components communicate through fixed interfaces, designed so that recorded data or a live platform can replace the simulator without changes to inference. The true source state is withheld from inference throughout.
 
@@ -112,10 +100,7 @@ Implementation: [`solver.py`](src/aether/solver.py) and [`finder.py`](src/aether
 
 ## Results
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-dark.svg">
-  <img alt="9 readings: 21% of sources localised, 83% coverage of 90% credible intervals; 16 readings: 53% of sources localised, 80% coverage of 90% credible intervals; 25 readings: 67% of sources localised, 70% coverage of 90% credible intervals; 36 readings: 79% of sources localised, 67% coverage of 90% credible intervals; 49 readings: 87% of sources localised, 63% coverage of 90% credible intervals" src="docs/assets/results-light.svg" width="100%">
-</picture>
+<img alt="9 readings: 21% of sources localised, 83% coverage of 90% credible intervals; 16 readings: 53% of sources localised, 80% coverage of 90% credible intervals; 25 readings: 67% of sources localised, 70% coverage of 90% credible intervals; 36 readings: 79% of sources localised, 67% coverage of 90% credible intervals; 49 readings: 87% of sources localised, 63% coverage of 90% credible intervals" src="docs/assets/results.svg" width="100%">
 
 Performance was evaluated on 300 simulated sites in five independent runs of 60, each with its own sources, wind and sensor noise. Lines show the pooled result; faint markers show individual runs. Each reading is one measurement at one location on a uniform grid. Readings fail with probability 0.1, and the wind measurement carries errors of about 5% in speed and 5° in direction.
 

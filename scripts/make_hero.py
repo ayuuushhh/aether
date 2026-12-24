@@ -9,7 +9,6 @@ import torch
 from brand import (
     MAGNIFIED,
     ON_MAP,
-    OUT,
     THEMES,
     brackets,
     callout,
@@ -19,6 +18,7 @@ from brand import (
     heat,
     limit,
     page,
+    save,
     text,
 )
 
@@ -166,7 +166,4 @@ if __name__ == "__main__":
     failed = sum(r is None for *_, r in readings)
     print(f"seed {SEED}: error {score(world, answer).error:.3f}, {failed} failed readings")
     truth, rebuilt = simulate(world), rebuilt_gas(finder)
-    for name in THEMES:
-        path = OUT / f"localisation-{name}.svg"
-        path.write_text(svg(name, world, truth, readings, rebuilt, answer))
-        print("wrote", path)
+    save("localisation", lambda name: svg(name, world, truth, readings, rebuilt, answer))

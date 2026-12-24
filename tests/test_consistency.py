@@ -56,7 +56,7 @@ def test_engineering_documents_share_one_structure(path):
     sections = re.findall(r"^## (.+)$", text, re.M)
     assert [s.split(".")[0] for s in sections] == [str(k + 1) for k in range(len(sections))]
     figures = re.findall(r"^\*\*Figure (\d+)\.\*\*", text, re.M)
-    assert figures == [str(k + 1) for k in range(text.count("<picture>"))]
+    assert figures == [str(k + 1) for k in range(text.count("<img "))]
 
 
 @pytest.mark.parametrize("path", OUTWARD, ids=lambda p: p.stem)

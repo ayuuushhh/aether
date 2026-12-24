@@ -4,7 +4,7 @@ Solid outline = built, dashed = planned. When a part gets built, change its flag
 Run: python scripts/make_architecture.py
 """
 
-from brand import OUT, THEMES, arrow, diagram, text
+from brand import THEMES, arrow, diagram, save, text
 
 BOX_W, BOX_H = 244, 128
 COLS = (44, 360, 676, 992)
@@ -57,7 +57,4 @@ def svg(name: str) -> str:
 
 
 if __name__ == "__main__":
-    for name in THEMES:
-        path = OUT / f"architecture-{name}.svg"
-        path.write_text(svg(name))
-        print("wrote", path)
+    save("architecture", svg)

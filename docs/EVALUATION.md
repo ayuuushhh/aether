@@ -12,10 +12,7 @@
 
 ## 2. Protocol
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/protocol-dark.svg">
-  <img alt="Evaluation protocol: a seed defines a scenario, simulated sensors pass noisy observations to the method under test, and the score compares its estimate with ground truth that the method never receives" src="assets/protocol-light.svg" width="100%">
-</picture>
+<img alt="Evaluation protocol: a seed defines a scenario, simulated sensors pass noisy observations to the method under test, and the score compares its estimate with ground truth that the method never receives" src="assets/protocol.svg" width="100%">
 
 **Figure 1.** One evaluation. The method under test receives the same observations a deployed system would; only the scorer receives the true source.
 

@@ -106,6 +106,8 @@ GitHub hands equations to the reader's browser, and Chrome on a Mac has no maths
 
 Pictures are drawn by code and never edited by hand, so the same code and data always give the same picture.
 
+**One file holds both light and dark.** `save()` in the kit puts both drawings in one SVG, and the page around it decides which shows. Place it with a plain `<img>`, never `<picture>`: on GitHub that can follow the computer's setting, so a light page on a dark Mac got dark pictures.
+
 | File | Draws |
 |---|---|
 | `scripts/brand.py` | The kit: colours, fonts, crosshair, arrows, frames. The only place in `scripts/` with a hex code |
@@ -117,7 +119,7 @@ Pictures are drawn by code and never edited by hand, so the same code and data a
 | `scripts/make_results.py` | Results charts, read from `notebooks/results/` |
 
 ```bash
-python scripts/make_all.py    # redraw everything, light and dark
+python scripts/make_all.py    # redraw everything
 pytest tests/test_brand.py    # colours, fonts, sizes, and no picture out of date
 pytest tests/test_docs.py     # maths style, links and pictures in every document
 pytest tests/test_consistency.py    # code style, spelling, structure, names and quoted results

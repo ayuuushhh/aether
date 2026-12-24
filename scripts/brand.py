@@ -4,6 +4,7 @@ The rules and their reasons are in docs/BRAND.md. Pictures import from here and 
 their own hex codes. Light colours come from aether.style, which the plots use too.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 
 from aether.style import INK, MUTED, PAPER, RULE, SIGNAL
@@ -44,6 +45,33 @@ def page(name: str, height: int, label: str, body: list[str], defs: str = "") ->
 {"".join(body)}
 </svg>
 '''
+
+
+def themed(draw: Callable[[str], str]) -> str:
+    """One file holding the light and the dark drawing; the page it sits on picks which shows.
+
+    A browser tells an SVG image the colour scheme of the page around it. GitHub's <picture>
+    markup can follow the computer's setting instead, so it goes wrong when the two differ.
+    """
+    groups, openings = [], set()
+    for name in ("light", "dark"):
+        opening, _, body = draw(name).strip().partition("\n")
+        body = body.removesuffix("</svg>").replace('id="', f'id="{name}-')
+        body = body.replace("url(#", f"url(#{name}-")  # ids must differ between the two
+        openings.add(opening)
+        groups.append(f'<g class="{name}">{body}</g>')
+    assert len(openings) == 1, "light and dark must share a size and a description"
+    style = (
+        "<style>.dark{display:none}@media (prefers-color-scheme:dark)"
+        "{.light{display:none}.dark{display:inline}}</style>"
+    )
+    return "\n".join([*openings, style, *groups, "</svg>\n"])
+
+
+def save(key: str, draw: Callable[[str], str]) -> None:
+    path = OUT / f"{key}.svg"
+    path.write_text(themed(draw))
+    print("wrote", path)
 
 
 def heat(v: float, name: str) -> str:
