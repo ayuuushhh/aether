@@ -40,7 +40,8 @@ We start small and add types when something needs them. The table above is where
 
 | Version | When | Adds |
 |---|---|---|
-| v1 | Day 3 | Site, Zone, Landmark, Sensor, Investigation, Reading, Estimate, Model |
+| v1 | Day 4 (built 24 Dec, `src/aether/ontology.py`) | Investigation, Reading, Estimate, Model |
+| Not dated | When something uses them | Site, Zone, Landmark, Sensor |
 | v2 | Day 4 | Obstacle, Forecast |
 | v3 | Day 8 | Decision, with its reason |
 | v4 | Day 11 | Document |

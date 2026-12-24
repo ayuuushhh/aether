@@ -82,8 +82,19 @@ def test_record_survives_a_restart(tmp_path):
     assert found.json()["readings"] == READINGS
 
 
+def test_evidence_is_the_readings_that_worked(client):
+    saved = ask(client).json()
+    reply = client.get(f"/investigations/{saved['id']}/evidence")
+    assert reply.status_code == 200
+    evidence = reply.json()
+    assert evidence["model"] == saved["model"]
+    found = [{name: r[name] for name in ("x", "y", "gas")} for r in evidence["readings"]]
+    assert found == READINGS[:2]  # the third one failed
+
+
 def test_unknown_record_is_a_404(client):
     assert client.get("/investigations/999999").status_code == 404
+    assert client.get("/investigations/999999/evidence").status_code == 404
 
 
 @pytest.mark.parametrize(

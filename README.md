@@ -89,7 +89,7 @@ Write-ups: [mixing](docs/journal/05-diffusion-solver.md) · [wind](docs/journal/
 git clone https://github.com/ayuuushhh/aether.git && cd aether
 conda env create -f environment.yml
 conda activate aether
-pytest                                # 69 tests
+pytest                                # 82 tests
 python -m aether.evaluate --scenarios 5   # find 5 hidden leaks
 python -m aether.service              # the leak finder as an API: http://127.0.0.1:8000/docs
 ```
@@ -114,7 +114,7 @@ print(c.shape, f"peak {c.max():.3f}")            # torch.Size([1, 64, 64]) peak 
 
 | Build | Scope | Hours | Status |
 |---|---|---:|---|
-| B1 | Simulator, source inference, first service | 12 | **In progress** · solver, Bayesian source finder and baseline service built; gradients and PINN next |
+| B1 | Simulator, source inference, first service | 12 | **In progress** · solver, Bayesian source finder and baseline service built, each answer linked to its readings; gradients and PINN next |
 | B2 | Shared encoder | 4 | Planned |
 | B3 | Fusion, hybrid source finder | 6 | Planned |
 | B4 | Field generator: diffusion, flow matching | 6 | Planned |

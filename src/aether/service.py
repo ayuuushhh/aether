@@ -72,6 +72,18 @@ class Investigation(BaseModel):
     warnings: list[str]
 
 
+class SavedReading(Reading):
+    id: str
+
+
+class Evidence(BaseModel):
+    """What an answer is based on, looked up from the saved links."""
+
+    estimate: str
+    model: str
+    readings: list[SavedReading]
+
+
 def create_app(
     db_path: Path = DB_PATH,
     make_finder: Callable[[tuple[float, float]], BayesFinder] = BayesFinder,
@@ -94,7 +106,8 @@ def create_app(
             "estimate": asdict(finder.estimate()),
             "warnings": [OVERCONFIDENT] if len(request.readings) >= OVERCONFIDENT_FROM else [],
         }
-        return Investigation(**store.save(request.model_dump(), answer))
+        used = [i for i, r in enumerate(request.readings) if r.gas is not None]
+        return Investigation(**store.save(request.model_dump(), answer, used))
 
     @app.get("/investigations/{investigation_id}")
     def look_up(investigation_id: int) -> Investigation:
@@ -102,6 +115,13 @@ def create_app(
         if record is None:
             raise HTTPException(404, f"No investigation {investigation_id}.")
         return Investigation(**record)
+
+    @app.get("/investigations/{investigation_id}/evidence")
+    def show_evidence(investigation_id: int) -> Evidence:
+        found = store.evidence(investigation_id)
+        if found is None:
+            raise HTTPException(404, f"No investigation {investigation_id}.")
+        return Evidence(**found)
 
     return app
 

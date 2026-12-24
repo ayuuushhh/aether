@@ -72,8 +72,8 @@ These are part of B8's 18 hours; `docs/PLAN.md` has the split.
 
 | # | Topic | Depth | Exercise | Written by | Evidence | Status |
 |---|---|---|---|---|---|---|
-| E1 | Ontology / semantic modelling | Core | Typed entities and relationships, versioned so they can grow without breaking old runs | | | 0 |
-| E2 | Knowledge graphs | Bounded | Follow links between records to answer "which readings support this estimate?" | | | 0 |
+| E1 | Ontology / semantic modelling | Core | Typed entities and relationships, versioned so they can grow without breaking old runs | Claude | `src/aether/ontology.py`, `tests/test_store.py` | 2 |
+| E2 | Knowledge graphs | Bounded | Follow links between records to answer "which readings support this estimate?" | Claude | First query only: `Store.evidence`, `tests/test_store.py`; more on day 10 | 1 |
 | E3 | MCP | Integration | Expose the existing typed tools through an MCP server | | | 0 |
 | E4 | Deterministic and agentic workflows | Core | Fixed investigation loop; agent only for open-ended requests | | | 0 |
 | E5 | Persistent state and memory | Core | Saved, resumable investigations with provenance | | | 0 |

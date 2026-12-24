@@ -9,7 +9,8 @@ One row per piece: what it takes in, what it gives out, and what a company would
 | Sensors | place → gas reading or nothing; mast wind | `sensors.py` | Drone and sensor drivers, or replayed logs, behind the same interface |
 | Leak finder | wind, readings → leak spot, strength, 90% ranges | `finder.py` | A worker that keeps its maps in memory, fed by a stream of readings |
 | Scoring | hidden world, answer → error, range check | `evaluate.py`, `sweep.py` | An evaluation job that runs on every change and blocks bad releases |
-| Baseline service | wind + readings → estimate, warnings, saved record | `service.py`, `store.py` | An API behind a login, with a queue for slow jobs and a managed database |
+| Baseline service | wind + readings → estimate, warnings, saved record | `service.py` | An API behind a login, with a queue for slow jobs and a managed database |
+| Records and links | question, answer, readings used → linked rows; later, the evidence behind an answer | `store.py`, rules in `ontology.py` | A shared database such as PostgreSQL, with tested upgrade scripts; a graph database only if questions follow long chains of links |
 
 **Boundary that matters:** only the simulated sensors and the scorer see the hidden world. The finder is handed the sensors, nothing more.
 

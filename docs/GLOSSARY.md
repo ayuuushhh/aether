@@ -24,5 +24,8 @@ One meaning each, in chat, code and docs. Add a word when we settle it.
 | **guessed spot** | One of the 576 places the leak might be. Exists only in the computer | "stop" |
 | **stop** | A place on the real site where the sensor takes a reading | "guessed spot" |
 | **gas map** | The gas everywhere on the site for one leak and one wind, `(64, 64)` | |
+| **link** | A saved fact joining two records, such as `estimate:1 uses reading:3` | |
+| **ontology** | The rulebook: which kinds of record exist and which links are allowed (`ontology.py`) | "knowledge graph" |
+| **knowledge graph** | The actual records and links that follow the ontology (in `data/aether.db`) | "ontology" |
 | **trust** | How believable a guess is after the readings so far; all trust adds up to 1. The precise word is posterior probability | |
 | **90% range** | Where the finder says the leak is, with 90% confidence. Honest if it holds the truth about 90% of the time | |
