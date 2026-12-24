@@ -1,31 +1,31 @@
-<!-- LOGO PLACEHOLDER: add docs/assets/logo.svg when the design is decided, then uncomment:
-<p align="center"><img src="docs/assets/logo.svg" alt="AETHER logo" width="140"></p>
--->
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img alt="AETHER" src="docs/assets/banner-light.svg" width="100%">
+  <img alt="AETHER: leak source localisation under uncertainty" src="docs/assets/banner-light.svg" width="100%">
 </picture>
 
-**AETHER locates the source of a gas leak from sparse, noisy sensor readings and quantifies the uncertainty of its estimate.** It is being developed to select its own measurements, as the decision layer for drones and other mobile sensors.
+## Find the source. Know how sure you are.
 
-Research prototype, evaluated in simulation only. It does not find real gas leaks and is not ready for use on a drone.
+AETHER takes a handful of noisy gas readings and returns the location of the leak, with a measure of confidence in the answer. It is being built as the decision layer for drones and mobile sensors: read the evidence, locate the source, choose where to measure next.
+
+AETHER is a research prototype. Every result here comes from simulation; it has not been tested on real gas or flown on a drone.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/localisation-dark.svg">
   <img alt="One simulated site: the true gas field and source, 25 sensor readings, and the gas field and source reconstructed from those readings" src="docs/assets/localisation-light.svg" width="100%">
 </picture>
 
-<sub>A median case from 30 simulated sites, each measured at 25 points: the estimate lies 2.9% of the site width from the true source. The dashed circle is the success criterion, 5%. The source was located in 24 of the 30 sites, and in 25 when the sensor noise was redrawn. With 20 readings, 18 to 22 were located.</sub>
+**From 25 readings to a source.** AETHER sees only the readings in the middle panel and one wind measurement. From those it rebuilds the gas field and places the source 2.9% of the site width from the truth, inside the 5% target. This site was chosen as the middle result of the first 30 tested, not the best one. Across 300 sites, the median error from 25 readings is 3.7%.
+
+<br>
+
+## What AETHER does
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-dark.svg">
-  <img alt="Transport model: predicts how gas disperses from a source under wind and mixing; within 1% of an exact solution. Source inference: determines the source location from the readings and quantifies the remaining uncertainty; evaluated on 30 simulated sites. Measurement planning: will select the next measurement by weighing expected information against distance travelled; not yet implemented." src="docs/assets/system-light.svg" width="100%">
+  <img alt="Transport model: predicts where gas travels under wind and mixing, for hundreds of possible sources at once; within 1% of an exact solution. Source inference: turns a few noisy readings into a source location with a measure of confidence; tested on 300 simulated sites. Measurement planning: chooses where to measure next, trading what it would learn against the distance to get there; planned." src="docs/assets/system-light.svg" width="100%">
 </picture>
 
-**Operator interface (planned).** A language model will translate requests into typed tool calls and report results with their sources. It does not solve the physics, generate numerical results or select measurements, and the system runs without it.
-
-**Research question.** When the wind varies and is measured at a single point, can a learned model locate the source in fewer readings than the classical method? This is unresolved. A negative result, with reasons, is a valid outcome.
+**The Aether agent** (planned). Ask in plain English: *"Find the leak in Zone B with 20 readings."* The agent runs the investigation, explains the answer and shows the readings behind it. Every number comes from the physics and inference models, never from the language model, and AETHER works in full without the agent.
 
 <br>
 
@@ -33,221 +33,142 @@ Research prototype, evaluated in simulation only. It does not find real gas leak
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
-  <img alt="System architecture. Built: the simulator, whose true source is withheld from inference; the sensors; source inference; and the investigation record. Planned: measurement planning, which sends the next position back to the sensors; the forecast; and the operator interface" src="docs/assets/architecture-light.svg" width="100%">
+  <img alt="System architecture. Built: the simulator, whose true source is withheld from inference; the sensors; source inference; and the investigation record. Planned: measurement planning, which sends the next position back to the sensors; the forecast; and the Aether agent" src="docs/assets/architecture-light.svg" width="100%">
 </picture>
 
-Solid outlines are built and dashed ones are planned. Each part has a fixed interface, so recorded data or a drone could replace the simulator without changing the rest. [Architecture](docs/ARCHITECTURE.md) lists what each part takes in and gives out.
-
-<details>
-<summary><b>Inside the solver</b></summary>
-<br>
-
-The gas equation, $\partial c/\partial t = -\mathbf{u}\cdot\nabla c + D\nabla^2 c + S$, is solved as bookkeeping on cell borders: what leaves one cell arrives in the next, so gas is lost only at the edges of the site.
-
-| Component | Function | Method |
-|---|---|---|
-| Mixing | `diffusion_rate` | Finite-volume flux, Fick's law |
-| Wind | `wind_rate` | Upwind flux with a van Leer limited correction; never negative, little smearing |
-| Time step | `step` | Dimensional splitting: x, then y (order alternates), then mixing |
-| Step size | `safe_dt` | 80% of the tightest stability limit |
-| Integration | `run` | Batched over `(B, 64, 64)`, many candidate sources at once |
-
-<p align="center"><img src="docs/journal/figures/33-two-passes.svg" alt="Two passes stop a cell being overdrawn" width="560"></p>
-
-Write-ups: [mixing](docs/journal/05-diffusion-solver.md) · [wind](docs/journal/06-wind-solver.md) · [time stepping](docs/journal/07-time-stepping.md)
-
-</details>
+Solid outlines are built; dashed outlines are planned. Every part sits behind a fixed interface, designed so that recorded data or a live drone can take the simulator's place without changing the rest.
 
 <br>
 
-## Quickstart
+## The science
+
+AETHER combines a conservative transport solver with Bayesian inference. Both are written from first principles and tested against known answers.
+
+### Gas transport
+
+Gas concentration $c$ is carried by the wind $\mathbf{u}$, spreads at rate $D$ and is fed by the source $S$:
+
+```math
+\frac{\partial c}{\partial t} \;=\; -\,\nabla \cdot \left( \mathbf{u}\, c \right) \;+\; D\, \nabla^2 c \;+\; S
+```
+
+The solver tracks the gas crossing every border between cells. What leaves one cell enters the next, so moving gas never creates or destroys any. Along one direction:
+
+```math
+c_i^{\,n+1} \;=\; c_i^{\,n} \;-\; \frac{\Delta t}{\Delta x} \left( F_{i+\frac{1}{2}} - F_{i-\frac{1}{2}} \right)
+```
+
+A van Leer limited flux keeps plumes sharp. For wind blowing towards increasing $i$:
+
+```math
+F_{i+\frac{1}{2}} \;=\; u \left[\, c_i \;+\; \left( 1 - \frac{u\, \Delta t}{\Delta x} \right) \frac{a\, b}{a + b} \,\right],
+\qquad
+a = c_i - c_{i-1},
+\quad
+b = c_{i+1} - c_i
+```
+
+The correction applies only where $a$ and $b$ have the same sign. Elsewhere it is zero, which stops false peaks and gas below zero.
+
+### Source inference
+
+Each candidate source has a position $\mathbf{x}_s$ and a strength $q$. AETHER weighs 9,216 candidates, 576 positions at 16 strengths, against every reading $y_k$:
+
+```math
+p\left( \mathbf{x}_s,\, q \mid y_{1:n} \right) \;\propto\; p\left( \mathbf{x}_s,\, q \right) \, \prod_{k=1}^{n} \frac{1}{\sigma_k} \exp\left[ -\frac{1}{2} \left( \frac{y_k - q\, m_k(\mathbf{x}_s)}{\sigma_k} \right)^{2} \right]
+```
+
+Here $m_k(\mathbf{x}_s)$ is the gas the transport model predicts at reading $k$ for a source of strength one. The expected sensor error grows with the signal:
+
+```math
+\sigma_k \;=\; 0.1\, q\, m_k(\mathbf{x}_s) \;+\; 0.5
+```
+
+The answer is the probability-weighted mean position, reported with the range that holds 90% of the probability:
+
+```math
+\hat{\mathbf{x}}_s \;=\; \sum_{\mathbf{x}_s,\, q} \mathbf{x}_s \; p\left( \mathbf{x}_s,\, q \mid y_{1:n} \right)
+```
+
+Code: [`solver.py`](src/aether/solver.py) and [`finder.py`](src/aether/finder.py). Step by step: [transport](docs/journal/06-wind-solver.md) and [inference](docs/journal/10-bayesian-leak-finder.md).
+
+<br>
+
+## Results
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-dark.svg">
+  <img alt="9 readings: 21% of sources located, 83% of 90% ranges contain the source; 16 readings: 53% of sources located, 80% of 90% ranges contain the source; 25 readings: 67% of sources located, 70% of 90% ranges contain the source; 36 readings: 79% of sources located, 67% of 90% ranges contain the source; 49 readings: 87% of sources located, 63% of 90% ranges contain the source" src="docs/assets/results-light.svg" width="100%">
+</picture>
+
+**Tested on 300 simulated sites.** The line shows all 300; the faint dots are five independent runs of 60 sites, each with its own sources, wind and sensor noise.
+
+- **More evidence, better answers.** AETHER locates 67% of sources from 25 readings and 87% from 49. Located means within 5% of the site width.
+- **Built for imperfect sensors.** One reading in ten fails, and the wind measurement is about 5% and 5° off.
+- **Where we are improving.** The 90% ranges should contain the source 90% of the time. They do so 83% of the time at 9 readings and 63% at 49, so AETHER is currently more confident than it should be.
+
+These are evenly spaced readings. Measurement planning is designed to reach the same accuracy with fewer.
+
+| Transport model check | Result |
+|---|---|
+| Error against an exact solution, wind and mixing | **0.73%** along the grid, **0.95%** diagonal |
+| Shape error after a plume travels 40 cells (1D) | **13.5%**, against 64% for the basic upwind method |
+| Gas below zero in diagonal wind | **None** in the case tested |
+
+Every number traces to a [notebook](notebooks/README.md) or a test.
+
+<br>
+
+## Get started
 
 ```bash
 git clone https://github.com/ayuuushhh/aether.git && cd aether
 conda env create -f environment.yml
 conda activate aether
-pytest                                # 82 tests
-python -m aether.evaluate --scenarios 5   # find 5 hidden leaks
-python -m aether.service              # the leak finder as an API: http://127.0.0.1:8000/docs
+python -m aether.evaluate --scenarios 5   # find five hidden leaks
+python -m aether.service                  # AETHER as a local API: http://127.0.0.1:8000/docs
 ```
+
+The API saves every estimate with the readings that produced it. Or call AETHER from Python:
 
 ```python
-import torch
-from aether.solver import run
+from aether.finder import BayesFinder
 
-c = torch.zeros(1, 64, 64)                       # one gas map, (B, H, W)
-c[0, 28:36, 10:18] = 1.0                         # a square puff of gas
-c = run(c, ux=0.5, uy=0.0, D=0.004, dx=1 / 64, t_end=1.0)
-print(c.shape, f"peak {c.max():.3f}")            # torch.Size([1, 64, 64]) peak 0.259
+finder = BayesFinder(wind=(0.45, 0.0))
+for x, y, gas in [(0.3, 0.5, 0.1), (0.5, 0.5, 12.4), (0.7, 0.5, 8.9), (0.7, 0.3, 0.4)]:
+    finder.update(x, y, gas)
+
+leak = finder.estimate()
+print(f"Source near ({leak.x:.2f}, {leak.y:.2f})")          # Source near (0.40, 0.51)
+print(f"90% range across: {leak.x_range[0]:.2f} to {leak.x_range[1]:.2f}")  # 0.33 to 0.51
 ```
 
-<!-- DEMO PLACEHOLDER: recording of a full investigation, once the web app exists (day 13–14). -->
+<br>
+
+## Roadmap
+
+| Stage | What it brings |
+|---|---|
+| **Available now** | Transport model, simulated sensors, source inference, local API with a record of every estimate |
+| **Next** | Gradients through the solver, a physics-informed neural network, changing wind and obstacles |
+| **Planned** | Gas forecasting, camera and sensor fusion, measurement planning, the Aether agent |
+| **Beyond the prototype** | Recorded real gas data, drone simulation with flight and battery limits, supervised trials |
+
+**The question we are testing next.** When the wind keeps changing and is measured at only one point, can a learned model find the source in fewer readings than the classical method above? We will publish the answer either way.
 
 <br>
 
-## Progress
+## Explore the project
 
-End of day 3 of 14 (21 December 2026 to 3 January 2027).
+| Page | What you will find |
+|---|---|
+| [Product](docs/PRODUCT.md) | What AETHER is for, and what finished means |
+| [Architecture](docs/ARCHITECTURE.md) | Each part, its interface and its real-world equivalent |
+| [Experiments](notebooks/README.md) | Every question asked, with code, results and limits |
+| [Learning journal](docs/journal/README.md) | The ideas behind AETHER, explained in plain English |
+| [Plan](docs/PLAN.md) and [progress](docs/PROGRESS.md) | The 14-day build, its decisions and the daily log |
+| [Brand guide](docs/BRAND.md) | How AETHER looks and sounds |
 
-- **Built:** transport model, simulated sensors, Bayesian source inference, and a local service that links each estimate to the readings behind it.
-- **Next:** gradients through the solver, then a physics-informed neural network.
-- **Planned:** forecasting, sensor fusion, measurement planning and the operator interface.
+AETHER is directed and reviewed by Ayush Kumar and written with Claude Code. [Who did what](docs/CURRICULUM.md) is recorded for each concept.
 
-Current state, decisions and the daily log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
-
-<details>
-<summary><b>Builds and schedule</b></summary>
-<br>
-
-| Build | Scope | Hours | Status |
-|---|---|---:|---|
-| B1 | Simulator, source inference, first service | 12 | **In progress** |
-| B2 | Shared encoder | 4 | Planned |
-| B3 | Fusion, hybrid source finder | 6 | Planned |
-| B4 | Field generator: diffusion, flow matching | 6 | Planned |
-| B5 | Forecaster: neural operator | 9 | Planned |
-| B6 | Sensing policy with travel cost | 11 | Planned |
-| B7 | Distil, quantise, serve | 5 | Planned |
-| B8 | LLM operator: agent, tools, ontology, RAG | 18 | Planned |
-
-```mermaid
-gantt
-    dateFormat YYYY-MM-DD
-    axisFormat %d %b
-    section Science
-    B1 Physics and inference   :active, b1, 2026-12-21, 3d
-    B5 Forecaster              :b5, 2026-12-24, 4d
-    B4 Field generator         :b4, 2026-12-26, 1d
-    B2 Shared encoder          :b2, 2026-12-27, 1d
-    B3 Fusion and hybrid       :b3, 2026-12-28, 4d
-    B6 Sensing policy          :b6, 2026-12-29, 2d
-    section Systems
-    B8 LLM operator layer      :b8, 2026-12-23, 10d
-    B7 Shrink and serve        :b7, 2027-01-02, 1d
-    section Write-up
-    Demo and deliverables      :w, 2027-01-02, 2d
-```
-
-</details>
-
-<details>
-<summary><b>Checkpoints and definition of done</b></summary>
-<br>
-
-- [x] **Checkpoint A** · day 3 · one request in, a source estimate with uncertainty out, saved with its links
-- [ ] **Checkpoint B** · day 8 · first answer to the headline question; the agent runs one investigation
-- [ ] **Checkpoint C** · day 12 · identical results with the LLM swapped out; eval scores recorded
-- [x] Solver passes its checks against known answers
-- [ ] A fresh clone runs the full demo on an unseen scenario
-- [ ] Readings needed reported for every strategy over the full test set, whoever wins
-- [ ] 90% intervals contain the truth about 90% of the time, or the gap is reported
-- [ ] Hidden truth appears only in the labelled evaluation view
-
-Full list: [`docs/PRODUCT.md`](docs/PRODUCT.md#done-means-all-of-these-are-true)
-
-</details>
-
-<br>
-
-## Results so far
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-dark.svg">
-  <img alt="Sources located within 5% of the site width, by number of readings: 23% at 6, 20% at 12, 60% at 20, 83% at 25, 80% at 30, 90% at 42. 90% ranges that contain the true source: 83, 85, 87, 73, 70 and 70%" src="docs/assets/results-light.svg" width="100%">
-</picture>
-
-- **Accuracy:** about 25 to 30 evenly spaced readings locate 80% of sources. Choosing the highest reading, the simplest alternative, located 2 of 30 with 20 readings.
-- **Uncertainty:** from 25 readings upward the ranges are too narrow, so the method is overconfident. Error in the measured wind probably explains part of this. It is an open problem.
-- **Limits:** 30 simulated sites per point, so differences of three or four sites may be chance. Steady wind, and the same equations generate the data and interpret it, which favours the method.
-
-<details>
-<summary><b>Transport model checks</b></summary>
-<br>
-
-| Check | Result | Limits |
-|---|---|---|
-| Round blob, wind and mixing, vs exact solution | **0.73%** error, wind aligned · **0.95%**, diagonal | Steady wind, no source term |
-| Smearing: smooth bump carried 40 cells | Upwind **64%** off → limited **13.5%** | 1D, one profile |
-| Positivity in diagonal wind | Unsplit: min −0.40 · split: **never negative** | One initial shape |
-| Time step at 80% vs 100% of the limit | Same accuracy (0.73% vs 0.72%); 80% kept as margin | 110% diverges |
-
-</details>
-
-Notebooks with every plot and mistake: [`notebooks/`](notebooks/README.md). Earlier feasibility checks, each with its limits: [`docs/PROGRESS.md`](docs/PROGRESS.md#evidence-so-far).
-
-<br>
-
-## Learning journal
-
-Each concept gets a plain-English page: diagrams, worked numbers, the tests, and what went wrong.
-
-**[Read the journal](docs/journal/README.md)** · good places to start: [solver, wind](docs/journal/06-wind-solver.md) and [Bayesian leak finder](docs/journal/10-bayesian-leak-finder.md).
-
-Fixed vocabulary: [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
-
-<br>
-
-## Repository
-
-<details>
-<summary><b>Folder map</b></summary>
-<br>
-
-```text
-aether/
-├── src/aether/
-│   ├── solver.py        gas solver: mixing, wind, time stepping
-│   ├── scenarios.py     hidden worlds, one per seed
-│   ├── sensors.py       the only way a method sees the world
-│   ├── finder.py        Bayesian source finder
-│   ├── evaluate.py      scoring against the hidden truth
-│   ├── service.py       the source finder as a local API
-│   ├── store.py         saves readings, estimates and their links
-│   ├── ontology.py      which records and links are allowed
-│   ├── sweep.py         stress test for the finder
-│   ├── style.py         colours and plot style
-│   └── seed.py          one base seed for everything: 42
-├── notebooks/           one per experiment: question, answer, limits
-├── tests/               written before the code where the answer is known
-├── scripts/             README pictures
-├── docs/
-│   ├── PRODUCT.md       definition of done, the demo
-│   ├── PLAN.md          schedule, fixed interfaces, cut order
-│   ├── PROGRESS.md      live state, decisions, evidence, daily log
-│   ├── ARCHITECTURE.md  each piece, its interface, its real-world version
-│   ├── EVALUATION.md    scenario sets, metrics, fairness rules
-│   ├── LLM_LAYER.md     ontology, tools, agent, RAG (draft)
-│   ├── CURRICULUM.md    29 concepts: depth, status, authorship
-│   ├── DESIGN.md        colours, type, tone
-│   ├── GLOSSARY.md
-│   └── journal/         one page per concept, with figures
-└── AETHER_SPEC.md       original charter
-```
-
-</details>
-
-<details>
-<summary><b>Engineering principles</b></summary>
-<br>
-
-- **Test first** where the answer is known: core algorithms and interfaces.
-- **Baseline first:** a model replaces the incumbent only by passing the same held-out tests behind the same interface.
-- **Reproducible:** every seed derives from 42 through `aether.seed`.
-- **Separated truth:** ground truth never reaches a model or agent; it lives in separate storage and appears only in labelled evaluation views.
-- **Honest authorship:** code is written with an AI pair (Claude Code); who wrote what is recorded per concept in [`docs/CURRICULUM.md`](docs/CURRICULUM.md).
-
-</details>
-
-<br>
-
-## Beyond the prototype
-
-Recorded real gas data, then a drone simulator with flight and battery limits, then supervised trials. A C++ core for the solver and edge inference only if profiling justifies it. See [`docs/PLAN.md`](docs/PLAN.md#after-the-two-weeks).
-
-<br>
-
----
-
-<sub>MIT License · [LICENSE](LICENSE)</sub>
-
-<!-- LINKS PLACEHOLDER: technical write-up, demo video, blog post (day 14) -->
+Released under the [MIT License](LICENSE).

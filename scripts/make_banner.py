@@ -5,20 +5,13 @@ itself has no leak term yet. Run: python scripts/make_banner.py
 """
 
 import math
-from pathlib import Path
 
 import torch
+from brand import OUT, SANS, THEMES, W, accent
 
 from aether.solver import safe_dt, step
-from aether.style import INK, MUTED, PAPER, RULE, SIGNAL
 
-OUT = Path(__file__).resolve().parents[1] / "docs" / "assets"
-W, H = 1280, 370
-THEMES = {
-    "dark": {"bg": "#0B0D10", "ink": "#E8EAED", "muted": "#7D838C", "rule": "#262A30", "accent": "#FF6A2B", "bar_end": "#FFC23A"},
-    "light": {"bg": PAPER, "ink": INK, "muted": MUTED, "rule": RULE, "accent": SIGNAL, "bar_end": "#FFA01F"},
-}
-SANS = "'Inter','Helvetica Neue',Helvetica,Arial,sans-serif"
+H = 370
 # The lambda is a shape, not text, so its width never depends on the reader's fonts
 L0, L1 = 63.6, 101.8  # left and right foot; the bar below uses the same two numbers
 LAMBDA = f"M{L0} 176L78.95 136H86.4L{L1} 176H94.3L82.7 142.9L70.85 176Z"
@@ -35,7 +28,8 @@ def plume(t_end: float = 2.0) -> torch.Tensor:
     return c[0]
 
 
-def svg(field: torch.Tensor, th: dict) -> str:
+def svg(field: torch.Tensor, name: str) -> str:
+    th = THEMES[name]
     cmax = field.max().item()
     x0, y0, px, py = 676, 40, 9.0, 4.6  # dot matrix, right half; cells drawn wider than tall
     sx, sy = x0 + 7 * px, y0 + 27 * py
@@ -56,12 +50,10 @@ def svg(field: torch.Tensor, th: dict) -> str:
 <circle cx="{sx:.1f}" cy="{sy:.1f}" r="7" fill="none" stroke="{th["accent"]}" stroke-width="1.2"/>
 <line x1="{sx - 13:.1f}" y1="{sy:.1f}" x2="{sx - 9:.1f}" y2="{sy:.1f}" stroke="{th["accent"]}" stroke-width="1.2"/>
 <line x1="{sx:.1f}" y1="{sy + 9:.1f}" x2="{sx:.1f}" y2="{sy + 13:.1f}" stroke="{th["accent"]}" stroke-width="1.2"/>
-<defs><linearGradient id="heat" x1="0" x2="1" y1="0" y2="0">
-<stop offset="0" stop-color="#E0301E"/><stop offset="0.5" stop-color="#FF6A2B"/><stop offset="1" stop-color="{th["bar_end"]}"/>
-</linearGradient></defs>
+{accent(name)}
 <path d="{LAMBDA}" fill="{th["ink"]}"/>
 <text x="119.35" y="176" font-family="{SANS}" font-size="56" font-weight="500" letter-spacing="18" fill="{th["ink"]}">ETHER</text>
-<rect x="{L0}" y="198" width="{L1 - L0:.1f}" height="2" fill="url(#heat)"/>
+<rect x="{L0}" y="198" width="{L1 - L0:.1f}" height="2" fill="url(#accent)"/>
 <text x="62.25" y="234" font-family="{SANS}" font-size="17" fill="{th["muted"]}">Leak source localisation under uncertainty.</text>
 </svg>
 '''
@@ -69,6 +61,6 @@ def svg(field: torch.Tensor, th: dict) -> str:
 
 if __name__ == "__main__":
     field = plume()
-    for name, th in THEMES.items():
-        (OUT / f"banner-{name}.svg").write_text(svg(field, th))
+    for name in THEMES:
+        (OUT / f"banner-{name}.svg").write_text(svg(field, name))
         print("wrote", OUT / f"banner-{name}.svg")

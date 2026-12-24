@@ -4,8 +4,7 @@ Solid outline = built, dashed = planned. When a part gets built, change its flag
 Run: python scripts/make_architecture.py
 """
 
-from make_banner import THEMES
-from make_hero import OUT, W, text
+from brand import OUT, THEMES, arrow, page, text
 
 H, BOX_W, BOX_H = 480, 244, 128
 COLS = (44, 360, 676, 992)
@@ -16,26 +15,10 @@ PARTS = (
     (1, 0, "Sensors", ("Noisy gas readings and", "one wind measurement"), True),
     (2, 0, "Source inference", ("Source position, strength", "and uncertainty"), True),
     (3, 0, "Measurement planning", ("Position of the next", "measurement"), False),
-    (1, 1, "Operator interface", ("Language model limited", "to typed tools"), False),
+    (1, 1, "Aether agent", ("Plain-English questions,", "answers with evidence"), False),
     (2, 1, "Investigation record", ("Readings, estimates and", "the links between them"), True),
     (3, 1, "Forecast", ("Gas over the next minutes",), False),
 )
-
-
-def arrow(points: list[tuple[float, float]], colour: str, built: bool, both: bool = False) -> str:
-    """A right-angled line with a small open head at its end, or at both ends."""
-    dash = "" if built else 'stroke-dasharray="5 5"'
-    line = "L".join(f"{x} {y}" for x, y in points)
-    out = f'<path d="M{line}" fill="none" stroke="{colour}" stroke-width="1.5" {dash}/>'
-    ends = [(points[-2], points[-1])] + ([(points[1], points[0])] if both else [])
-    for (x0, y0), (x, y) in ends:
-        dx, dy = (x > x0) - (x < x0), (y > y0) - (y < y0)
-        a, b = (
-            (x - 8 * dx - 5 * dy, y - 8 * dy - 5 * dx),
-            (x - 8 * dx + 5 * dy, y - 8 * dy + 5 * dx),
-        )
-        out += f'<path d="M{a[0]} {a[1]}L{x} {y}L{b[0]} {b[1]}" fill="none" stroke="{colour}" stroke-width="1.5"/>'
-    return out
 
 
 def svg(name: str) -> str:
@@ -70,11 +53,7 @@ def svg(name: str) -> str:
     label = "System architecture. " + " ".join(
         f"{t} ({'built' if b else 'planned'}): {' '.join(ls)}." for _, _, t, ls, b in PARTS
     )
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">
-<rect width="{W}" height="{H}" fill="{th["bg"]}"/>
-{"".join(out)}
-</svg>
-'''
+    return page(name, H, label, out)
 
 
 if __name__ == "__main__":

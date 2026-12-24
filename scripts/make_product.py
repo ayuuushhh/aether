@@ -7,26 +7,27 @@ says so. Run: python scripts/make_product.py
 import math
 
 import torch
-from make_banner import THEMES, plume
-from make_hero import LEFT, OUT, SIDE, W, accent, crosshair, dot, frame, heat, investigate, text
+from brand import OUT, THEMES, accent, crosshair, dot, frame, heat, page, text
+from make_banner import plume
+from make_hero import LEFT, SIDE, investigate
 
 H, TOP, ART = 496, 44, 216
 # title, description, and what has been shown so far
 CARDS = (
     (
         "Transport model",
-        ("Predicts how gas disperses from a source", "under wind and mixing. Every estimate", "rests on it."),
+        ("Predicts where gas travels under wind", "and mixing, for hundreds of possible", "sources at once."),
         "Within 1% of an exact solution",
     ),
     (
         "Source inference",
-        ("Determines the source location from the", "readings and quantifies the remaining", "uncertainty."),
-        "Evaluated on 30 simulated sites",
+        ("Turns a few noisy readings into a source", "location, with a measure of confidence."),
+        "Tested on 300 simulated sites",
     ),
     (
         "Measurement planning",
-        ("Will select the next measurement by", "weighing expected information against", "distance travelled."),
-        "Not yet implemented",
+        ("Chooses where to measure next, trading", "what it would learn against the distance", "to get there."),
+        "Planned",
     ),
 )
 
@@ -99,12 +100,7 @@ def svg(name: str) -> str:
         out.append(f'<rect x="{left}" y="{y}" width="38" height="2" fill="url(#accent)"/>')
         out.append(text(left, y + 26, shown, th["ink"], 17))
     label = " ".join(f"{t}: {' '.join(ls)} {s}." for t, ls, s in CARDS)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">
-{accent(name)}
-<rect width="{W}" height="{H}" fill="{th["bg"]}"/>
-{"".join(out)}
-</svg>
-'''
+    return page(name, H, label, out, accent(name) + "\n")
 
 
 if __name__ == "__main__":

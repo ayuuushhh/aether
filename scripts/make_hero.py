@@ -5,10 +5,22 @@ The world and readings are the median case in notebooks/02-finder-stress-test.ip
 Run: python scripts/make_hero.py
 """
 
-from pathlib import Path
-
 import torch
-from make_banner import SANS, THEMES
+from brand import (
+    MAGNIFIED,
+    ON_MAP,
+    OUT,
+    THEMES,
+    brackets,
+    callout,
+    crosshair,
+    dot,
+    frame,
+    heat,
+    limit,
+    page,
+    text,
+)
 
 from aether.evaluate import evenly_spread, score
 from aether.finder import BayesFinder
@@ -16,91 +28,17 @@ from aether.scenarios import make_scenario, simulate
 from aether.sensors import SimSensors
 from aether.style import INK
 
-OUT = Path(__file__).resolve().parents[1] / "docs" / "assets"
 SEED = 60  # the 15th best of 30 sites at 25 readings: a middling case, not a picked one
 N = 5  # readings per side: equal both ways, so each stands for a square patch of the site
-W, H, SIDE, TOP = 1280, 484, 368, 72
+H, SIDE, TOP = 484, 368, 72
 LEFT = (44, 456, 868)  # left edge of each panel
 TARGET = 0.05 * SIDE  # an estimate this close to the true source counts as found
-ON_MAP, MAGNIFIED = 0.5, 0.85  # markers on the map are smaller than the same markers magnified
 GAS_TOP = 20  # gas at or above this is drawn at full strength; only cells beside the leak reach it
-# Background to strongest. Brightness only ever goes one way, so it also reads in greyscale
-HEAT = {
-    "dark": ("#0B0D10", "#33130E", "#8C2614", "#DB441F", "#FF6A2B"),
-    "light": ("#FAFAF8", "#FFE3B8", "#FFB04A", "#F2682A", "#E0401A"),
-}
-
-
-def heat(v: float, name: str) -> str:
-    """Accent colour for v in 0 to 1."""
-    stops = [[int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in HEAT[name]]
-    t = min(max(v, 0), 1) * (len(stops) - 1)
-    k = min(int(t), len(stops) - 2)
-    a, b = stops[k], stops[k + 1]
-    return "#" + "".join(f"{round(p + (q - p) * (t - k)):02X}" for p, q in zip(a, b, strict=True))
 
 
 def level(gas: float) -> float:
     """Gas amount to 0..1. The power lifts weak gas, which would otherwise vanish."""
     return min(max(gas, 0) / GAS_TOP, 1) ** 0.45
-
-
-def dot(x: float, y: float, r: float, fill: str, opacity: float = 1) -> str:
-    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{fill}" fill-opacity="{opacity:.2f}"/>'
-
-
-def accent(name: str) -> str:
-    """The gradient from the banner bar, for use as url(#accent)."""
-    return (
-        '<defs><linearGradient id="accent" x1="0" x2="1" y1="0" y2="0">'
-        '<stop offset="0" stop-color="#E0301E"/><stop offset="0.5" stop-color="#FF6A2B"/>'
-        f'<stop offset="1" stop-color="{THEMES[name]["bar_end"]}"/></linearGradient></defs>'
-    )
-
-
-def text(x: float, y: float, s: str, fill: str, size: int = 18, extra: str = "") -> str:
-    return f'<text x="{x:.1f}" y="{y:.1f}" font-family="{SANS}" font-size="{size}" fill="{fill}" {extra}>{s}</text>'
-
-
-def limit(x: float, y: float, r: float, colour: str) -> str:
-    """The 5% limit: dashed and thin, because it is a distance and not a point."""
-    return (
-        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="none" stroke="{colour}" '
-        'stroke-width="1" stroke-dasharray="4 5"/>'
-    )
-
-
-def crosshair(
-    x: float, y: float, name: str, colour: str = "accent", scale: float = 1
-) -> str:
-    """One located point: "ink" for the true source, "accent" for what AETHER estimates or picks.
-
-    The banner's source marker, a little larger: thin ring, open centre, four short ticks.
-    """
-    r, near, far = 9 * scale, 12 * scale, 19 * scale  # ring radius, then where each tick starts and ends
-    ticks = "".join(
-        f"M{x + a * near:.1f} {y + b * near:.1f}L{x + a * far:.1f} {y + b * far:.1f}"
-        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
-    )
-    th = THEMES[name]
-    circle = f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="none"'
-    halo, line = (
-        f'{circle} stroke="{c}" stroke-width="{w}"/><path d="{ticks}" stroke="{c}" stroke-width="{w}"/>'
-        for c, w in ((th["bg"], 4.5), (th[colour], 1.3 if scale == ON_MAP else 1.6))
-    )
-    # the background-coloured halo keeps the thin lines readable on top of gas
-    return dot(x, y, r, th["bg"], 0.8) + halo + line + dot(x, y, 1.6 * scale, th[colour])
-
-
-def brackets(x: float, y: float, half: float, colour: str) -> str:
-    """Four open corners of a square around (x, y)."""
-    arm = 8
-    path = "".join(
-        f"M{x + a * half:.1f} {y + b * (half - arm):.1f}V{y + b * half:.1f}H{x + a * (half - arm):.1f}"
-        for a in (-1, 1)
-        for b in (-1, 1)
-    )
-    return f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="1.6"/>'
 
 
 def close_up(name: str, true: tuple[float, float], found: tuple[float, float]) -> list[str]:
@@ -137,17 +75,6 @@ def close_up(name: str, true: tuple[float, float], found: tuple[float, float]) -
         text(cx, true_y, "True source", th["ink"], 15, mid),
         text(cx, limit_y, "5% of site width", th["ink"], 15, mid),
     ]
-
-
-def callout(x: float, y: float, s: str, colour: str, side: int) -> str:
-    """A name beside a map marker, joined by a thin line. side: 1 = to the right, -1 = left."""
-    line = f'<path d="M{x + side * 15:.1f} {y:.1f}H{x + side * 62:.1f}" stroke="{colour}"/>'
-    anchor = "start" if side == 1 else "end"
-    return line + text(x + side * 70, y + 6, s, colour, extra=f'text-anchor="{anchor}"')
-
-
-def frame(x: float, y: float, w: float, h: float, colour: str) -> str:
-    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="none" stroke="{colour}"/>'
 
 
 def gas_panel(gas: torch.Tensor, left: float, name: str) -> list[str]:
@@ -201,11 +128,7 @@ def svg(name: str, world, truth, readings, rebuilt, answer) -> str:
         "One simulated site: the true gas field and source, 25 sensor readings, "
         "and the gas field and source reconstructed from those readings."
     )
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">
-<rect width="{W}" height="{H}" fill="{th["bg"]}"/>
-{"".join(out)}
-</svg>
-'''
+    return page(name, H, label, out)
 
 
 def investigate():

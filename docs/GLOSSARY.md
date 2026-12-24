@@ -29,3 +29,4 @@ One meaning each, in chat, code and docs. Add a word when we settle it.
 | **knowledge graph** | The actual records and links that follow the ontology (in `data/aether.db`) | "ontology" |
 | **trust** | How believable a guess is after the readings so far; all trust adds up to 1. The precise word is posterior probability | |
 | **90% range** | Where the finder says the leak is, with 90% confidence. Honest if it holds the truth about 90% of the time | |
+| **Aether agent** | The planned way to use AETHER in plain English. It calls tools and quotes their results; it never works out a number itself. Inside the code and plan: the LLM layer | "operator interface", "LLM operator" in anything outsiders read |

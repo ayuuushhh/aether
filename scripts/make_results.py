@@ -1,53 +1,56 @@
-"""Draw the README results chart (light and dark) from the saved runs of notebook 02.
+"""Draw the README results chart (light and dark) from notebook 02, section 8.
 
-One line, one set of sensor noise: the 25-reading point uses the "notebook 02" noise draw.
+Five independent runs of 60 sites. The line is all 300 sites; the faint dots are single runs.
 Run: python scripts/make_results.py
 """
 
 import csv
 
-from make_banner import THEMES
-from make_hero import OUT, W, dot, text
+from brand import OUT, THEMES, dot, page, text
 
 from aether.evaluate import TARGET
 
-RESULTS = OUT.parents[1] / "notebooks" / "results"
-H, TOP, PLOT_W, PLOT_H = 500, 84, 512, 320
-LEFT = (100, 724)
-MOST = 45  # right end of the readings axis
-BELOW = (0, 28)
-# number labels that would sit on a line go somewhere else: (right, down)
-LOCATED_LABELS = {20: (30, 14), 25: (0, -16), 42: (0, -16)}
+RESULTS = OUT.parents[1] / "notebooks" / "results" / "02-300-sites.csv"
+GRIDS = (9, 16, 25, 36, 49)  # square grids only, so nothing but the spacing changes
+H, TOP, PLOT_W, PLOT_H = 540, 92, 484, 340
+LEFT = (128, 752)  # left end of each plot; its numbers and axis name sit to the left of that
+MOST = 52  # right end of the readings axis
+# Labels sit beside the points, clear of the line and of the runs' dots.
+BELOW_RIGHT = {n: (32, 22) for n in GRIDS}
+ABOVE_RIGHT = {n: (32, -10) for n in GRIDS} | {9: (-32, 6)}  # 9 would touch the ideal line
 
 
-def load() -> dict[int, tuple[int, int, int]]:
-    """readings -> (sites, sources located, ranges holding the truth)."""
-    runs: dict[int, list[dict]] = {}
-    with open(RESULTS / "02-finder-stress-test.csv") as f:
-        for r in csv.DictReader(f):
-            if (r["wind"], float(r["fail_rate"]), float(r["belief"])) == ("mast", 0.1, 1.0):
-                runs.setdefault(int(r["readings"]), []).append(r)
-    with open(RESULTS / "02-25-readings.csv") as f:
-        runs[25] = [r for r in csv.DictReader(f) if r["noise_draw"] == "notebook 02"]
-    assert all(len(rows) == 30 for rows in runs.values())
-    return {
-        n: (
-            len(rows),
-            sum(float(r["error"]) <= TARGET for r in rows),
-            sum(int(r["x_covered"]) + int(r["y_covered"]) for r in rows),
-        )
-        for n, rows in sorted(runs.items())
-    }
+def load() -> dict[int, dict[str, list[float]]]:
+    """readings -> share located and share of ranges holding the truth, one value per run."""
+    with open(RESULTS) as f:
+        rows = list(csv.DictReader(f))
+    runs = sorted({r["run"] for r in rows})
+    out = {}
+    for n in GRIDS:
+        by_run = [[r for r in rows if int(r["readings"]) == n and r["run"] == k] for k in runs]
+        assert all(len(b) == 60 for b in by_run)
+        out[n] = {
+            "located": [sum(float(r["error"]) <= TARGET for r in b) / 60 for b in by_run],
+            "held": [
+                sum(int(r["x_covered"]) + int(r["y_covered"]) for r in b) / 120 for b in by_run
+            ],
+        }
+    return out
+
+
+def mean(values: list[float]) -> float:
+    return sum(values) / len(values)  # runs are the same size, so this is also the pooled share
 
 
 def panel(
     left: float,
     name: str,
     title: str,
-    shares: dict[int, float],
+    axis: str,
+    data: dict[int, list[float]],
     goal: float,
     goal_label: str,
-    labels: dict,
+    label_at: dict,
 ) -> list[str]:
     th = THEMES[name]
     ink = th["ink"]
@@ -55,59 +58,68 @@ def panel(
     def at(n: float, share: float) -> tuple[float, float]:
         return left + PLOT_W * n / MOST, TOP + PLOT_H * (1 - share)
 
-    out = [text(left - 56, 42, title, ink, 23, 'font-weight="500"')]
-    for share in (0, 0.5, 1):
-        y = at(0, share)[1]
-        out.append(f'<path d="M{left} {y}H{left + PLOT_W}" stroke="{th["rule"]}"/>')
-        out.append(text(left - 12, y + 6, f"{share:.0%}", ink, 17, 'text-anchor="end"'))
+    edge = left - 84
+    out = [text(edge, 44, title, ink, 23, 'font-weight="500"')]
+    for percent in range(0, 101, 20):
+        y = at(0, percent / 100)[1]
+        out.append(f'<path d="M{left} {y:.1f}H{left + PLOT_W}" stroke="{th["rule"]}"/>')
+        out.append(text(left - 12, y + 6, str(percent), ink, 17, 'text-anchor="end"'))
+    middle = TOP + PLOT_H / 2
+    turn = f'text-anchor="middle" transform="rotate(-90 {edge + 14} {middle})"'
+    out.append(text(edge + 14, middle, axis, ink, 17, turn))
     y = at(0, goal)[1]
     out.append(
-        f'<path d="M{left} {y}H{left + PLOT_W}" stroke="{th["accent"]}" stroke-width="1.5" stroke-dasharray="5 5"/>'
+        f'<path d="M{left} {y:.1f}H{left + PLOT_W}" stroke="{th["accent"]}" stroke-width="1.5" stroke-dasharray="5 5"/>'
     )
-    out.append(text(left + 4, y - 10, goal_label, ink, 17))
-    points = [at(n, share) for n, share in shares.items()]
+    out.append(text(left + 6, y - 9, goal_label, ink, 17))
+    out += [dot(*at(n, v), 3.5, th["muted"], 0.7) for n, values in data.items() for v in values]
+    points = [at(n, mean(values)) for n, values in data.items()]
     line = "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
     out.append(f'<path d="M{line}" fill="none" stroke="{ink}" stroke-width="2"/>')
-    for n, (x, y) in zip(shares, points, strict=True):
+    halo = f'text-anchor="middle" stroke="{th["bg"]}" stroke-width="5" paint-order="stroke"'
+    for (n, values), (x, y) in zip(data.items(), points, strict=True):
+        right, down = label_at[n]
         out.append(dot(x, y, 7, th["bg"]) + dot(x, y, 5, ink))
-        right, down = labels.get(n, BELOW)
-        out.append(text(x + right, y + down, f"{shares[n]:.0%}", ink, 17, 'text-anchor="middle"'))
-        out.append(text(x, TOP + PLOT_H + 28, str(n), ink, 17, 'text-anchor="middle"'))
+        out.append(text(x + right, y + down, f"{mean(values):.0%}", ink, 17, halo))
+        out.append(text(x, TOP + PLOT_H + 30, str(n), ink, 17, 'text-anchor="middle"'))
     out.append(
-        text(left + PLOT_W / 2, H - 30, "Number of readings", ink, 17, 'text-anchor="middle"')
+        text(left + PLOT_W / 2, H - 28, "Number of readings", ink, 17, 'text-anchor="middle"')
     )
     return out
 
 
-def svg(name: str, runs: dict[int, tuple[int, int, int]]) -> str:
-    located = {n: found / sites for n, (sites, found, _) in runs.items()}
-    held = {n: h / (2 * sites) for n, (sites, _, h) in runs.items()}  # two ranges a site: x and y
+def svg(name: str, runs: dict[int, dict[str, list[float]]]) -> str:
+    located = {n: r["located"] for n, r in runs.items()}
+    held = {n: r["held"] for n, r in runs.items()}  # two ranges a site: across and down
     out = panel(
         LEFT[0],
         name,
-        "Sources located within 5% of site width",
+        "Finding the source",
+        "Sources located (%)",
         located,
         0.8,
         "Goal, 80%",
-        LOCATED_LABELS,
+        BELOW_RIGHT,
     )
     out += panel(
-        LEFT[1], name, "90% ranges that contain the true source", held, 0.9, "Expected, 90%", {}
+        LEFT[1],
+        name,
+        "Confidence in the answer",
+        "90% ranges containing the source (%)",
+        held,
+        0.9,
+        "Ideal, 90%",
+        ABOVE_RIGHT,
     )
     label = "; ".join(
-        f"{n} readings: {located[n]:.0%} of sources located, {held[n]:.0%} of ranges contain the truth"
+        f"{n} readings: {mean(located[n]):.0%} of sources located, {mean(held[n]):.0%} of 90% ranges contain the source"
         for n in runs
     )
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">
-<rect width="{W}" height="{H}" fill="{THEMES[name]["bg"]}"/>
-{"".join(out)}
-</svg>
-'''
+    return page(name, H, label, out)
 
 
 if __name__ == "__main__":
     runs = load()
-    print(runs)
     for name in THEMES:
         path = OUT / f"results-{name}.svg"
         path.write_text(svg(name, runs))

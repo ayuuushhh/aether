@@ -1,4 +1,4 @@
-"""The AETHER look: ink on paper with one signal orange. Meanings are in docs/DESIGN.md."""
+"""The AETHER look: ink on paper with one signal orange. Meanings are in docs/BRAND.md."""
 
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap

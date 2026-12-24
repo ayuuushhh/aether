@@ -18,6 +18,7 @@ from aether.sensors import SimSensors
 
 # readings: (nx, ny)
 GRIDS = {6: (3, 2), 12: (4, 3), 20: (5, 4), 25: (5, 5), 30: (6, 5), 42: (7, 6)}
+GRIDS |= {n * n: (n, n) for n in (3, 4, 6, 7)}  # square grids, so only the spacing changes
 Reading = tuple[float, float, float | None]
 
 

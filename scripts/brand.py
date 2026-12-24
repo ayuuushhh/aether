@@ -1,0 +1,126 @@
+"""AETHER's drawing kit: every colour, font and mark used in a README picture.
+
+The rules and their reasons are in docs/BRAND.md. Pictures import from here and never write
+their own hex codes. Light colours come from aether.style, which the plots use too.
+"""
+
+from pathlib import Path
+
+from aether.style import INK, MUTED, PAPER, RULE, SIGNAL
+
+OUT = Path(__file__).resolve().parents[1] / "docs" / "assets"
+W = 1280  # every README picture is this wide, so text is the same size in all of them
+THEMES = {
+    "dark": {"bg": "#0B0D10", "ink": "#E8EAED", "muted": "#7D838C", "rule": "#262A30", "accent": "#FF6A2B", "bar_end": "#FFC23A"},
+    "light": {"bg": PAPER, "ink": INK, "muted": MUTED, "rule": RULE, "accent": SIGNAL, "bar_end": "#FFA01F"},
+}
+SANS = "'Inter','Helvetica Neue',Helvetica,Arial,sans-serif"
+# Background to strongest. Brightness only ever goes one way, so it also reads in greyscale
+HEAT = {
+    "dark": ("#0B0D10", "#33130E", "#8C2614", "#DB441F", "#FF6A2B"),
+    "light": ("#FAFAF8", "#FFE3B8", "#FFB04A", "#F2682A", "#E0401A"),
+}
+ON_MAP, MAGNIFIED = 0.5, 0.85  # markers on the map are smaller than the same markers magnified
+
+
+def page(name: str, height: int, label: str, body: list[str], defs: str = "") -> str:
+    """A finished picture: background, body, and a description for screen readers."""
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}" role="img" aria-label="{label}">
+{defs}<rect width="{W}" height="{height}" fill="{THEMES[name]["bg"]}"/>
+{"".join(body)}
+</svg>
+'''
+
+
+def heat(v: float, name: str) -> str:
+    """Accent colour for v in 0 to 1."""
+    stops = [[int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in HEAT[name]]
+    t = min(max(v, 0), 1) * (len(stops) - 1)
+    k = min(int(t), len(stops) - 2)
+    a, b = stops[k], stops[k + 1]
+    return "#" + "".join(f"{round(p + (q - p) * (t - k)):02X}" for p, q in zip(a, b, strict=True))
+
+
+def dot(x: float, y: float, r: float, fill: str, opacity: float = 1) -> str:
+    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{fill}" fill-opacity="{opacity:.2f}"/>'
+
+
+def accent(name: str) -> str:
+    """The gradient from the banner bar, for use as url(#accent)."""
+    return (
+        '<defs><linearGradient id="accent" x1="0" x2="1" y1="0" y2="0">'
+        '<stop offset="0" stop-color="#E0301E"/><stop offset="0.5" stop-color="#FF6A2B"/>'
+        f'<stop offset="1" stop-color="{THEMES[name]["bar_end"]}"/></linearGradient></defs>'
+    )
+
+
+def text(x: float, y: float, s: str, fill: str, size: int = 18, extra: str = "") -> str:
+    return f'<text x="{x:.1f}" y="{y:.1f}" font-family="{SANS}" font-size="{size}" fill="{fill}" {extra}>{s}</text>'
+
+
+def limit(x: float, y: float, r: float, colour: str) -> str:
+    """The 5% limit: dashed and thin, because it is a distance and not a point."""
+    return (
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="none" stroke="{colour}" '
+        'stroke-width="1" stroke-dasharray="4 5"/>'
+    )
+
+
+def crosshair(
+    x: float, y: float, name: str, colour: str = "accent", scale: float = 1
+) -> str:
+    """One located point: "ink" for the true source, "accent" for what AETHER estimates or picks.
+
+    The banner's source marker, a little larger: thin ring, open centre, four short ticks.
+    """
+    r, near, far = 9 * scale, 12 * scale, 19 * scale  # ring radius, then where each tick starts and ends
+    ticks = "".join(
+        f"M{x + a * near:.1f} {y + b * near:.1f}L{x + a * far:.1f} {y + b * far:.1f}"
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
+    )
+    th = THEMES[name]
+    circle = f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="none"'
+    halo, line = (
+        f'{circle} stroke="{c}" stroke-width="{w}"/><path d="{ticks}" stroke="{c}" stroke-width="{w}"/>'
+        for c, w in ((th["bg"], 4.5), (th[colour], 1.3 if scale == ON_MAP else 1.6))
+    )
+    # the background-coloured halo keeps the thin lines readable on top of gas
+    return dot(x, y, r, th["bg"], 0.8) + halo + line + dot(x, y, 1.6 * scale, th[colour])
+
+
+def brackets(x: float, y: float, half: float, colour: str) -> str:
+    """Four open corners of a square around (x, y)."""
+    arm = 8
+    path = "".join(
+        f"M{x + a * half:.1f} {y + b * (half - arm):.1f}V{y + b * half:.1f}H{x + a * (half - arm):.1f}"
+        for a in (-1, 1)
+        for b in (-1, 1)
+    )
+    return f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="1.6"/>'
+
+
+def callout(x: float, y: float, s: str, colour: str, side: int) -> str:
+    """A name beside a map marker, joined by a thin line. side: 1 = to the right, -1 = left."""
+    line = f'<path d="M{x + side * 15:.1f} {y:.1f}H{x + side * 62:.1f}" stroke="{colour}"/>'
+    anchor = "start" if side == 1 else "end"
+    return line + text(x + side * 70, y + 6, s, colour, extra=f'text-anchor="{anchor}"')
+
+
+def frame(x: float, y: float, w: float, h: float, colour: str) -> str:
+    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="none" stroke="{colour}"/>'
+
+
+def arrow(points: list[tuple[float, float]], colour: str, built: bool, both: bool = False) -> str:
+    """A right-angled line with a small open head at its end, or at both ends."""
+    dash = "" if built else 'stroke-dasharray="5 5"'
+    line = "L".join(f"{x} {y}" for x, y in points)
+    out = f'<path d="M{line}" fill="none" stroke="{colour}" stroke-width="1.5" {dash}/>'
+    ends = [(points[-2], points[-1])] + ([(points[1], points[0])] if both else [])
+    for (x0, y0), (x, y) in ends:
+        dx, dy = (x > x0) - (x < x0), (y > y0) - (y < y0)
+        a, b = (
+            (x - 8 * dx - 5 * dy, y - 8 * dy - 5 * dx),
+            (x - 8 * dx + 5 * dy, y - 8 * dy + 5 * dx),
+        )
+        out += f'<path d="M{a[0]} {a[1]}L{x} {y}L{b[0]} {b[1]}" fill="none" stroke="{colour}" stroke-width="1.5"/>'
+    return out

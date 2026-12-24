@@ -83,7 +83,7 @@ Seeds 42 to 71, 30 worlds. Found = within 5% of the site width.
 |---|---|
 | 20 even readings | 22 of 30, then 18 of 30 with fresh noise |
 | Highest reading wins (simplest rival) | 2 of 30 |
-| Readings needed to find 80% | about 25 to 30 (25 readings: 24 and 25 of 30; 30 readings: 24 of 30) |
+| Readings needed to find 80% | about 36 to 42, from 300 sites (25 readings: 67%; 36: 79%; 42: 83%). The first 30 sites suggested 25 to 30, which was luck |
 | 90% ranges with 20 readings | held the truth 54 of 60, then 52 of 60 |
 | 90% ranges with 30 or 42 readings | 42 of 60: **too sure of itself** |
 
@@ -113,7 +113,7 @@ Today the finder believes the mast completely. It could treat the mast as "about
 | Guided readings | Where the sensor goes next |
 | Hybrid | Which guesses get tried |
 
-Compare and trust stay the same. The number to beat is **30 even readings**.
+Compare and trust stay the same. The number to beat is **about 36 to 42 even readings**.
 
 ## Interview lines (draft)
 
