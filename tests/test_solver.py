@@ -11,7 +11,7 @@ torch.set_default_dtype(torch.float64)  # exact-answer checks need double precis
 
 
 def test_diffusion_hand_example():
-    """One unit of gas in the centre of a 3x3 grid spreads to its four side neighbours. Analytical verified."""
+    """One unit of gas in the centre of a 3x3 grid spreads to its four side neighbours."""
     c = torch.zeros(1, 3, 3)
     c[0, 1, 1] = 1.0
     expected = torch.tensor(
@@ -170,7 +170,7 @@ def test_run_swaps_which_direction_goes_first():
     """Mirror-image wind on a mirror-image blob: swapping the order keeps it far more even."""
     centres = (torch.arange(64.0) + 0.5) / 64
     ux = (0.2 + 0.3 * centres)[None, :, None].expand(1, 64, 65)  # stronger lower down, (1, 64, 65)
-    uy = (0.2 + 0.3 * centres)[None, None, :].expand(1, 65, 64)  # stronger further right, (1, 65, 64)
+    uy = (0.2 + 0.3 * centres)[None, None, :].expand(1, 65, 64)  # stronger rightward, (1, 65, 64)
     D, dx, t_end = 0.004, 1 / 64, 0.5
     c0 = _blob(0.3, 0.3, 0.05**2, 1.0)
 
