@@ -90,6 +90,7 @@
 | 2026-12-24 | Success is measured by **sample efficiency**: the readings needed to find 80% of held-out leaks within 5% of the site width; fewer is better. Shown beside it: leaks found with the same 20 readings, and distance flown (from day 10). Why: accuracy comes first, failed runs still count, and it is a known machine learning term, so people relate to it. The even grid's number to beat is about 36 to 42. Agreed by Ayush. Evidence: [notebook 02, section 8](../notebooks/02-finder-stress-test.ipynb) |
 | 2026-12-24 | README and its pictures use advanced technical language, like a paper's abstract and methods, with no slogans. Replaces the landing-page voice agreed earlier the same day; the journal stays in plain English. Rules in `docs/BRAND.md`. Asked for by Ayush. Evidence: none, a choice about wording |
 | 2026-12-24 | The "Written by" column is removed from `docs/CURRICULUM.md`. Authorship is stated once, in the README. Why: the matrix tracks coverage and evidence, and the comparison distracted from both. Asked for by Ayush. Evidence: none, a choice about wording |
+| 2026-12-24 | Engineering documents follow one standard: a status block, numbered sections, C4 and UML-style diagrams drawn by `scripts/make_blueprints.py`, requirements with IDs and a check, and stated limits. `ARCHITECTURE`, `PRODUCT`, `EVALUATION` and `LLM_LAYER` are rewritten to it, keeping their agreed content. Maths is LaTeX everywhere, the journal included, with one symbol per quantity in `docs/GLOSSARY.md`. `tests/test_docs.py` checks maths, links and pictures. Diagrams are SVG from our own kit, not Mermaid, so they match the README. Asked for by Ayush; the structure is Claude's. Evidence: none, a choice about documentation |
 
 **Proposed by Claude, not agreed**
 
@@ -252,18 +253,18 @@ Our shared student notes, newest day first. Short, plain English, one entry per 
 **Key learning points**
 - **Flux = gas crossing one border per second.** What leaves one cell arrives in the next, so the total only changes at the edges.
 - **Every term ends the same way:** change = in − out (`_net_inflow`). Each term only has to say how much crosses each border.
-- **Upwind takes gas from where the wind comes from.** `[10, 4, 2]`, `u = 0.5` → changes `−5, +3, +1`.
+- **Upwind takes gas from where the wind comes from.** $[10, 4, 2]$, $u = 0.5$ → changes $-5, +3, +1$.
 - **Keeping the total right ≠ being right.** Central kept the total but failed the hand examples.
 - **Smearing:** upwind sends the whole cell's value ahead, so plumes come out too wide. A smooth bump carried 40 cells was 64% off.
-- **The fix sends the average of the slice that actually leaves.** `12, 10, 4`, 40% of the cell crosses → send 9.1, not 10. Error 64% → 13.5%.
+- **The fix sends the average of the slice that actually leaves.** $12, 10, 4$, 40% of the cell crosses → send 9.1, not 10. Error 64% → 13.5%.
 - **A cell stores one number;** the guess of what's inside it is rebuilt each step and thrown away.
-- **C = how far gas moves in one step, in cells:** `u Δt / Δx`. `C = 1` is the safe limit.
+- **C = how far gas moves in one step, in cells:** $u \Delta t / \Delta x$. $C = 1$ is the safe limit.
 - **Two moves from one cell at once can overdraw it.** Doing left–right then up–down means the second sees what's left.
-- **The solver matches an exact answer:** a blob slides by `u t` and widens by `2Dt`; error under 1%.
+- **The solver matches an exact answer:** a blob slides by $u t$ and its squared width grows by $2Dt$; error under 1%.
 - **The test is the prediction written as code.** Break the code on purpose to check a test can fail (mutation testing).
 
 **Still fuzzy / to come back to**
-- Why `1 − C` gives the slice's average (about 60%). Clean version: `docs/journal/06-wind-solver.md`, "1 − C, the clean version".
+- Why $1 - C$ gives the slice's average (about 60%). Clean version: `docs/journal/06-wind-solver.md`, "1 − C, the clean version".
 - From day 1, still open: double the wind, same leak. Does a downwind sensor read higher, lower or the same?
 - How the error score becomes "how sure we are" (Bayes, next).
 
@@ -297,10 +298,10 @@ Our shared student notes, newest day first. Short, plain English, one entry per 
 - **The LLM is a translator, not the scientist.** It turns a request into a tool call and a result into an answer. The physics code does the rest.
 - **Three LLM pieces, three jobs.** The ontology says what exists and how it links, RAG finds the right text, and the agent decides what to look up.
 - **SQLite is one file that remembers everything.** Big arrays stay outside it as normal files.
-- **The gas equation is bookkeeping for one cell:** change = wind brings + mixing evens out + leak adds. Our cell: `+3 + 0.4 + 0 = 3.4`.
-- **`∇c` is an arrow to more gas; `∇²c` compares a cell with its neighbours.**
-- **Forward Euler: new = old + Δt × rate now.** It is integration with rectangles.
-- **Blow-up rule: a cell can't give away more gas than it has in one step.** For our grid, `Δt` about 0.01; tested: 0.010 settles, 0.011 blows up.
+- **The gas equation is bookkeeping for one cell:** change = wind brings + mixing evens out + leak adds. Our cell: $3 + 0.4 + 0 = 3.4$.
+- **The gradient is an arrow to more gas; the Laplacian compares a cell with its neighbours.** Written $\nabla c$ and $\nabla^2 c$.
+- **Forward Euler:** $\text{new} = \text{old} + \Delta t \times \text{rate now}$. It is integration with rectangles.
+- **Blow-up rule: a cell can't give away more gas than it has in one step.** For our grid, $\Delta t$ is about 0.01; tested: 0.010 settles, 0.011 blows up.
 - **Forward = leak → gas map. Backward = readings → leak,** done by running forward on many guesses and keeping the best fit.
 
 **Still fuzzy / to come back to**

@@ -32,6 +32,8 @@ How AETHER looks and sounds, written so the next picture or page matches the las
 - **A located point** is the thin crosshair. Ink for the true source, orange for the estimate and the next measurement.
 - **A distance or limit** is a thin dashed circle or line.
 - **Solid outline** means built. **Dashed** means planned.
+- **A tinted area** is a boundary: a process, a machine or a trust domain. Its name sits top left.
+- **Arrows** point the way data flows. In sequence diagrams, grey arrows are returns.
 - **Charts:** both axes labelled, with units. Show separate runs as faint dots behind the average. State the sample size in the text beside the chart.
 - **Nothing decorative.** No numbered tags, no small grey captions, no label that repeats a title. If removing it loses nothing, remove it.
 - Hidden truth is always labelled as such.
@@ -56,7 +58,30 @@ Use the field's own words: inverse problem, forward model, posterior, credible i
 - **Every claim has a number, and every number has a source** in a notebook or a test.
 - **Say the limits once, plainly.** Simulation only, not tested on real gas. No apology, no burying.
 - **Never write:** revolutionary, cutting-edge, seamless, unlock, AI-powered, game-changing.
-- The journal keeps its own voice: plain teaching notes. This guide covers the README, pictures, the web page and anything shown to outsiders.
+- The journal keeps its own voice: plain teaching notes. The maths rules below apply to it all the same.
+
+## Engineering documents
+
+These rules cover `ARCHITECTURE.md`, `PRODUCT.md`, `EVALUATION.md`, `LLM_LAYER.md` and any later design document.
+
+1. **Status block** first: scope, status, related documents. Say what is agreed, draft, built and planned.
+2. **Numbered sections,** general to specific, so a review can cite "Section 6".
+3. **A diagram for anything with structure.** A table is for attributes, never for how parts connect.
+4. **Numbered captions** (**Figure 3.**) that say what to notice, not only what it is.
+5. **Every claim is checkable:** name the test, notebook or function. Say so when a check does not exist.
+6. **Requirements** have an ID, a way to verify them and an honest status.
+7. **Decisions** name the alternative and the consequence.
+8. **Limits, failure modes and debt** get their own sections.
+
+| To show | Use |
+|---|---|
+| Who and what the system talks to | C4 context diagram |
+| Modules and what each may see | C4 component diagram with trust boundaries |
+| One request over time | Sequence diagram |
+| Stored records | Entity-relationship diagram |
+| Data through an algorithm | Data flow with tensor shapes |
+| Steps with a decision | Flowchart |
+| Where it runs | Deployment diagram |
 
 ## Maths
 
@@ -64,6 +89,9 @@ Show the equation where it earns trust, on its own line in a `math` block, never
 
 GitHub hands equations to the reader's browser, and Chrome on a Mac has no maths font for tall brackets. So:
 
+- Use a fenced `math` block for display and single dollar signs inline. Never double dollar signs, and never Unicode maths in code ticks: code ticks are for code.
+- One symbol per quantity, from the notation table in [`GLOSSARY.md`](GLOSSARY.md#notation). Define each symbol where it first appears.
+- Inline, avoid a backslash before punctuation (`\,` `\;` `\{`): GitHub strips the backslash. Write `\lvert u \rvert`, not `|u|`, inside tables.
 - Start each `math` block with `\LARGE`.
 - Avoid `\left(` and `\right)` around fractions: give the fraction its own symbol and its own line instead.
 - Type bold letters directly (𝐱, 𝐮); GitHub drops `\mathbf`.
@@ -80,11 +108,13 @@ Pictures are drawn by code and never edited by hand, so the same code and data a
 | `scripts/make_hero.py` | Truth, readings, reconstruction |
 | `scripts/make_product.py` | The three capabilities |
 | `scripts/make_architecture.py` | Parts and what flows between them |
+| `scripts/make_blueprints.py` | Engineering diagrams for `docs/` |
 | `scripts/make_results.py` | Results charts, read from `notebooks/results/` |
 
 ```bash
 python scripts/make_all.py    # redraw everything, light and dark
 pytest tests/test_brand.py    # colours, fonts, sizes, and no picture out of date
+pytest tests/test_docs.py     # maths style, links and pictures in every document
 ```
 
 Plots in notebooks: `from aether.style import use_style`, then `use_style()`.

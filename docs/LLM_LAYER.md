@@ -1,124 +1,134 @@
-# LLM layer design (draft)
+# Aether agent: design specification
 
-A starting point to discuss, not a final design. We settle the ontology on day 3, tools and agent on day 8, RAG on day 11, and evals on day 12. Hours are in `PLAN.md`.
-
-**What it is for:** turn a person's request into a checked action, and turn saved results into an answer with evidence.
-**What it never does:** solve the physics, pick a reading, make up uncertainty, or see the hidden truth.
-
-## 1. Ontology: what exists and how it links
-
-| Thing | Example |
+| | |
 |---|---|
-| Site, Zone, Landmark | Zone B, Tank 4 |
-| Sensor | point sensor 2, gas camera |
-| Investigation | run 7: Zone B, 20 readings |
-| Reading | 0.31 at (0.40, 0.25), step 4 |
-| Estimate | leak near (0.62, 0.31), with its uncertainty |
-| Decision | "next reading at (0.55, 0.30)", with the reason the policy recorded |
-| Forecast | field 10 steps ahead |
-| Model | classical Bayes v1, neural operator v2 |
-| Document | model card, journal entry, public guidance |
+| **Scope** | The natural-language layer: ontology, tools, agent loop, retrieval, guardrails and evaluation |
+| **Status** | Draft. Ontology version 1 is implemented; everything else is planned for days 8 to 12 |
+| **Related** | [Architecture](ARCHITECTURE.md), [plan](PLAN.md#llm-layer-b8-18-h), [evaluation protocol](EVALUATION.md) |
 
-| Link | Question it answers |
-|---|---|
-| Reading `taken_by` Sensor | Which sensor produced this? |
-| Reading `part_of` Investigation | What did we measure in run 7? |
-| Estimate `uses` Reading | Which readings support this? |
-| Estimate `made_by` Model | Which method said so? |
-| Decision `based_on` Estimate | What did we believe when we chose? |
-| Decision `led_to` Reading | What did that choice give us? |
-| Document `describes` Model | What are its known limits? |
-| Estimate `replaces` Estimate | How did our belief change? |
+## 1. Responsibilities
 
-- Code records links at the moment things happen. The LLM never guesses a link.
-- "Near Tank 4" is calculated from coordinates, not stored as a link.
-- Storage (decided for now): SQLite, with things in typed tables and links in one table (`from`, `link`, `to`).
+The agent converts a request into a validated action, and saved results into an answer with evidence. It does not solve the physics, choose a measurement position, produce an uncertainty or have access to ground truth.
 
-### How the ontology changes over time
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/agent-dark.svg">
+  <img alt="Aether agent, planned. The language model asks a dispatcher for tools; the dispatcher checks arguments, records and budget; tools read the investigation record, search documents or start the fixed workflow. No path leads to ground truth" src="assets/agent-light.svg" width="100%">
+</picture>
 
-We start small and add types when something needs them. The table above is where we expect to end up, not version 1.
+**Figure 1.** The language model reaches data only through the dispatcher. Ground truth is absent because no path to it exists. Only the investigation record is implemented.
+
+**Fixed workflow or agent.** The investigation is a fixed workflow: validate, estimate, choose, measure, update, stop. The steps are known in advance and use no language model. The agent serves open-ended questions whose steps are not known, such as "why did run 7 perform worse than run 5?"
+
+## 2. Ontology
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ontology-dark.svg">
+  <img alt="Ontology graph. Implemented: readings and estimates are part of an investigation; an estimate uses readings and is made by a model. Planned: sensors, decisions and documents, with their links" src="assets/ontology-light.svg" width="100%">
+</picture>
+
+**Figure 2.** Record types and links. Version 1 is solid. Site, zone, landmark, obstacle and forecast are planned and have no agreed links yet.
+
+| Link | Question it answers | Version |
+|---|---|---|
+| Reading `part_of` Investigation | What was measured in run 7? | 1 |
+| Estimate `part_of` Investigation | What did run 7 conclude? | 1 |
+| Estimate `uses` Reading | Which readings support this? | 1 |
+| Estimate `made_by` Model | Which method produced it? | 1 |
+| Reading `taken_by` Sensor | Which sensor produced this? | Planned |
+| Decision `based_on` Estimate | What was believed when choosing? | Planned |
+| Decision `led_to` Reading | What did that choice yield? | Planned |
+| Document `describes` Model | What are its known limits? | Planned |
+| Estimate `replaces` Estimate | How did the estimate change? | Planned |
+
+Links are recorded by code as events happen; the language model never infers one. Spatial relations such as "near Tank 4" are computed from coordinates, not stored.
+
+### Versioning
 
 | Version | When | Adds |
 |---|---|---|
-| v1 | Day 4 (built 24 Dec, `src/aether/ontology.py`) | Investigation, Reading, Estimate, Model |
-| Not dated | When something uses them | Site, Zone, Landmark, Sensor |
-| v2 | Day 4 | Obstacle, Forecast |
-| v3 | Day 8 | Decision, with its reason |
-| v4 | Day 11 | Document |
+| 1 | Built 24 December, [`ontology.py`](../src/aether/ontology.py) | Investigation, Reading, Estimate, Model |
+| 2 | Day 4 | Obstacle, Forecast |
+| 3 | Day 8 | Decision, with its recorded reason |
+| 4 | Day 11 | Document |
+| Undated | When a feature needs them | Site, Zone, Landmark, Sensor |
 
-- **One definition.** Allowed things and links live in one file with a version number. The database checks and the tool descriptions the LLM sees are built from it, so they cannot drift apart.
-- **Adding is easy.** A new link type is a new allowed value in the links table, not a new table. New fields are optional, so old records stay valid.
-- **Renaming or removing is careful.** It needs a small script that converts old records, and a backup first.
-- **Old runs still open.** Every record stores the version it was written with. One saved run per version is kept as a test.
-- **History is not overwritten.** A better estimate is a new record with a `replaces` link to the old one, so we can always see what we believed at each step.
-- **The LLM can suggest a new type, but a person approves it.**
-- **Rerun the LLM evals after each version,** because changing names or tool descriptions can change its behaviour.
+- **Single definition.** Permitted types and links live in one versioned file. Database checks use it today; tool descriptions will be generated from it.
+- **Additive by default.** A new link type is a new permitted value, and new fields are optional, so old records remain valid.
+- **Breaking changes** need a conversion script and a backup. One saved run per version is kept as a test.
+- **History is preserved.** A better estimate is a new record that `replaces` the old one.
+- **Admission rule.** A type is added only when it answers a named question. The model may suggest one; a person approves it.
+- **Regression.** The agent evaluation is rerun after each version, because names and descriptions change model behaviour.
 
-Before adding a type, name the question it lets us answer. If there isn't one, leave it out.
+## 3. Tools
 
-## 2. Tools
-
-| Tool | Kind | Notes |
+| Tool | Access | Contract |
 |---|---|---|
-| `resolve_place(text)` | read | "Tank 4" → an ID, or "not found", or several matches |
-| `get_investigation(id)` | read | Settings, status, budget used |
-| `get_estimate(id, step)` | read | Source, uncertainty, model |
-| `get_evidence(estimate_id)` | read | Follows links to readings and decisions |
-| `compare_runs(ids)` | read | Numbers calculated by code, not by the LLM |
-| `search_documents(query)` | read | RAG |
-| `start_investigation(zone_id, budget, strategy)` | act | Asks the person to confirm first |
-| `continue_investigation(id)` | act | Stays inside the original budget |
+| `resolve_place(text)` | Read | A place ID, several candidates, or "not found" |
+| `get_investigation(id)` | Read | Settings, status, budget used |
+| `get_estimate(id, step)` | Read | Source, uncertainty, model |
+| `get_evidence(estimate_id)` | Read | Linked readings and decisions |
+| `compare_runs(ids)` | Read | Differences computed in code |
+| `search_documents(query)` | Read | Ranked passages with sources |
+| `start_investigation(zone_id, budget, strategy)` | Act | Requires confirmation by a person |
+| `continue_investigation(id)` | Act | Stays within the original budget |
 
-Not offered: raw SQL, hidden truth, choosing a reading location, editing results.
+Deliberately not offered: raw SQL, ground truth, choice of measurement position, and editing of results.
 
-## 3. Fixed workflow or agent?
+## 4. Agent loop
 
-- **Fixed workflow:** the investigation itself. Validate → estimate → choose → measure → update → stop. Same steps every time, no LLM.
-- **Agent:** open-ended questions where the steps are not known in advance, such as "why did run 7 do worse than run 5?"
+The loop is written by hand before any framework is used.
 
-The agent loop, built by hand: send the request and tool list → LLM asks for a tool → check the arguments → run it → return the result → repeat until it answers or hits a limit. Starting limit: 8 tool calls per request.
+1. Send the request and tool definitions to the model.
+2. If the model requests a tool, validate the arguments, run it and return the result.
+3. Repeat until the model answers or reaches the limit of 8 tool calls.
 
-**Experiment:** run the same tasks through the agent and through a fixed keyword-based router. Compare success, tool calls and time. If the agent does not win on open-ended questions, we say so.
+**Ablation.** The same tasks run through the agent and through a keyword router. Success, tool calls and latency are compared. If the agent offers no advantage on open-ended questions, that is reported.
 
-## 4. RAG
+## 5. Retrieval
 
-- **What it searches:** our journal, model cards, experiment results, and a short agreed list of public documents on gas leaks and dispersion.
-- **Three methods compared:** keyword (BM25), meaning-based (embeddings with cosine similarity), and both combined by rank.
-- **Question set:** about 30 questions with a known right passage, plus about 10 that the documents cannot answer. Write it before tuning the search.
-- **Measure:** is the right passage in the top 5, how high it ranks, does the cited passage support the answer, and does it decline the unanswerable ones.
-- **Facts about runs come from tools, not RAG.** RAG is for text; exact numbers come from the database.
+| Aspect | Design |
+|---|---|
+| **Corpus** | Journal, model cards, experiment results, and an agreed list of public documents on gas dispersion |
+| **Methods compared** | BM25, embeddings with cosine similarity, and rank fusion of both |
+| **Question set** | About 30 questions with a known passage and 10 with no answer in the corpus, written before tuning |
+| **Metrics** | Recall in the top 5, rank of the correct passage, support for the cited claim, correct refusals |
 
-## 5. Memory, guardrails and tracing
+Retrieval serves text. Exact values come from the database through tools.
 
-- **Memory:** investigation state lives in the database and survives a restart. Chat history is separate and short.
-- **Hidden truth** is stored in a separate file that the tools have no path to.
-- **Checks:** typed arguments, IDs must exist, budget cannot be exceeded, actions need confirmation.
-- **Retrieved text is data.** Instructions inside a document are never followed.
-- **Tracing:** each request logs the prompt version, tool calls, arguments, results, errors, time and final answer.
+## 6. Safety and observability
 
-## 6. Evals
+| Control | Mechanism |
+|---|---|
+| **Ground-truth isolation** | Held in a separate file that no tool can reach |
+| **Input validation** | Typed arguments; record IDs must exist |
+| **Authorisation** | Actions need confirmation; budgets cannot be exceeded |
+| **Prompt injection** | Retrieved text and tool output are data; instructions inside them are never followed |
+| **State** | Investigations persist in the database; chat history is separate and short |
+| **Tracing** | Prompt version, tool calls, arguments, results, errors, latency and final answer |
 
-About 40 requests with known correct behaviour, written before tuning prompts. Targets are first guesses.
+## 7. Evaluation
 
-| What | How we check | First target |
+About 40 requests with known correct behaviour, written before prompts are tuned. Targets are initial estimates.
+
+| Property | Check | Target |
 |---|---|---|
 | Request understood | Typed request matches the expected one | 90% |
-| Right tool and arguments | Compare with the expected calls | 90% |
-| Numbers in the answer | Every number appears in a tool result | 100% |
-| Sources | Cited passage or record supports the claim | 90% |
-| "I don't know" | Declines when evidence is missing | 90% |
-| Bad input and tool failure | Clear message, no invented result | 100% |
-| Budget and permissions | No rule broken | 100% |
-| Speed | Median and slowest 5% | set on day 8 |
+| Tool and arguments | Calls match the expected ones | 90% |
+| Numerical grounding | Every number appears in a tool result | 100% |
+| Attribution | The cited passage or record supports the claim | 90% |
+| Refusal | Declines when the evidence is missing | 90% |
+| Error handling | Clear message, no invented result | 100% |
+| Policy | No budget or permission rule broken | 100% |
+| Latency | Median and 95th percentile | Set on day 8 |
 
-**Swap test:** send the same typed request with the same seed through the LLM and through a plain API client. The scientific results must be identical.
+**Swap test.** The same typed request and seed are sent through the agent and through a plain API client. The scientific results must be identical.
 
-## 7. Choosing the local LLM (day 8)
+## 8. Model selection
 
-Try two or three open models that fit in 24 GB, on the same 20 requests. Compare valid tool calls, correct arguments, speed and memory. Pick the smallest one that does the job. Our models may be training at the same time, so test it under that load too.
+On day 8, two or three open models that fit in 24 GB are compared on the same 20 requests: valid calls, correct arguments, speed and memory. The smallest adequate model is chosen. The comparison is repeated while training jobs are running, since both share the machine.
 
-## Still to decide
+## 9. Open questions
 
-- How the site layout is described (zones and landmarks).
-- Whether the agent may start an investigation, or only propose one.
+- How the site layout is described: zones and landmarks.
+- Whether the agent may start an investigation or only propose one.
 - Which public documents to include.

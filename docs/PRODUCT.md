@@ -1,91 +1,136 @@
-# What we are building (draft, to agree)
+# AETHER product requirements
 
-**In one sentence:** a web app that runs on your Mac, where you ask in plain English to find a gas leak in a simulated site, watch it choose where to measure, and get the likely leak location, how sure it is, and the evidence.
+| | |
+|---|---|
+| **Scope** | Intended use, requirements and acceptance criteria for the two-week prototype |
+| **Status** | Draft. Positioning and the headline question were agreed on 21 December 2026; the demonstration and acceptance criteria await agreement |
+| **Related** | [Architecture](ARCHITECTURE.md), [evaluation protocol](EVALUATION.md), [plan](PLAN.md) |
 
-**Who it is for:** we imagine a safety engineer investigating a site. In practice it is for Ayush to learn from, demo and discuss in interviews.
+## 1. Problem
 
-## How we position it (agreed 21 December 2026)
+Locating a gas leak means inferring an unseen source from a small number of point measurements. Each measurement costs time and travel, is noisy, and depends on a wind that is itself only partly observed. Three questions follow:
 
-**AETHER is a solid prototype of the decision-making brain for physical AI: it works out what is happening in a physical space, knows how unsure it is, and decides where a sensor or drone should look next.** Gas leaks are the first use.
+1. Where is the source, and how strong is it?
+2. How certain is that estimate?
+3. Where should the next measurement be taken?
 
-**Why it could grow**
+AETHER addresses the first two today. The third is planned.
 
-| Stage | What takes the readings | What it would prove |
-|---|---|---|
-| Now | Simulated sensor | The brain works, tested fairly |
-| Next | Recorded real gas data | It copes with real, messy measurements |
-| Later | A drone simulator, with flight and battery limits | Its choices can be flown |
-| Later still | A real drone, in supervised trials | It works outside a computer |
+## 2. Positioning
 
-The same loop (estimate, uncertainty, next measurement) could suit other problems, such as radiation, heat or water pollution. Each needs its own physics model and tests.
+AETHER is a prototype of the decision-making layer for physical AI: it estimates the state of a physical space, quantifies the uncertainty and selects where a sensor or vehicle should measure next. Simulated gas leaks are its first application.
 
-**How we talk about it**
-- Say: "a working prototype, tested in simulation, designed so a drone could take the readings."
-- Do not say: "finds real gas leaks", "drone-ready" or "novel", unless we have evidence for it.
-- Lead with the result and its limits. The scope is the second sentence, not the first.
+**Intended user.** A safety engineer investigating a site. In this phase that user is a design assumption; no user research has been carried out.
 
-## The headline question (agreed 21 December 2026)
+**Claims policy.** Supported: "a working prototype, tested in simulation, designed so that a vehicle could take the readings". Not supported: "finds real gas leaks", "drone-ready" or "novel".
 
-**When the wind keeps changing and we only measure it at one point, can a learned model find the leak in fewer readings than the classical method?**
+## 3. Research question
 
-This is closer to a real site than perfect wind knowledge, and we do not know the answer. A clear "no" with reasons is also a good result.
+> Under unsteady wind observed at a single point, can a learned model localise the source in fewer readings than the classical Bayesian method?
 
-Second result: how accurate and how fast is the leak search with a neural operator instead of a solver?
+The success metric is **sample efficiency**: the number of readings needed to localise 80% of held-out sources within 5% of the site width. The figure to improve on is about 36 to 42 readings on a uniform grid ([notebook 02](../notebooks/02-finder-stress-test.ipynb), steady wind). A negative result, with reasons, is a valid outcome.
 
-## The demo, start to finish (about 5 minutes)
+A secondary question concerns the accuracy and speed of the source search when a neural operator replaces the solver.
 
-| Step | You do | AETHER does | What it proves |
+## 4. Concept of operations
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/lifecycle-dark.svg">
+  <img alt="Investigation lifecycle: request, measure, infer, then report if certain or out of budget, otherwise plan the next position and measure again. The stopping rule and planning are not built" src="assets/lifecycle-light.svg" width="100%">
+</picture>
+
+**Figure 1.** Lifecycle of one investigation. Solid elements exist today and operate on a fixed set of readings; dashed elements close the loop.
+
+### Demonstration scenario
+
+Planned for day 14, about five minutes, on a scenario the system has not seen.
+
+| Step | User | System | Demonstrates |
 |---|---|---|---|
-| 1 | Open a site it has never seen | Shows the map and wind; the leak is hidden | Unseen scenario |
-| 2 | "Find the leak in Zone B with 20 readings" | Turns it into a typed request and asks you to confirm | LLM, ontology, guardrails |
-| 3 | Watch | Takes readings one at a time, along a route that avoids long trips; updates the gas map, likely leak area and uncertainty | Inference, adaptive sampling |
-| 4 | Wait for it to stop | Stops when it is sure enough or the budget runs out, and says which | Uncertainty |
+| 1 | Opens a site | Shows the map and wind; the source is hidden | Unseen scenario |
+| 2 | "Find the leak in Zone B with 20 readings" | Converts it to a typed request and asks for confirmation | Agent, ontology, guardrails |
+| 3 | Observes | Takes readings in sequence, limiting travel; updates field, source and uncertainty | Inference, adaptive measurement |
+| 4 | Waits | Stops when certain or out of budget, and states which | Uncertainty |
 | 5 | "Where will the gas be next?" | Shows a forecast | Forecasting |
-| 6 | "Why did you measure there? How sure are you?" | Answers from saved records, with sources | Agent, RAG, knowledge graph |
-| 7 | "Compare with random readings" | Shows this run, and results over all test scenarios | Honest evaluation |
-| 8 | Click "Reveal the truth" | Shows the real leak, clearly labelled as the evaluation view | It was right, or how far off it was |
+| 6 | "Why did you measure there?" | Answers from saved records, with sources | Evidence, retrieval |
+| 7 | "Compare with random readings" | Shows this run and the results over the full test set | Evaluation |
+| 8 | Reveals the truth | Shows the true source in a labelled evaluation view | Accuracy |
 
-## What is inside the product, and what is an experiment
+## 5. Requirements
 
-Not all 29 concepts need to be inside the app. Forcing them in would make it worse.
+**Status:** *Met* has a passing test or a recorded result; *Partial* names what is missing; *Planned* is not started.
+
+### Functional
+
+| ID | Requirement | Verification | Status |
+|---|---|---|---|
+| F1 | Estimate source position and strength from readings and one wind measurement | 300-site evaluation, notebook 02 | Partial: position evaluated, strength reported but not scored |
+| F2 | Report a 90% credible interval on each position coordinate | Coverage, notebook 02 | Partial: reported, but overconfident |
+| F3 | Accept failed readings | `test_failed_reading_changes_nothing` | Met |
+| F4 | Record every estimate with the readings and model behind it | `test_evidence_is_the_readings_that_worked` | Met |
+| F5 | Select the next measurement position, accounting for travel | Readings and distance, by strategy | Planned |
+| F6 | Stop when certain or out of budget, and state which | Closed-loop test | Planned |
+| F7 | Forecast the gas field | Error against horizon, compared with persistence | Planned |
+| F8 | Accept natural-language requests and answer with evidence | Agent evaluation set | Planned |
+| F9 | Resume an interrupted investigation | Restart test | Partial: saved records survive a restart |
+
+### Non-functional
+
+| ID | Requirement | Verification | Status |
+|---|---|---|---|
+| N1 | Ground truth never reaches a method or agent | `test_module_cannot_reach_the_truth`; labelled evaluation view | Partial: inference and service tested, no agent or view yet |
+| N2 | The 90% intervals contain the truth about 90% of the time, or the shortfall is reported | Coverage, notebook 02 | Partial: shortfall reported, 63% to 83% |
+| N3 | The system gives identical scientific results without the language model | Swap test | Planned |
+| N4 | Every quoted number is reproducible from a notebook or test | Repository hook, review | Partial: some early checks were not kept |
+| N5 | A fresh clone runs the full demonstration from documented steps | Clean-machine trial | Planned |
+| N6 | The solver matches known solutions | `test_run_matches_exact_blob_wind_right` and `_diagonal` | Met |
+
+## 6. Scope
+
+A model enters the product only if it improves on the current version under the same tests. Until then the classical method serves that function, so the product always works.
 
 | In the product | In the experiment report |
 |---|---|
-| Simulator and sensors | PINN |
-| Leak and field estimate with uncertainty | Diffusion and flow matching |
-| Adaptive sampling with travel cost | Contrastive and self-supervised pretraining |
-| Forecaster | Mini VLM and mini VLA |
-| LLM agent, tools, ontology, RAG | Imitation learning and RL |
-| SQLite records, API, web page | Distillation, quantisation, distributed training |
+| Simulator and sensors | Physics-informed neural network |
+| Source and field estimate with uncertainty | Diffusion and flow matching |
+| Adaptive measurement with travel cost | Contrastive and self-supervised pretraining |
+| Forecaster | Miniature vision-language and vision-language-action models |
+| Agent, tools, ontology, retrieval | Imitation and reinforcement learning |
+| Records, API, web page | Distillation, quantisation, distributed training |
 
-An experiment moves into the product only if it beats the current version on the same tests. Until then, the classical method does that job, so the product always works.
+**Out of scope.** Real gas or field data, vehicle flight, safety certification, multiple simultaneous sources, three dimensions, multiple users and hosted deployment.
 
-## Done means all of these are true
+**Minimum viable result.** If time runs short: steady and unsteady wind without obstacles, the classical estimate, adaptive measurement, a simple forecast, one web page, and the agent with its tools and retrieval. Learned models then appear in the report only.
 
-**It works**
-- [ ] A fresh clone starts with documented steps and runs the whole demo on an unseen scenario.
-- [ ] The same investigation runs without the LLM, with identical scientific results.
-- [ ] A stopped investigation can be resumed after a restart.
+## 7. Acceptance criteria
 
-**It is honest**
-- [ ] The solver passes its checks against known answers.
-- [ ] Readings needed is reported for every strategy over the full test set, whoever wins.
-- [ ] 90% intervals contain the truth about 90% of the time, or we report how far off they are.
-- [ ] Hidden truth appears only in the labelled evaluation view.
+**Function**
+- [ ] A fresh clone starts from documented steps and runs the demonstration on an unseen scenario (N5).
+- [ ] The same investigation runs without the language model, with identical scientific results (N3).
+- [ ] A stopped investigation resumes after a restart (F9).
 
-**The LLM side holds up**
-- [ ] Scores are recorded for the full eval set in `LLM_LAYER.md`.
-- [ ] Every number in an answer traces back to a saved record.
-- [ ] It says "I don't know" when the evidence is missing.
+**Scientific validity**
+- [ ] The solver passes its checks against known answers (N6).
+- [ ] Sample efficiency is reported for every strategy over the full test set, whichever performs best.
+- [ ] Coverage of the 90% intervals is about 90%, or the shortfall is reported (N2).
+- [ ] Ground truth appears only in the labelled evaluation view (N1).
 
-**Ayush can explain it**
-- [ ] All 37 topics have an honest status, and each finished concept has its journal page.
-- [ ] Ayush can walk through the demo and explain each part without notes.
+**Agent**
+- [ ] Scores are recorded for the full evaluation set in the [agent design](LLM_LAYER.md).
+- [ ] Every number in an answer traces to a saved record.
+- [ ] The agent declines to answer when the evidence is missing.
 
-## Smallest version we would still call finished
+**Understanding**
+- [ ] All 37 topics have an accurate status, and each finished concept has a journal page.
+- [ ] Ayush can present the demonstration and explain each part without notes.
 
-If time runs short: steady and changing wind (no obstacles), the classical estimate, adaptive sampling, a simple forecast, one plain web page, and the agent with its tools and RAG. Learned models then live in the report.
+## 8. Development path
 
-## What it is not
+| Stage | Source of readings | What it would establish |
+|---|---|---|
+| **Current** | Simulated sensors | The method works under controlled evaluation |
+| Next | Recorded gas-release data | Robustness to real measurements |
+| Later | Vehicle simulator with flight and battery limits | Selected positions are reachable |
+| Long term | Vehicle in supervised trials | Operation outside simulation |
 
-Not tested on real gas or real sites, no robot flight, not a safety tool, one leak at a time, 2D only, one user, running locally.
+The estimate, uncertainty and next-measurement loop could extend to radiation, heat or water contamination. Each would need its own forward model and evaluation.

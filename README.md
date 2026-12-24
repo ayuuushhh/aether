@@ -176,10 +176,12 @@ print(f"90% range across: {leak.x_range[0]:.2f} to {leak.x_range[1]:.2f}")  # 0.
 
 | Document | Contents |
 |---|---|
-| [Product](docs/PRODUCT.md) | Intended use and completion criteria |
-| [Architecture](docs/ARCHITECTURE.md) | Components, interfaces and real-world equivalents |
+| [Product requirements](docs/PRODUCT.md) | Intended use, requirements with verification, acceptance criteria |
+| [Software architecture](docs/ARCHITECTURE.md) | Component, runtime, data and deployment views, interfaces, failure modes |
+| [Evaluation protocol](docs/EVALUATION.md) | Metrics, comparison rules and threats to validity |
+| [Agent design](docs/LLM_LAYER.md) | Ontology, tools, guardrails and evaluation of the planned agent |
 | [Experiments](notebooks/README.md) | Experiments with code, results and limitations |
-| [Learning journal](docs/journal/README.md) | Derivations and concept notes |
+| [Learning journal](docs/journal/README.md) and [notation](docs/GLOSSARY.md#notation) | Derivations, concept notes and symbols |
 | [Plan](docs/PLAN.md) and [progress](docs/PROGRESS.md) | Schedule, design decisions and daily log |
 | [Brand guide](docs/BRAND.md) | Visual identity and writing style |
 

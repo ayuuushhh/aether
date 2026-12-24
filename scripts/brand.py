@@ -124,3 +124,38 @@ def arrow(points: list[tuple[float, float]], colour: str, built: bool, both: boo
         )
         out += f'<path d="M{a[0]} {a[1]}L{x} {y}L{b[0]} {b[1]}" fill="none" stroke="{colour}" stroke-width="1.5"/>'
     return out
+
+
+def box(
+    x: float, y: float, w: float, h: float, title: str, lines: tuple[str, ...], name: str,
+    built: bool = True, colour: str = "ink",
+) -> str:
+    """One component: a title and what it holds or does. Dashed if it is only planned."""
+    th = THEMES[name]
+    outline = f'stroke="{th[colour]}"' if built else f'stroke="{th["muted"]}" stroke-dasharray="5 5"'
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{th["bg"]}" stroke-width="1.5" {outline}/>'
+        + text(x + 16, y + 32, title, th["ink"], 19, 'font-weight="500"')
+        + "".join(text(x + 16, y + 60 + 23 * k, s, th["ink"], 16) for k, s in enumerate(lines))
+    )
+
+
+def zone(x: float, y: float, w: float, h: float, title: str, name: str) -> str:
+    """A boundary around components: a faint tint, a thin solid frame and its name."""
+    th = THEMES[name]
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{th["rule"]}" fill-opacity="0.35" stroke="{th["rule"]}"/>'
+        + text(x + 16, y + 30, title, th["ink"], 17)
+    )
+
+
+def label(x: float, y: float, s: str, name: str, anchor: str = "middle", colour: str = "ink") -> str:
+    """Text on or beside a line, with a background-coloured halo so the line never strikes it."""
+    th = THEMES[name]
+    halo = f'text-anchor="{anchor}" stroke="{th["bg"]}" stroke-width="5" paint-order="stroke"'
+    return text(x, y, s, th[colour], 16, halo)
+
+
+def sub(symbol: str, index: str) -> str:
+    """A symbol with a subscript, for use inside text()."""
+    return f'{symbol}<tspan dy="5" font-size="15">{index}</tspan>'

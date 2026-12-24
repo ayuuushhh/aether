@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import brand  # noqa: E402
 import make_architecture  # noqa: E402
+import make_blueprints  # noqa: E402
 import make_results  # noqa: E402
 
 PICTURES = sorted(brand.OUT.glob("*.svg"))
@@ -50,6 +51,7 @@ def test_fast_pictures_are_up_to_date(theme):
     drawn = {
         "architecture": make_architecture.svg(theme),
         "results": make_results.svg(theme, make_results.load()),
+        **{key: draw(theme) for key, draw in make_blueprints.BLUEPRINTS.items()},
     }
     for name, svg in drawn.items():
         assert (brand.OUT / f"{name}-{theme}.svg").read_text() == svg, "run scripts/make_all.py"
