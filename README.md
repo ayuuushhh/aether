@@ -172,4 +172,4 @@ print(f"90% range across: {leak.x_range[0]:.2f} to {leak.x_range[1]:.2f}")  # 0.
 
 AETHER is directed and reviewed by Ayush Kumar and written with Claude Code.
 
-Released under the [MIT License](LICENSE).
+Released under the [PolyForm Noncommercial License 1.0.0](LICENSE): free to use, modify and share for noncommercial purposes. Commercial use requires permission.
