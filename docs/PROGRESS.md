@@ -3,11 +3,15 @@
 ## Now
 
 - **Implementation gate: OPEN.** `docs/PLAN.md` agreed 21 December 2026.
-- **Phase:** end of day 3 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios, simulated sensors, Bayesian leak finder, scoring, the baseline service and the links from each answer to its readings built (82 tests). **Checkpoint A reached** in the day 3 session, just after midnight on 24 December. Ayush accepted the basic finder on 23 December. Run it: `python -m aether.evaluate --scenarios 5`, or start the service with `python -m aether.service`.
+- **Phase:** end of day 3 of 14 (21 December 2026 to 3 January 2027). Solver, leak, scenarios, simulated sensors, Bayesian leak finder, scoring, the baseline service and the links from each answer to its readings are built. **Checkpoint A reached** in the day 3 session, just after midnight on 24 December. Ayush accepted the basic finder on 23 December. Run it: `python -m aether.evaluate --scenarios 5`, or start the service with `python -m aether.service`.
 - **Hours used:** about 8 of 82 (one sitting, 21 Dec 18:00 to 22 Dec 04:15 less a 2 h break; split between lesson 1 and day 2 not confirmed). The leak finder, service and links work after that, up to about 01:15 on 24 Dec, is **not confirmed** (Ayush is not sure), so the real total is higher
-- **In lesson:** none open. The service and its links are done: [page 11](journal/11-service-and-links.md). The Bayesian leak finder is done: [page 10](journal/10-bayesian-leak-finder.md); its rope (slow once, then fast) is written but not talked through. **Next step:** gradients through the solver (the last day 3 piece), then day 4. Ayush has not reviewed the service's own choices yet: maps kept for 8 winds, speeds 0.2 to 0.8, the warning from 25 readings.
+- **In lesson:** none open. The service and its links are done: [page 11](journal/11-service-and-links.md). The Bayesian leak finder is done: [page 10](journal/10-bayesian-leak-finder.md); its rope (slow once, then fast) is written but not talked through. Ayush has not reviewed the service's own choices yet: maps kept for 8 winds, speeds 0.2 to 0.8, the warning from 25 readings.
+- **Next, in this order** (set by Ayush, 24 December):
+  1. **Score the leak strength.** `score` in `src/aether/evaluate.py` only marks position, so we don't know how accurate the strength estimate is. Agree the measure first (suggested: error as a share of the true strength), write the test, rerun the 300 sites (seeds 72 to 371), and record it in [notebook 02](../notebooks/02-finder-stress-test.ipynb). Then update the "not scored" notes in `ARCHITECTURE.md`, `PRODUCT.md` (F1) and `EVALUATION.md`.
+  2. **Gradients through the solver**, the last day 3 piece.
+  3. **PINN** and the rest of day 4, only after 1 and 2.
 - **Open problem:** the finder's 90% ranges are too narrow, and more so with more readings: over 300 sites they held the truth 80% of the time at 16 readings, 70% at 25 and 63% at 49. Wind error is probably part of it ([notebook 02](../notebooks/02-finder-stress-test.ipynb)). Not decided what to do; an idea is saved for day 7 under "Proposed".
-- **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and PINN still to come on 22 December. Now left: gradients, PINN.
+- **B1 at risk:** about 8 of 12 h used with the leak, `Sensors`, scenarios, leak finder, baseline service, gradients and PINN still to come on 22 December. Now left: strength scoring, gradients, PINN.
 
 ## Hours by build
 
@@ -91,6 +95,7 @@
 | 2026-12-24 | README and its pictures use advanced technical language, like a paper's abstract and methods, with no slogans. Replaces the landing-page voice agreed earlier the same day; the journal stays in plain English. Rules in `docs/BRAND.md`. Asked for by Ayush. Evidence: none, a choice about wording |
 | 2026-12-24 | The "Written by" column is removed from `docs/CURRICULUM.md`. Authorship is stated once, in the README. Why: the matrix tracks coverage and evidence, and the comparison distracted from both. Asked for by Ayush. Evidence: none, a choice about wording |
 | 2026-12-24 | Engineering documents follow one standard: a status block, numbered sections, C4 and UML-style diagrams drawn by `scripts/make_blueprints.py`, requirements with IDs and a check, and stated limits. `ARCHITECTURE`, `PRODUCT`, `EVALUATION` and `LLM_LAYER` are rewritten to it, keeping their agreed content. Maths is LaTeX everywhere, the journal included, with one symbol per quantity in `docs/GLOSSARY.md`. `tests/test_docs.py` checks maths, links and pictures. Diagrams are SVG from our own kit, not Mermaid, so they match the README. Asked for by Ayush; the structure is Claude's. Evidence: none, a choice about documentation |
+| 2026-12-24 | Consistency is a project standard: one source of truth for each thing, a mismatch counts as a bug, and `tests/test_consistency.py` checks code style, spelling, document structure, names and headline results. Rules in `CLAUDE.md`, "Consistency"; requirement N7 in `PRODUCT.md`. Diagrams stay in our own style rather than Mermaid, with standard notation: a key on each, C4 types, crow's foot. Known cost: a diagram change means editing drawing code. Asked for by Ayush; the checks are Claude's. Evidence: none, a choice about how to work |
 
 **Proposed by Claude, not agreed**
 

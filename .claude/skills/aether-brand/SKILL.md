@@ -7,12 +7,12 @@ description: Make or change anything AETHER shows to outsiders so it matches the
 
 `docs/BRAND.md` holds every rule. Read it first, every time. This is the procedure.
 
-1. **Look** at the current README pictures in `docs/assets/` before adding one. Match them.
+1. **Look** at the current README pictures in `docs/assets/` before adding one. Match them. A new diagram ends in `diagram()`, which adds the key.
 2. **Check what is built.** `docs/PROGRESS.md` decides what may be shown as built (solid) and what is planned (dashed, or the word "planned").
 3. **Draw with code.** Import from `scripts/brand.py`. Never type a hex code, font name or new marker in a `make_*.py` file; if the kit lacks something, add it to the kit and to `docs/BRAND.md`.
 4. **Write the copy** in the technical voice from `docs/BRAND.md`. Design documents also follow its "Engineering documents" section. Numbers come from a notebook or a test.
 5. **Redraw:** `python scripts/make_all.py`.
-6. **Test:** `pytest tests/test_brand.py tests/test_docs.py` and `ruff check scripts src`.
+6. **Test:** `pytest` (all of it: `test_brand.py`, `test_docs.py` and `test_consistency.py` hold the standards).
 7. **Look at the result** in light and dark at README width (about 840 px). Check for labels on top of lines, text touching a box, and anything that could be removed.
 8. **Show Ayush** both modes before committing.
 

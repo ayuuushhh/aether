@@ -84,6 +84,7 @@ Planned for day 14, about five minutes, on a scenario the system has not seen.
 | N4 | Every quoted number is reproducible from a notebook or test | Repository hook, review | Partial: some early checks were not kept |
 | N5 | A fresh clone runs the full demonstration from documented steps | Clean-machine trial | Planned |
 | N6 | The solver matches known solutions | `test_run_matches_exact_blob_wind_right` and `_diagonal` | Met |
+| N7 | Code, documents, diagrams and quoted results agree and follow one standard | `test_consistency.py`, `test_brand.py`, `test_docs.py`; review for the rest | Partial: wording and secondary numbers rely on review |
 
 ## 6. Scope
 
@@ -114,6 +115,9 @@ A model enters the product only if it improves on the current version under the 
 - [ ] Sample efficiency is reported for every strategy over the full test set, whichever performs best.
 - [ ] Coverage of the 90% intervals is about 90%, or the shortfall is reported (N2).
 - [ ] Ground truth appears only in the labelled evaluation view (N1).
+
+**Consistency**
+- [ ] Code, documents, diagrams and quoted results agree, and every consistency test passes (N7).
 
 **Agent**
 - [ ] Scores are recorded for the full evaluation set in the [agent design](LLM_LAYER.md).

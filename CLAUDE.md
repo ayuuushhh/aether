@@ -87,6 +87,30 @@ Treat it with the same care as the science: teach it, build it by hand, measure 
 - When a test fails, find out why. Do not loosen it to make it pass.
 - Commit only when Ayush asks. Small commits, one idea each.
 
+## Consistency
+
+**A mismatch is a bug.** This is a portfolio project, and reviewers judge care by whether the parts agree. It applies to code, design, documents, diagrams, plots and wording alike. Rule set by Ayush, 2026-12-24.
+
+**One source of truth each.** Change it there first, then everything that depends on it, in the same commit.
+
+| What | Source of truth | Checked by |
+|---|---|---|
+| Colour, type, marks, voice, document structure | `docs/BRAND.md`, `scripts/brand.py`, `aether.style` | `test_brand.py`, `test_consistency.py` |
+| Diagrams | `scripts/make_*.py`, always ending in `diagram()` | `test_brand.py` |
+| Words and symbols | `docs/GLOSSARY.md` | Review |
+| Maths, links, pictures in documents | `docs/BRAND.md`, "Maths" | `test_docs.py` |
+| Code style, names, type hints | `pyproject.toml` (ruff) | `test_consistency.py` |
+| Quoted results | `notebooks/results/` and the notebooks | `test_consistency.py` for headline numbers, else review |
+| What is built or planned | `docs/PROGRESS.md` | Review |
+| Interfaces and boundaries | `src/aether`, described in `docs/ARCHITECTURE.md` | `test_isolation.py`, review |
+
+- **Reuse before inventing.** Look for how the repo already does it: name, layout, pattern, phrase. A second way of doing the same thing needs a reason and a decision row.
+- **One name per thing** in code, diagrams and documents. If a diagram says `finder.py`, the next one does too.
+- **A change is not done** until the code, its tests, the diagrams, the documents and the status all say the same thing. Search the repo for the old name or number.
+- **Before every commit:** run the full test suite, and look at any picture that changed, in light and dark.
+- **When a mismatch is found,** fix every place it appears, then add a test if a machine could have caught it.
+- **Never loosen a rule to pass.** Change the standard on purpose, everywhere, and record the decision.
+
 ## Experiments: record everything, show it clearly
 
 Chat memory fades, so **a result that lives only in the chat does not count.** Rule set by Ayush, 2026-12-22.

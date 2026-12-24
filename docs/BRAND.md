@@ -34,6 +34,10 @@ How AETHER looks and sounds, written so the next picture or page matches the las
 - **Solid outline** means built. **Dashed** means planned.
 - **A tinted area** is a boundary: a process, a machine or a trust domain. Its name sits top left.
 - **Arrows** point the way data flows. In sequence diagrams, grey arrows are returns.
+- **Every diagram ends with a key,** drawn by `diagram()` in the kit. It lists only the marks that diagram uses, always in the same words.
+- **C4 diagrams** (context, components, deployment) give each box its type in square brackets under the name: `[Component: Python module]`.
+- **Database diagrams** use crow's foot marks for "exactly one", "one or more" and "zero or one".
+- **A part has one name** in every diagram, the same as in the code: `finder.py`, not "BayesFinder" in one and "Inference" in another.
 - **Charts:** both axes labelled, with units. Show separate runs as faint dots behind the average. State the sample size in the text beside the chart.
 - **Nothing decorative.** No numbered tags, no small grey captions, no label that repeats a title. If removing it loses nothing, remove it.
 - Hidden truth is always labelled as such.
@@ -57,6 +61,7 @@ Use the field's own words: inverse problem, forward model, posterior, credible i
 - **Mark what isn't built.** Present tense is fine for a planned feature only when "planned" or "in development" sits beside it.
 - **Every claim has a number, and every number has a source** in a notebook or a test.
 - **Say the limits once, plainly.** Simulation only, not tested on real gas. No apology, no burying.
+- **British spelling** everywhere: localise, colour, neighbour.
 - **Never write:** revolutionary, cutting-edge, seamless, unlock, AI-powered, game-changing.
 - The journal keeps its own voice: plain teaching notes. The maths rules below apply to it all the same.
 
@@ -115,6 +120,7 @@ Pictures are drawn by code and never edited by hand, so the same code and data a
 python scripts/make_all.py    # redraw everything, light and dark
 pytest tests/test_brand.py    # colours, fonts, sizes, and no picture out of date
 pytest tests/test_docs.py     # maths style, links and pictures in every document
+pytest tests/test_consistency.py    # code style, spelling, structure, names and quoted results
 ```
 
 Plots in notebooks: `from aether.style import use_style`, then `use_style()`.

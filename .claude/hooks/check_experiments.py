@@ -4,6 +4,8 @@ The rule is in CLAUDE.md, "Experiments". If something is missing, Claude is sent
 it or say why not. Standard library only, so any Python 3 can run it.
 """
 
+from __future__ import annotations  # so older Pythons accept the type hints
+
 import json
 import re
 import subprocess
@@ -15,20 +17,20 @@ ROOT = Path(__file__).resolve().parents[2]
 NEEDED = ["Question", "Short answer", "Design choices", "Limits"]  # what an outsider needs
 
 
-def _section(text, title):
+def _section(text: str, title: str) -> list[str]:
     """Lines under one '## title' heading."""
     match = re.search(rf"^## {re.escape(title)}\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     return match.group(1).splitlines() if match else []
 
 
-def _new_lines(old, new, title, start):
+def _new_lines(old: str, new: str, title: str, start: str) -> list[str]:
     """Entries in a section that were not there before. Matched on how they begin, so fixing the
     end of an old entry does not make it new."""
     before = {line[:60] for line in _section(old, title)}
     return [x for x in _section(new, title) if re.match(start, x) and x[:60] not in before]
 
 
-def check_progress(old, new):
+def check_progress(old: str, new: str) -> list[str]:
     problems = []
     for row in _new_lines(old, new, "Decisions", r"\| \d{4}-\d\d-\d\d \|"):
         if not re.search(r"Evidence: *(none|.*notebooks/)", row):
@@ -42,7 +44,7 @@ def check_progress(old, new):
     return problems
 
 
-def check_notebook(name, notebook, index):
+def check_notebook(name: str, notebook: dict, index: str) -> list[str]:
     problems = []
     cells = notebook["cells"]
     text = "".join("".join(c["source"]) for c in cells if c["cell_type"] == "markdown")
@@ -59,7 +61,7 @@ def check_notebook(name, notebook, index):
     return problems
 
 
-def is_experiment(command):
+def is_experiment(command: str) -> bool:
     """A run of our code that can produce a number. A guess from the text, so it can be wrong."""
     if re.search(r"(python\S*|\$\{?PY\}?\"?)\s+-m\s+aether\.\w+", command):
         return True
@@ -67,7 +69,7 @@ def is_experiment(command):
     return bool(imports_ours and re.search(r"\s-\s*<<|\s-c\s", command))
 
 
-def check_runs(entries, newest_notebook):
+def check_runs(entries: list[dict], newest_notebook: datetime | None) -> list[str]:
     """Experiments run since the user's last message, with no notebook saved after them."""
     last_run = None
     for entry in entries:
@@ -87,7 +89,7 @@ def check_runs(entries, newest_notebook):
     return ["Our code was run this turn, but no notebook was saved after it."]
 
 
-def main():
+def main() -> None:
     payload = json.load(sys.stdin)
     if payload.get("stop_hook_active"):
         return  # already sent back once; never loop
